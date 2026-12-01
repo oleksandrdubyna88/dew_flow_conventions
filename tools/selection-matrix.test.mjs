@@ -15,7 +15,7 @@ import { provenanceFindings, caseFindings } from "./lib/gates.mjs";
 import { LANDED_EPICS } from "./lib/parity-epics.mjs";
 import { ownedDir } from "./lib/owned.mjs";
 import { GUARD_MS } from "./lib/startup-ceilings.mjs";
-import { drifted } from "./rule-bodies.mjs";
+import { bodyOf } from "./lib/rule-body.mjs";
 import { render, idDrift, bytesTable, SCOPES, FILE_SETS, TASKS_PINNED, ONE_READ, GATES } from "./selection-matrix.mjs";
 
 const sourceRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -36,7 +36,6 @@ function toolCopy(t) {
     fs.cpSync(path.join(sourceRoot, name), path.join(root, name), { recursive: true });
   }
   fs.copyFileSync(MATRIX, path.join(root, "research/selection-matrix.json"));
-  fs.copyFileSync(path.join(sourceRoot, "research/rule-bodies.json"), path.join(root, "research/rule-bodies.json"));
   const tool = (...args) => spawnSync(process.execPath, [path.join(root, "tools/selection-matrix.mjs"), ...args], { cwd: root, encoding: "utf8", timeout: GUARD_MS });
   return { root, tool };
 }
@@ -96,7 +95,7 @@ test("the 22 single-read pins are exactly the scopes the plan names", () => {
   assert.deepEqual(parsed().scopes.filter(scope => scope.oneRead === true).map(scope => scope.name).sort(), [...PINS].sort());
 });
 
-test("a selector edit moves a recorded id list but passes the body freeze — the matrix is the control that notices it", t => {
+test("a selector edit moves a recorded id list and no body byte — the matrix is the control that notices it", t => {
   // D12's point. Removing `tasks: ["dependencies"]` from a rule changes what 'dependencies' selects and no body byte.
   const { root } = toolCopy(t);
   const file = path.join(root, "csharp/nuget-packages.md");
@@ -106,8 +105,7 @@ test("a selector edit moves a recorded id list but passes the body freeze — th
   fs.writeFileSync(file, after);
   const moved = idDrift(loadCatalog(root), parsed());
   assert.ok(moved.some(finding => finding.includes("dependencies (no file)") && finding.includes("csharp.nuget-packages")), moved.join("\n"));
-  const manifest = JSON.parse(fs.readFileSync(path.join(root, "research/rule-bodies.json"), "utf8"));
-  assert.deepEqual(drifted(root, manifest), [], "the body freeze hashes after the front matter, so it passes");
+  assert.equal(bodyOf(after), bodyOf(before), "front matter only — no body byte moved");
 });
 
 test("the tool verifies in step, fails on a hand edit naming it, and --write restores the file", t => {

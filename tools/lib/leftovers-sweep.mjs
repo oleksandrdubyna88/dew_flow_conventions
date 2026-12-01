@@ -1,4 +1,4 @@
-// The start-of-run sweep: the Node encoding of `common/test-leftovers-detail.md` §4 for this repository.
+// The start-of-run sweep: the Node encoding of `common/test-leftovers.md` §4 for this repository.
 //
 // Scope selects, liveness authorises, uncertainty preserves. A resource is removed only on TWO keys, both required:
 //   scope        its name's owner, its record's owner and the caller's token are ONE, this repository's token is its

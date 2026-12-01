@@ -2,7 +2,7 @@
 // selection-matrix.mjs — the selection baseline of todo/PLAN_node_rule_parity.md (sections 4.1, 4.3, 5; D12).
 //
 // `research/selection-matrix.json` records the exact ids each of 238 representative scopes selects (17 file sets x 14 tasks),
-// the single-read pins (the scopes that must fit one 32 KiB read) and the gate records. The rule-body freeze hashes a rule's
+// the single-read pins (the scopes that must fit one 32 KiB read) and the gate records. A body check reads a rule's
 // body after its front matter, so an edit to `paths`, `tasks` or `path_tasks` — which changes what every consumer's agents
 // receive — passes it. This file is what notices: tools/selection-matrix.test.mjs fails on a hand edit and on a selector
 // change nobody regenerated for.

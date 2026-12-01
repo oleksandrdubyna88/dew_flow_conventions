@@ -737,6 +737,8 @@ worklist, and it is why the CI step carries `--warn`.
 
 ## The frozen bodies became a recorded freeze
 
+*Retired in P9; replaced by the task budgets and the history guard (below). `research/rule-bodies.json` and `tools/rule-bodies.mjs` no longer exist; `research/shared-rules-migration-map.json` stays as provenance only.*
+
 `rules.test.mjs` compared every one of the 24 migrated bodies against `originalBodySha256` for ever,
 which made them uneditable: every improvement had to become a NEW rule file, and the corpus grew
 instead of being corrected. That is visible in the numbers — 24 migrated rules, 32 today.
@@ -859,6 +861,8 @@ quality gate failed on the first of them.
   fixed here would be a claim the measurement does not support.
 
 ## Recording a body, and the bug that found itself (`tools/rule-bodies.mjs`)
+
+*Retired in P9; replaced by the task budgets and the history guard (below). The tool, its test and the record are deleted.*
 
 The freeze had one half. `rules.test.mjs` fails when a rule's body changes and `research/rule-bodies.json`
 does not, and the story that introduced it updated the manifest with an uncommitted scratch script — a
@@ -1062,15 +1066,14 @@ repository's own corpus.
 
 ## What a hash cannot say (`tools/gate-routing.test.mjs`)
 
-The body freeze answers one question — *did anybody review this edit?* — and it answers it well:
-`rules.test.mjs` goes red when a body changes and `research/rule-bodies.json` does not, so an
-unrecorded edit is a failed suite rather than a silent policy change. What it cannot answer is
+A body hash (the freeze, retired in P9) answered one question — *did anybody review this edit?* — and
+answered it well: an unrecorded edit was a failed suite rather than a silent policy change. What it could not answer was
 whether the body still SAYS the thing it exists to say. Record a new hash beside any replacement
 text and the suite is green.
 
 A gate reviewer named that gap on 2026-09-16, on the story that taught `coai-document-gate.md` to
-tell its own gate apart from the plan gate: an editor could rewrite that paragraph, run
-`rule-bodies.mjs --update`, pass everything here, and leave an agent holding a plan calling
+tell its own gate apart from the plan gate: an editor could rewrite that paragraph, record
+a new hash, pass everything here, and leave an agent holding a plan calling
 `review_document` exactly as often as before. The finding was accepted, and this file is the answer.
 
 Two cases, and the second is the point. The first asserts four phrases the rule has to keep — the
@@ -1133,7 +1136,7 @@ Definition of Done. `tools/testing-rule.test.mjs` keeps four structural cases (t
 limits paragraph, no address) and no phrase pins; the text below is the record of the first form.
 
 F27 adds one section to `common/testing.md` (*A runner bounds what a test file may start, and a shim never resolves to
-itself*) and one Definition of Done line. The freeze proves that body CHANGED; **`tools/testing-rule.test.mjs`** (pure, 8
+itself*) and one Definition of Done line. A hash proved that body CHANGED; **`tools/testing-rule.test.mjs`** (pure, 8
 cases at 7c4e3e9 and 7 since the review of 2026-11-05, below: strings in, strings out, so `common/test-leftovers.md` asks nothing of it) proves it still SAYS what F27 put there.
 It runs with `npm test` and by itself: `node --test tools/testing-rule.test.mjs`.
 
@@ -1596,7 +1599,7 @@ baseline (`research/selection-matrix.json`) is the control that a later gate doe
   single-read task), a reason of at least 10 characters on every other single-read scope, and no `ui` scope with a language
   file on the list (D5).
 - A copy of the corpus with `tasks: ["dependencies"]` removed from `csharp/nuget-packages.md`: `idDrift` names
-  `dependencies (no file)` and `csharp.nuget-packages`, while `drifted` of the body freeze answers `[]` — the point of D12.
+  `dependencies (no file)` and `csharp.nuget-packages`, while the body is byte-equal before and after (`bodyOf`) — the point of D12.
 - The tool on a copy: exit 0 `in step`; after a hand edit exit 1 naming the scope; `--write` restores the committed bytes and
   leaves no `.tmp`; `--bytes` equals `bytesTable`; an unknown argument is usage, exit 2.
 - The 22 pins are named as a literal list in the test, independent of the tool's own table: swapping a pinned scope for an unpinned one of the same task keeps every count green and fails that list.
@@ -1695,3 +1698,17 @@ stale restore returns 0, the NuGet case fails); the npm lock set to 4.0.6 (the r
 Not proved: a consumer's real lock (that is the dependency epic's policy and the final epic's remediation); that the job
 reports green on GitHub (it is observed on the pull request, not here).
 
+## The task budgets and the no-history guard (P9, `tools/rules.test.mjs`)
+
+Two guards replace the retired body freeze. Neither hashes a body; both read the live catalog.
+
+- **Per-task byte budgets** (`TASK_BUDGETS`, in KiB like the SessionStart hook test): for `implement`, `test`, `plan`, `pr`
+  and `policy` the no-file selection (`selectRules(catalog, [task], [])`) is summed and held at 75, 65, 70, 55 and 100 KiB.
+  The failure message names every selected rule with its bytes. The fixture test builds a core rule of exactly 1,000 B
+  (allowed) and 1,001 B (red). The same numbers are stated in `research/module_rules.md` § "Byte allowances per epic", and
+  the doc-sync test reads that line.
+- **The history guard** (`historyFindings`, D1): outside code spans and fences, no ISO date and no `Measured on / here /
+  twice / N times / <digit>`. The six `common/coai-*.md` snippets are exempt by name. The fixture test proves that a date in a
+  code span, in a fence or in a marker passes, that "could not be measured", "Edition 2021" and "an incident fix" pass, and
+  that an audit date, a timestamp, a `Measured` event and a dated file name each give one finding with the file's own line
+  number. A real finding is fixed in the rule: the story goes to the PR body or `research/`; the pattern is not loosened.

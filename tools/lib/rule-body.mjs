@@ -42,8 +42,7 @@ const FENCE_CLOSE = /^ {0,3}(`{3,}|~{3,})[ \t]*$/;
  * non-greedy. Measured on 2026-10-28 over the `todo/` and `research/` folders of eight checkouts, that missed 213
  * indented fence lines and three four-backtick fences — a renderer hides their content, and a check that read it would
  * be a false red — and a four-backtick fence holding a triple-backtick line closed early and leaked the lines after it.
- * Over the 38 rule files no recorded heading list changed (`node tools/rule-bodies.mjs` stays in step), so the
- * widening cost nothing recorded.
+ * Over the 38 rule files no heading list changed, so the widening cost nothing.
  */
 export function outsideFencedBlocks(text) {
   let fence = null; // the opener's marker while a fence is open

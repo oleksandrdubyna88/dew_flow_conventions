@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 /**
- * The freeze proves a body CHANGED. It cannot prove a body still SAYS the thing it exists to say.
+ * A hash proves a body CHANGED. It cannot prove a body still SAYS the thing it exists to say.
  *
- * `rules.test.mjs` hashes every rule body against `research/rule-bodies.json`, which makes an
- * unrecorded edit a red suite — and makes a recorded one green whatever the text was replaced with.
+ * A hash record of every rule body made an unrecorded edit a red suite — and made a recorded one green
+ * whatever the text was replaced with.
  * A gate reviewer put it plainly on 2026-09-16: an editor could rewrite this paragraph, record the
  * new hash, pass everything here, and leave an agent holding a plan calling the document gate
  * exactly as often as before. A hash is evidence about review, never about meaning.

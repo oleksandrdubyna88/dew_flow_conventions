@@ -4,11 +4,11 @@ import * as fs from "node:fs";
 import * as path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { spawnSync } from "node:child_process";
-import { loadCatalog, selectRules, sha256, TASKS } from "./lib/rule-catalog.mjs";
+import { loadCatalog, selectRules, TASKS } from "./lib/rule-catalog.mjs";
 import { provenanceFindings, caseFindings } from "./lib/gates.mjs";
 import { LANDED_EPICS } from "./lib/parity-epics.mjs";
 import {run} from "./lib/rule-cli.mjs";
-import {bodyOf, sectionsOf} from "./lib/rule-body.mjs";
+import {bodyOf, folded, outsideFences} from "./lib/rule-body.mjs";
 import { ownedDir } from "./lib/owned.mjs";
 import { parseTokenTable } from "./leftovers-check.mjs";
 import {GUARD_MS} from "./lib/startup-ceilings.mjs";
@@ -121,19 +121,6 @@ test("symlink rule sources are refused instead of following external files", t =
 
 const sourceRoot=path.resolve(path.dirname(fileURLToPath(import.meta.url)),"..");
 
-// TWO records per rule, in two files, answering two different questions.
-//
-//   shared-rules-migration-map.json: originalBodySha256 / sections — what the body was at migration.
-//     Immutable evidence that nothing was lost in the move, and never compared against the live file
-//     again: comparing it forever is what made those 24 rules uneditable, so that every improvement
-//     had to become a NEW file and the corpus grew instead of being corrected.
-//   rule-bodies.json: bodySha256 / sections — what the body is NOW, for ALL 32 rules rather than the
-//     24 that happened to be migrated. Moved in the SAME commit as any edit.
-//
-// So the freeze changed from "no edit ever" to "no ACCIDENTAL edit": a body that changes without its
-// hash changing is a red suite, and a deliberate change is a two-line diff beside the prose. The
-// original record is still asserted to be PRESENT and well formed, because the thing it protects is
-// somebody quietly deleting the evidence rather than somebody editing a rule.
 test("the migration evidence for the original 24 is intact",()=>{
   // Provenance, and nothing else. These hashes are what the bodies were at migration; they are never
   // compared against a live file, because comparing them for ever is what made those 24 rules
@@ -144,32 +131,7 @@ test("the migration evidence for the original 24 is intact",()=>{
   for(const original of inventory.rules) {
     assert.match(original.originalBodySha256,/^[0-9a-f]{64}$/,`${original.id}: migration evidence must survive`);
     assert.ok(Array.isArray(original.sections)&&original.sections.length>0,`${original.id}: original sections must survive`);
-    assert.equal(original.currentBodySha256,undefined,`${original.id}: change control belongs in rule-bodies.json, not in the migration record`);
-  }
-});
-
-test("EVERY rule's live body matches research/rule-bodies.json",()=>{
-  // Change control, covering the whole catalog rather than the 24 that happened to be migrated.
-  // Keyed on the migration map, eight post-migration rules — including this story's own
-  // common/rule-ownership.md — were protected by nothing, so an unreviewed edit to them passed clean.
-  // That is the drift this mechanism exists to notice, in the files most likely to carry it.
-  const manifest=JSON.parse(fs.readFileSync(path.join(sourceRoot,"research/rule-bodies.json"),"utf8"));
-  const catalog=loadCatalog(sourceRoot);
-  const recorded=new Map(manifest.rules.map(entry=>[entry.id,entry]));
-
-  assert.equal(recorded.size,catalog.length,
-    "a rule was added or removed without research/rule-bodies.json — add its entry in the same commit");
-
-  for(const rule of catalog) {
-    const entry=recorded.get(rule.id);
-    assert.ok(entry,`${rule.id}: no entry in rule-bodies.json — a new rule records its body in the same commit`);
-    // The same definition the resolver and tools/rule-bodies.mjs use, so this compares the FILE
-    // against the record rather than two implementations of "what a body is" against each other.
-    const body=bodyOf(rule.text);
-    assert.equal(sha256(body),entry.bodySha256,
-      `${rule.id}: the body changed without its bodySha256 — update research/rule-bodies.json in the same commit`);
-    assert.deepEqual(sectionsOf(body),entry.sections,
-      `${rule.id}: headings changed without their recorded sections`);
+    assert.equal(original.currentBodySha256,undefined,`${original.id}: migration record holds provenance only, never a live hash`);
   }
 });
 
@@ -535,6 +497,100 @@ test("a cap is red one byte over: the core, a rule, and a rule whose cap starts 
   assert.equal(over("typescript/doctrine.md",doctrine,4701,["E4"]).length,1);
 });
 
+// ---- the per-task budgets (plan § 1): what a session pays before it names a file ----------------------------------------
+const KIB=1024;
+const TASK_BUDGETS=Object.freeze({implement:75*KIB,test:65*KIB,plan:70*KIB,pr:55*KIB,policy:100*KIB});
+
+function budgetFindings(catalog,budgets){
+  return Object.entries(budgets).flatMap(([task,max])=>{
+    const rules=selectRules(catalog,[task],[]);
+    const bytes=rules.reduce((sum,rule)=>sum+rule.bytes,0);
+    return bytes<=max?[]:[`${task} (no file) selects ${bytes} B, over its budget of ${max} B: ${rules.map(rule=>`${rule.id} ${rule.bytes}`).join(", ")}`];
+  });
+}
+
+test("each task's no-file selection over the real catalog stays inside its byte budget",()=>{
+  assert.deepEqual(budgetFindings(loadCatalog(sourceRoot),TASK_BUDGETS),[]);
+});
+
+// A rule selected only by a file can grow while every no-file budget stays green: one source file of each language
+// may ADD at most 10 KiB to what its task selects with no file.
+const FILE_ALLOWANCE=10*KIB;
+const FILE_SCOPES=Object.freeze([
+  ["implement",["src/x.cs"]],["implement",["ui/a.ts"]],["implement",["src/main.rs"]],["implement",["api/a.http"]],
+  ["test",["src/x.cs"]],["test",["src/main.rs"]],
+].map(([task,files])=>Object.freeze({task,files})));
+
+function fileFindings(catalog,scopes,allowance){
+  const total=(task,files)=>selectRules(catalog,[task],files).reduce((sum,rule)=>sum+rule.bytes,0);
+  return scopes.flatMap(({task,files})=>{
+    const added=total(task,files)-total(task,[]);
+    return added<=allowance?[]:[`${task} with ${files.join(", ")} adds ${added} B over its no-file selection, more than ${allowance} B`];
+  });
+}
+
+test("one source file of each language adds at most 10 KiB to its task's no-file selection",()=>{
+  assert.deepEqual(fileFindings(loadCatalog(sourceRoot),FILE_SCOPES,FILE_ALLOWANCE),[]);
+});
+
+test("a task budget is red one byte over",t=>{
+  const {root,put}=fixture(t);
+  sizedRule(put,"common/core.md","id: common.core\nload: always",1000);
+  assert.deepEqual(budgetFindings(loadCatalog(root),{implement:1000}),[],"the budget itself is allowed");
+  sizedRule(put,"common/core.md","id: common.core\nload: always",1001);
+  assert.equal(budgetFindings(loadCatalog(root),{implement:1000}).length,1);
+});
+
+test("a file allowance is measured against the no-file selection and is red one byte over",t=>{
+  const {root,put}=fixture(t);
+  sizedRule(put,"common/core.md","id: common.core\nload: always",1000);
+  sizedRule(put,"common/cs.md",'id: common.cs\nload: conditional\npaths: ["**/*.cs"]',2000);
+  const scopes=[{task:"implement",files:["src/x.cs"]}];
+  assert.deepEqual(fileFindings(loadCatalog(root),scopes,2000),[],"the allowance itself is allowed, whatever the no-file total");
+  sizedRule(put,"common/cs.md",'id: common.cs\nload: conditional\npaths: ["**/*.cs"]',2001);
+  assert.equal(fileFindings(loadCatalog(root),scopes,2000).length,1);
+});
+
+// ---- no event history in a rule body (D1) -------------------------------------------------------------------------------
+const ISO_DATE=/(?<!\d)(?:19|20)\d{2}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\d|3[01])(?!\d)/;
+const MEASURED_EVENT=/\bMeasured (?:on\b|here\b|twice\b|\w+ times\b|\d)/;
+// Q1-C: these six stay byte-equal to the coai v20 snippet, so their text is coai's to change.
+const COAI_SNIPPETS=new Set(["caller-model","consultant","document-gate","feature-gate","question-consultant","review-gate"].map(name=>`common/coai-${name}.md`));
+
+function historyFindings(catalog){
+  const findings=[];
+  for(const rule of catalog){
+    if(COAI_SNIPPETS.has(rule.source))continue;
+    const text=folded(rule.text), body=bodyOf(rule.text);
+    const offset=text.slice(0,text.length-body.length).split("\n").length-1;
+    const raw=body.split("\n");
+    outsideFences(body).split("\n").forEach((prose,index)=>{
+      if(ISO_DATE.test(prose)||MEASURED_EVENT.test(prose))findings.push(`${rule.source}:${offset+index+1}: ${raw[index].trim().slice(0,120)}`);
+    });
+  }
+  return findings;
+}
+
+test("no rule body outside the six coai snippets tells event history: a date or a measured event in prose",()=>{
+  const catalog=loadCatalog(sourceRoot);
+  assert.deepEqual([...COAI_SNIPPETS].filter(source=>!catalog.some(rule=>rule.source===source)),[],"each exempt file exists");
+  assert.deepEqual(historyFindings(catalog),[],"rules hold rules (D1): move the story to the PR body or research/");
+});
+
+test("the history guard reads prose only: shown code passes, a dated or measured event fails, coai snippets are exempt",t=>{
+  const {root,put}=fixture(t);
+  put("common/shown.md",'id: common.shown\nload: conditional\ntasks: ["inspect"]',
+    'A day is a day: `"2026-05-14"` in JSON. A marker: `<!-- owns: coai — since 2026-10-01 -->`.\n```\nlogged 2026-08-16T22:00Z\n```\nA value that could not be measured shows as `—`. Rust edition 2021 or later; an incident fix the owner orders.\n');
+  put("common/coai-review-gate.md",'id: common.coai-review-gate\nload: conditional\ntasks: ["plan"]',"Measured 2026-09-02 upstream.\n");
+  assert.deepEqual(historyFindings(loadCatalog(root)),[]);
+  for(const line of ["Audit, 2026-08-16: a host hung.","Stamped 2026-08-16T22:00Z by the reader.","Measured here: nineteen collections.","Measured three times in one day.","See [the audit](../research/audit-2026-08-16.json)."]){
+    put("common/told.md",'id: common.told\nload: conditional\ntasks: ["inspect"]',`# Rule\n\n${line}\n`);
+    const found=historyFindings(loadCatalog(root));
+    assert.equal(found.length,1,line);
+    assert.match(found[0],/^common\/told\.md:8: /,"the file's own line number");
+  }
+});
+
 // ---- the selection cases of a gate record: a positive and the defined negatives (plan section 4.4) --------------------
 
 const CASE_RULE="csharp.mech";
@@ -598,6 +654,7 @@ test("the allowances section of research/module_rules.md states every cap the te
   const end=text.indexOf("\n## ",start+1);
   const section=text.slice(start,end<0?undefined:end);
   for(const cap of CAPS)assert.ok(section.includes(`${cap.max.toLocaleString("en-US")} B`),`the allowances section does not state ${cap.what} at ${cap.max.toLocaleString("en-US")} B`);
+  for(const max of Object.values(TASK_BUDGETS))assert.ok(section.includes(`${max.toLocaleString("en-US")} B`),`the allowances section does not state the task budget of ${max.toLocaleString("en-US")} B`);
   for(const epic of ["E2","E3","E4","E5","E6"])assert.ok(section.includes(epic),`${epic} has no allowance row`);
 });
 

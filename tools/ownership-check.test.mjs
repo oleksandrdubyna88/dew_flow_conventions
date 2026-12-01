@@ -179,7 +179,7 @@ test("a marker shown inside a code fence is documentation, not a declaration", (
 
 test("a marker inside a `~~~` or an indented fence grants nothing, and a product name inside one is still a finding", (t) => {
   // The fence helper was widened to CommonMark's rules (E1 of the plan-change-control plan), and the one thing the
-  // heading count in `rule-bodies.json` cannot show is what that does HERE: markers are read through `outsideFences`
+  // heading count of a rule body cannot show is what that does HERE: markers are read through `outsideFences`
   // and findings through the whole text. Before the widening a marker inside `~~~` (or inside a fence indented one to
   // three spaces) was not seen as shown, so it GRANTED its token — a declaration nobody gave, written inside an example.
   const marker = "<!-- owns: mcp__coai__open — a tool name a session must type -->";
