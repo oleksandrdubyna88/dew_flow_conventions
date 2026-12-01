@@ -4,23 +4,17 @@
  * side in `todo/`, and the folder's index must name BOTH. The epic document is the one a hurried edit
  * forgets, because the parent already has its row.
  *
- * The second half is the change-ledger check (`lib/plan-ledger.mjs`, E1 of `research/PLAN_plan_change_control.md`),
- * seen from outside: a folder of plans is built, the checker is SPAWNED on it, and the exit code and the lines on
- * stderr are the assertions. The grammar itself is tested on strings in `plan-ledger.test.mjs`; what only a
- * spawn can show lives here — that the check reads `todo/` and not `research/`, that a stopped plan is not called
- * misfiled, that a throw inside the parser is a finding and not a crash, and that the hint line comes only with a
- * `changes` finding. Case names W1–W10 are the stories document's.
+ * The second half proves that a plan stopped for a re-review is not reported as finished. The change-ledger check
+ * retired 2026-12-01 (todo/PLAN_conventions_cleanup.md P5); the stop phrase stays for `isFullyDone`.
  */
 
 import { test } from "node:test";
-import * as nodeModule from "node:module";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import * as fs from "node:fs";
 import * as path from "node:path";
-import { fileURLToPath, pathToFileURL } from "node:url";
+import { fileURLToPath } from "node:url";
 import { ownedDir } from "./lib/owned.mjs";
-import { QUOTE_LIMIT } from "./lib/plan-ledger.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const script = path.resolve(here, "plan-lifecycle.mjs");
@@ -53,19 +47,12 @@ test("a parent plan and its epic document are clean only when the todo index lis
   assert.doesNotMatch(missing.stderr, /omits PLAN_x\.md/);
 });
 
-// ---- the change ledger, seen from outside ----
+// ---- a stopped plan is not a finished plan ----
 
 const IN_PROGRESS = "> Status: **in progress, 2026-10-28.** Work is open.";
 const STOPPED = "> Status: **stopped for re-review, 2026-10-28.** Two changes after approval.";
-const epoch = state => `> Epoch 1 · approved 2026-10-21 · by reviewers · state: ${state}`;
-const ENTRY_1 = "- 1.1 · 2026-10-26 · owner · epics — consumers need the helper as a shipped file; S8 added";
-const ENTRY_2 = "- 1.2 · 2026-10-26 · reviewer · approach — restore before capture; S3 and S4 rewritten";
-const A = (state = "open") => [epoch(state), "", ENTRY_1];
-const A2 = (state = "open") => [...A(state), ENTRY_2];
 
-/** The same shape as `plan-ledger.test.mjs`'s `plan` (the two files share no module): a status block, a ledger, a body. */
-const ledgerPlan = (ledger, { status = IN_PROGRESS } = {}) =>
-  ["# PLAN — x", "", status, "", ...(ledger === null ? [] : ["## Plan changes", "", ...ledger, ""]), "## Goal", "", "Body.", ""].join("\n");
+const plan = (status) => ["# PLAN — x", "", status, "", "## Goal", "", "Body.", ""].join("\n");
 
 /** A folder of plans with an index that lists every one of them, so no `index` finding hides the one under test. */
 function estate(t, files) {
@@ -81,129 +68,97 @@ function estate(t, files) {
   return root;
 }
 
-test("W1 a plan with no ledger is clean; W2 the same plan with a second change in an open epoch is red, in the class column, with the hint", t => {
-  const none = lifecycle(estate(t, { "todo/PLAN_x.md": ledgerPlan(null) }));
-  assert.equal(none.status, 0, none.stderr);
-  assert.match(none.stdout, /clean/);
-
-  const one = lifecycle(estate(t, { "todo/PLAN_x.md": ledgerPlan(A()) }));
-  assert.equal(one.status, 0, one.stderr);
-
-  const two = lifecycle(estate(t, { "todo/PLAN_x.md": ledgerPlan(A2()) }));
-  assert.equal(two.status, 1, two.stdout + two.stderr);
-  assert.match(two.stderr, /^  changes   todo\/PLAN_x\.md — .*epoch 1 has 2 changes/m, "class padded to 10, the file named");
-  assert.match(two.stderr, /common\/plan-change-control\.md/, "the hint line names the rule");
-});
-
-test("W3 a stories document's ledger counts in its parent and is red; W4 with no parent it is clean", t => {
-  const withParent = lifecycle(estate(t, { "todo/PLAN_x.md": ledgerPlan(null), "todo/PLAN_x_E1.md": ledgerPlan(A()) }));
-  assert.equal(withParent.status, 1, withParent.stdout + withParent.stderr);
-  assert.match(withParent.stderr, /changes   todo\/PLAN_x_E1\.md/);
-  assert.match(withParent.stderr, /its changes count in the parent/);
-
-  const orphan = lifecycle(estate(t, { "todo/PLAN_x_E1.md": ledgerPlan(A()) }));
-  assert.equal(orphan.status, 0, orphan.stderr);
-});
-
-test("W5 research/ is history and is not read; the same ledger in todo/ is", t => {
-  const promoted = "> Status: **IMPLEMENTED, 2026-10-01.** All of it shipped.";
-  const history = lifecycle(estate(t, { "research/PLAN_old.md": ledgerPlan(A2(), { status: promoted }) }));
-  assert.equal(history.status, 0, history.stdout + history.stderr);
-
-  const open = lifecycle(estate(t, { "todo/PLAN_old.md": ledgerPlan(A2()) }));
-  assert.equal(open.status, 1, open.stdout + open.stderr);
-  assert.match(open.stderr, /changes   todo\/PLAN_old\.md/);
-});
-
-test("W6 a stopped plan whose status also says 'all … done' is not misfiled: the stop phrase lifts the totality verdict", t => {
+test("a stopped plan whose status also says 'all … done' is not reported as finished: the stop phrase lifts the totality verdict", t => {
   const status = "> Status: **stopped for re-review, 2026-10-28.** All four stories of E1 are done; E2 has not started.";
-  const stopped = lifecycle(estate(t, { "todo/PLAN_x.md": ledgerPlan(A2("stopped"), { status }) }));
+  const stopped = lifecycle(estate(t, { "todo/PLAN_x.md": plan(status) }));
   assert.equal(stopped.status, 0, stopped.stdout + stopped.stderr);
   assert.match(stopped.stdout, /clean/);
 });
 
-test("W6b without the stop phrase the totality check still works", t => {
+test("without the stop phrase the totality check still works", t => {
   const status = "> Status: **in progress, 2026-10-28.** All four stories of E1 are done; E2 has not started.";
-  const found = lifecycle(estate(t, { "todo/PLAN_x.md": ledgerPlan(null, { status }) }));
+  const found = lifecycle(estate(t, { "todo/PLAN_x.md": plan(status) }));
   assert.equal(found.status, 1, found.stdout + found.stderr);
   assert.match(found.stderr, /misfiled/);
 });
 
-test("W6c the stop phrase lifts the totality verdict only — never a self-reported misfiling or `implemented`", t => {
+test("the stop phrase lifts the totality verdict only — never a self-reported misfiling or `implemented`", t => {
   const admits = "> Status: **stopped for re-review, 2026-10-28.** All of it is done; it belongs in research/ now.";
-  const misfiled = lifecycle(estate(t, { "todo/PLAN_x.md": ledgerPlan(A2("stopped"), { status: admits }) }));
+  const misfiled = lifecycle(estate(t, { "todo/PLAN_x.md": plan(admits) }));
   assert.equal(misfiled.status, 1, misfiled.stdout + misfiled.stderr);
   assert.match(misfiled.stderr, /misfiled/);
 
   const promoted = "> Status: **implemented, 2026-10-28.** Stopped for re-review before the last story.";
-  const promotedForm = lifecycle(estate(t, { "todo/PLAN_x.md": ledgerPlan(A2("stopped"), { status: promoted }) }));
+  const promotedForm = lifecycle(estate(t, { "todo/PLAN_x.md": plan(promoted) }));
   assert.equal(promotedForm.status, 1, promotedForm.stdout + promotedForm.stderr);
   assert.match(promotedForm.stderr, /misfiled/);
 });
 
-test("W7 the stop phrase counts only in the status block's first paragraph", t => {
-  const second = `${IN_PROGRESS}\n>\n> The plan is stopped for re-review.`;
-  const found = lifecycle(estate(t, { "todo/PLAN_x.md": ledgerPlan(A2("stopped"), { status: second }) }));
+test("the stop phrase counts only in the status block's first paragraph", t => {
+  const allDone = " All four stories of E1 are done; E2 has not started.";
+  const second = `> Status: **in progress, 2026-10-28.**${allDone}\n>\n> The plan is stopped for re-review.`;
+  const found = lifecycle(estate(t, { "todo/PLAN_x.md": plan(second) }));
   assert.equal(found.status, 1, found.stdout + found.stderr);
-  assert.match(found.stderr, /changes   todo\/PLAN_x\.md — .*stopped for re-review/);
+  assert.match(found.stderr, /misfiled/);
 
-  const first = lifecycle(estate(t, { "todo/PLAN_x.md": ledgerPlan(A2("stopped"), { status: STOPPED }) }));
+  const first = lifecycle(estate(t, { "todo/PLAN_x.md": plan(`> Status: **stopped for re-review, 2026-10-28.**${allDone}`) }));
   assert.equal(first.status, 0, first.stdout + first.stderr);
 });
 
-test("W8 an index finding alone carries no ledger hint: the hint comes only with a `changes` finding", t => {
-  const missing = lifecycle(repo(t, row("PLAN_x.md")));
-  assert.equal(missing.status, 1);
-  assert.match(missing.stderr, /todo\/README\.md omits PLAN_x_E1\.md/);
-  assert.doesNotMatch(missing.stderr, /plan-change-control\.md/);
+test("a stopped plan with a plain status is clean", t => {
+  const found = lifecycle(estate(t, { "todo/PLAN_x.md": plan(STOPPED), "todo/PLAN_y.md": plan(IN_PROGRESS) }));
+  assert.equal(found.status, 0, found.stdout + found.stderr);
 });
 
-// W9 swaps the lib for one that throws, with a resolve hook preloaded by `--import`, so the checker needs no test seam.
-// Every name plan-lifecycle.mjs imports from the lib must be exported by the stub, or the child dies at link time — a
-// crash, which is not the case under test. So the stub re-exports the REAL lib (under a `?real` query, which the hook
-// lets through) and replaces `ledgerFindings` alone: nothing the wiring imports can go missing, now or later, and a
-// helper the wiring takes from the lib (the cleaning of a message) is the real one. `module.registerHooks` exists
-// from Node 22.15; CI runs the latest 22.x, `engines` says `>=20`, so an older local Node skips with a reason.
-const REAL_LEDGER = pathToFileURL(path.resolve(here, "lib", "plan-ledger.mjs")).href;
-const throwingLedger = message => "data:text/javascript," + encodeURIComponent(
-  `export * from ${JSON.stringify(`${REAL_LEDGER}?real`)};` +
-  ` export function ledgerFindings() { throw new Error(${JSON.stringify(message)}); }`);
-const swapLedger = stub => "data:text/javascript," + encodeURIComponent(
-  `import { registerHooks } from "node:module"; registerHooks({ resolve(s, c, n) {` +
-  ` return s.endsWith("/plan-ledger.mjs") ? { url: ${JSON.stringify(stub)}, shortCircuit: true } : n(s, c); } });`);
-const SWAP_LEDGER = swapLedger(throwingLedger("stub: the parser threw"));
-const SKIP_HOOKS = nodeModule.registerHooks ? false : "module.registerHooks needs Node 22.15 or later";
+// ---- the other diagnostics still fire after the ledger check went ----
 
-test("W9 a throw inside the parser is a finding that names the file, not a crash", { skip: SKIP_HOOKS }, t => {
-  const root = estate(t, { "todo/PLAN_x.md": ledgerPlan(A()) });
-  const swapped = spawnSync(process.execPath, ["--import", SWAP_LEDGER, script, root], { encoding: "utf8", timeout: 10000 });
-  assert.equal(swapped.status, 1, swapped.stdout + swapped.stderr);
-  assert.match(swapped.stderr, /changes   todo\/PLAN_x\.md/);
-  assert.match(swapped.stderr, /could not be read/);
-  assert.match(swapped.stderr, /stub: the parser threw/, "the message, not the stack");
-  assert.doesNotMatch(swapped.stderr, /^\s+at /m, "no stack line");
-  assert.doesNotMatch(swapped.stderr, /Node\.js v/, "no crash banner");
+const IMPLEMENTED = "> Status: **IMPLEMENTED, 2026-10-28.** All of it shipped.";
+const PLAN_ONLY = "> Status: **plan only, nothing implemented yet, 2026-10-28.** Scope: x.";
 
-  // the twin: the same estate with the real lib is clean, so the red above came from the swap and nothing else
-  const real = lifecycle(root);
-  assert.equal(real.status, 0, real.stdout + real.stderr);
+test("a clean estate is clean: an open plan in todo/, a promoted plan in research/, both indexed", t => {
+  const found = lifecycle(estate(t, { "todo/PLAN_a.md": plan(IN_PROGRESS), "research/PLAN_b.md": plan(IMPLEMENTED) }));
+  assert.equal(found.status, 0, found.stdout + found.stderr);
+  assert.match(found.stdout, /clean/);
 });
 
-test("W9b the message of a caught throw is cleaned like every other quoted value: no escape reaches the terminal, a long one is cut", { skip: SKIP_HOOKS }, t => {
-  const swap = swapLedger(throwingLedger(`stub\u001b[31m: ${"z".repeat(400)}`));
-  const swapped = spawnSync(process.execPath, ["--import", swap, script, estate(t, { "todo/PLAN_x.md": ledgerPlan(A()) })], { encoding: "utf8", timeout: 10000 });
-  assert.equal(swapped.status, 1, swapped.stdout + swapped.stderr);
-  assert.doesNotMatch(swapped.stderr, /\u001b/, "no control character in the finding");
-  assert.match(swapped.stderr, /changes   todo\/PLAN_x\.md — the ledger could not be read \(stub \[31m: z+…\)/, "a space stands where the escape was; the cut ends in …");
-  const shown = /could not be read \((.*)\); red until/.exec(swapped.stderr)?.[1];
-  assert.ok(shown !== undefined && shown.length <= QUOTE_LIMIT + 1, `at most QUOTE_LIMIT + 1 characters, got ${shown?.length}`);
+test("a plan with no status line is a `status` finding", t => {
+  const found = lifecycle(estate(t, { "todo/PLAN_a.md": "# PLAN — a\n\nBody.\n" }));
+  assert.equal(found.status, 1, found.stdout + found.stderr);
+  assert.match(found.stderr, /^  status    todo\/PLAN_a\.md — no status line/m);
 });
 
-test("W10 a stories document whose topic holds `_E<n>` names the parent the wiring resolved on disk, not a guess", t => {
-  const root = estate(t, { "todo/PLAN_a.md": ledgerPlan(null), "todo/PLAN_a_E1_b_E2.md": ledgerPlan(A()) });
+test("a plan in todo/ whose status says IMPLEMENTED is a `misfiled` finding", t => {
+  const found = lifecycle(estate(t, { "todo/PLAN_a.md": plan(IMPLEMENTED) }));
+  assert.equal(found.status, 1, found.stdout + found.stderr);
+  assert.match(found.stderr, /^  misfiled  todo\/PLAN_a\.md — .*belongs in research\//m);
+});
+
+test("an unstarted plan in research/ is a `misfiled` finding", t => {
+  const found = lifecycle(estate(t, { "research/PLAN_a.md": plan(PLAN_ONLY) }));
+  assert.equal(found.status, 1, found.stdout + found.stderr);
+  assert.match(found.stderr, /^  misfiled  research\/PLAN_a\.md — unstarted; it belongs in todo\//m);
+});
+
+test("a broken relative link between todo/ and research/ is a `link` finding", t => {
+  const linking = `${plan(IN_PROGRESS)}\nSee [the old one](../research/PLAN_gone.md).\n`;
+  const found = lifecycle(estate(t, { "todo/PLAN_a.md": linking }));
+  assert.equal(found.status, 1, found.stdout + found.stderr);
+  assert.match(found.stderr, /^  link      todo\/PLAN_a\.md -> \.\.\/research\/PLAN_gone\.md/m);
+});
+
+test("a todo/README.md table that differs from its folder is an `index` finding, both ways", t => {
+  const root = estate(t, { "todo/PLAN_a.md": plan(IN_PROGRESS), "todo/PLAN_b.md": plan(IN_PROGRESS) });
+  fs.writeFileSync(path.join(root, "todo/README.md"), `# todo\n\n## Currently open\n\n| Plan | What |\n|---|---|\n${row("PLAN_a.md")}\n${row("PLAN_ghost.md")}\n`);
   const found = lifecycle(root);
   assert.equal(found.status, 1, found.stdout + found.stderr);
-  assert.match(found.stderr, /changes   todo\/PLAN_a_E1_b_E2\.md/);
-  assert.match(found.stderr, /its changes count in the parent, todo\/PLAN_a\.md/);
-  assert.doesNotMatch(found.stderr, /PLAN_a_E1_b\.md/, "the guessed name of a file that does not exist");
+  assert.match(found.stderr, /^  index     todo\/README\.md omits PLAN_b\.md/m);
+  assert.match(found.stderr, /^  index     todo\/README\.md still lists PLAN_ghost\.md, which is not in the folder/m);
+});
+
+test("a promoted plan that research/README.md does not mention is an `index` finding", t => {
+  const root = estate(t, { "research/PLAN_b.md": plan(IMPLEMENTED) });
+  fs.writeFileSync(path.join(root, "research/README.md"), "# research\n");
+  const found = lifecycle(root);
+  assert.equal(found.status, 1, found.stdout + found.stderr);
+  assert.match(found.stderr, /^  index     research\/README\.md never mentions PLAN_b\.md/m);
 });

@@ -207,28 +207,14 @@ observed in the probe. A process of the same user can change a file between two 
 another program changes between the road's second read and its rename is replaced, as the guard's own write can be: no lock
 is shared with the host. `CLAUDE_CONFIG_DIR` is not read: the step writes under `os.homedir()`, as the guard step does.
 
-## The plan-change-control rule and the change-ledger check
+## Plan change control (ledger rule and check retired)
 
-`common/plan-change-control.md` governs a plan's life
-after its first approval: one change is recorded and allowed, the second is a full stop until the whole plan has been
-reviewed again. Its `tasks` are the fourteen of `subagent-models` and omit `inspect`, `ui`, `gpu` and `storage`. It has no
-`paths`: selection is paths OR tasks, so a `todo/**` glob would pull it into every `inspect --file todo/…` scope.
-`depends: ["common.planning-docs"]` brings `planning-docs` into `audit`, `http`, `benchmark` and `logging`, the four
-split-read tasks `planning-docs` does not list. `planning-docs` does not depend on it, for the same reason. Seven `owns:`
-tokens: `coai` and the six tools it types, `mcp__coai__review_plan`, `review_code`, `review_document`, `resolve`,
-`consult` and `ask_consultants`.
-
-`common/planning-docs.md` carries the two pointer lines: the ledger sentence in § *Creating a plan*, and "Seven
-findings" (the seventh is a change ledger that cannot be read or records a second change without its stop).
-
-The check is the `changes` class of `tools/plan-lifecycle.mjs`, through `tools/lib/plan-ledger.mjs`. It reads `todo/`
-only, never `research/` and never git history, and only a plan that has the `## Plan changes` heading outside a fence. A
-throw while reading one file becomes a `changes` finding that names the file, and the run still exits 1. A run with any
-`changes` finding ends with a hint line naming `common/plan-change-control.md`. `STOP_PHRASE` (`stopped for re-review`)
-is shared with `isFullyDone`, so a stopped plan that says what is done is not called finished. `outsideFencedBlocks` (`tools/lib/rule-body.mjs`) follows CommonMark's fences. A stopped plan is clean by design: a red
-while stopped would block the stop commit, the re-review and its reverts, so the halt is the rule's, not the check's.
-
-Design record: [PLAN_plan_change_control.md](PLAN_plan_change_control.md).
+Retired 2026-12-01 by `todo/PLAN_conventions_cleanup.md` P5 (owner decision Q3). `common/plan-change-control.md`,
+`tools/lib/plan-ledger.mjs` and the `changes` class of `tools/plan-lifecycle.mjs` are gone. The control is two sentences
+in `common/planning-docs.md` § *A plan*: each change after approval is one line in the plan's `## Changes` list, and the
+second line stops the plan for a whole re-review. `STOP_PHRASE` (`stopped for re-review`) stays in `plan-lifecycle.mjs`
+as a local constant for `isFullyDone`, so a stopped plan that says what is done is not called finished. Design record
+of the retired mechanism: [PLAN_plan_change_control.md](PLAN_plan_change_control.md).
 
 References: [yaml parser](https://eemeli.org/yaml/),
 [picomatch](https://github.com/micromatch/picomatch),

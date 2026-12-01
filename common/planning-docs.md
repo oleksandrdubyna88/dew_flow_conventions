@@ -24,9 +24,11 @@ status:
 
 A plan holds the goal or symptom before any solution, verified `file:line` references, a build
 order, a test plan and a Definition of Done. Its row in `todo/README.md` is committed together with
-the plan. From its first approval it also carries a change ledger (a plan approved before that
-opens one at its next change), and its second change stops it for a whole re-review:
-[plan-change-control.md](plan-change-control.md).
+the plan.
+
+**Changes after approval.** After approval, write each change to scope, order or decisions as one line in the plan's `## Changes` list (an existing `## Plan changes` ledger counts as that list), so a later session can count them. At the second line, stop and re-review the whole plan — and ask the owner if the plan got smaller — before more work. A stories document writes its changes in the parent's list. A finished re-review adds the line `- re-reviewed <YYYY-MM-DD>` to the list; count only the changes after the last such line. In an older `## Plan changes` ledger, its latest approved epoch is that boundary until the first `re-reviewed` line is added.
+
+A plan stays at 15 KB or less; its status line at most two lines; its `todo/README.md` row one line.
 
 **Growth budget.** A plan that adds something that grows (a table, collection, directory, cache or
 spawned process) names for each one:
@@ -77,9 +79,8 @@ git commit
    (In a shared tree, stage by hunk: [git-workflow.md](git-workflow.md).)
 5. Run `node .agents/conventions/tools/plan-lifecycle.mjs`. It finds a missing status line, a
    finished plan in `todo/`, an unstarted plan in `research/`, a broken link between the folders, a
-   `todo/README.md` table that differs from its folder, a promoted plan that `research/README.md`
-   does not mention, and a change ledger that cannot be read or records a second change without its
-   stop ([plan-change-control.md](plan-change-control.md)).
+   `todo/README.md` table that differs from its folder, and a promoted plan that `research/README.md`
+   does not mention.
 
 | # | Link | Fix |
 |---|---|---|
