@@ -88,7 +88,7 @@ live-id assertion of `tools/rules.test.mjs:146` (provenance checks 147-149 stay)
 `tools/lib/plan-ledger.mjs`, `tools/plan-ledger.test.mjs`, `tools/plan-change-rule.test.mjs`, the ledger part of
 `tools/plan-lifecycle.mjs`; keep `STOP_PHRASE` for `isFullyDone` (`plan-lifecycle.mjs:146`) as a local constant.
 `planning-docs.md` → 5 KB with change control in two sentences (each change after approval is one line in the
-plan's `## Changes` list, so a later session can count it; at the second line, stop and re-review the whole plan), plan ≤ 15 KB, status ≤ 2 lines, index row ≤ 1 line.
+plan's `## Changes` list, so a later session can count it; at the second line, stop and re-review the whole plan), plan document ≤ 45 KB (change 2), status ≤ 2 lines, index row ≤ 1 line.
 
 **P6 test-leftovers.** `common/test-leftovers.md` → 2.5 KB author rules (spans kept, no `depends`);
 `common/test-leftovers-detail.md` → ≤ 18 KB spec, `## Tokens` kept, path-selected (owned/leftovers/sweep/janitor,
@@ -138,6 +138,13 @@ keeps the normal entry procedure (invariant 2). Cadence → P2; plan size → P5
 
 - 2026-12-01 (1): `moved-blocks` retires in P4, not P9 — P7/P8 cut the blocks it pins byte for byte (found by the
   P8 drafting judge).
+- 2026-12-01 (2): a plan document may hold 45 KB, not 15 KB — 744 existing plans measured (median 17 KB; stories
+  documents median 70 KB); plans hold no history either (owner).
+- re-reviewed 2026-12-01 (the owner reviewed the delivered P1–P9 and accepted them)
+- 2026-12-01 (1 after the re-review): P10 is the last bump by hand — it also installs automatic pin updates in each
+  consumer: Dependabot `gitsubmodule` for the conventions mount, auto-merge only for a PR whose whole diff is that
+  gitlink and whose CI is green; `pin-check` reports on ordinary PRs and fails only on a schedule (owner: no manual
+  bumps; consultant agreed; a floating unpinned mount was ruled out).
 
 ## 5. Order
 
