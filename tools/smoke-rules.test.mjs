@@ -674,7 +674,7 @@ test("--only verifies just the named rule ids, records them, and refuses an id t
 });
 test("a run with --only that also read an unnamed selected rule is not verified, and names it",async t=>{
   const {home,worktree}=disposableWorktree(t,"smoke-only-beyond");
-  const only=["common.coai-review-gate"],also=["common.coai-document-gate"];
+  const only=["common.coai-review-gate"],also=["common.coai-consultant"];
   const {fake}=fakeInspectClaude(home,"src/sample.ts",{only,also});
   const outcome=await smoke({repo:worktree,agent:"claude",files:["src/sample.ts"],task:"implement",only,cli:fake});
   assert.deepEqual(outcome.readBeyondOnly,also);
@@ -684,7 +684,7 @@ test("a run with --only that also read an unnamed selected rule is not verified,
 });
 test("a run with --only that Reads an unnamed selected rule's file directly is caught as a second path and a read beyond --only",async t=>{
   const {home,worktree}=disposableWorktree(t,"smoke-only-direct");
-  const only=["common.coai-review-gate"],direct=["common.coai-document-gate"];
+  const only=["common.coai-review-gate"],direct=["common.coai-consultant"];
   const {fake}=fakeInspectClaude(home,"src/sample.ts",{only,direct});
   const outcome=await smoke({repo:worktree,agent:"claude",files:["src/sample.ts"],task:"implement",only,cli:fake});
   assert.deepEqual(outcome.observable.secondPathReads.map(read=>read.id),direct);
