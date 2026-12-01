@@ -102,7 +102,7 @@
     {
       "id": "common.git-workflow",
       "source": "common/git-workflow.md",
-      "bodySha256": "9cf01ba942166ff93f5de08057016604719d0f3c247aa022b435b4c94c97ef8f",
+      "bodySha256": "2b05d6e2f2fee095275d42804e1236280131f8b86cf24a2ad0e2d06a2f40598e",
       "sections": [
         "# Git workflow: the commit",
         "## Commit only your own, verified work (MANDATORY)",
@@ -247,7 +247,7 @@
     {
       "id": "common.planning-docs",
       "source": "common/planning-docs.md",
-      "bodySha256": "6e7d2558699bc72e6aa741587c394b859e0a55eb12fae9cb3883036c49fe75a9",
+      "bodySha256": "67560e39b67a1f900e15363c72c92b9bff70690d64908ac270eb237b40fab95f",
       "sections": [
         "# Planning docs: `todo/` is open work, `research/` is documentation",
         "## A plan",
@@ -272,7 +272,7 @@
     {
       "id": "common.pull-requests",
       "source": "common/pull-requests.md",
-      "bodySha256": "d6295acb1163ee120918974e0648e7e4837dc780b02dea5c562d36e2bd207539",
+      "bodySha256": "baecec7811a4e3368b22123267a4894e116029938b632c6dc1ee27ad0ef9edfa",
       "sections": [
         "# Pull requests and automated checks (MANDATORY)",
         "## The pull request",

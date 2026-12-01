@@ -30,11 +30,13 @@ changes that are not yours (other files included — your commit may use a type 
 file defines):
 
 - If you both edit a file, `git add <path>` and `git commit -- <path>` take the whole working-tree
-  file, their lines too. Stage by hunk (`git add -p`) or `git apply --cached` only hunks that use
-  identifiers you added.
+  file, their lines too. Stage only the hunks you wrote (`git add -p` or `git apply --cached`); the
+  identifiers you added help you find them.
 - Call the rest "not mine". Git cannot say whose a change is: never name an owner; check
   `git worktree list` and ask everyone.
 - Build and test the staged tree, the whole repository: `git archive $(git write-tree) | tar -x -C <dir>`.
+  It has no `.git` and no submodule contents: run checks that read git (pin-check, adapter-check) in
+  the real checkout.
 
 If your commit took someone's work, do not revert it. Check by its sha that the commit builds (a
 swept half breaks it), tell the other session what it will see, and speak only about your commits.
