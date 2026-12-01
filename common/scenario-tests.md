@@ -105,7 +105,7 @@ is not enough: it has to be named, catalogued and run.
 Unit tests keep doing what they do; a scenario harness is slower, coarser and worse at localising a defect,
 and a repository that answers this rule by deleting its unit suite has made itself harder to debug for no
 gain. Nor does it replace the `.http` contract suites of [http-contracts.md](http-contracts.md) or the
-post-deploy checks of [post-deploy-checks.md](post-deploy-checks.md) — those are narrower instruments with
+post-deploy checks of [release-deploy.md](release-deploy.md) § *Post-deploy checks* — those are narrower instruments with
 their own tools, and where a repository has them they are part of how its flows are exercised, not a
 substitute for having a harness at all.
 

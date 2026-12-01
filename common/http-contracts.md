@@ -93,7 +93,7 @@ Authorization: Bearer {{token}}
 Untagged is the default, and the default is **not** safe. Consent is recorded per request; no rule of
 thumb makes a `POST` safe, and *"it only creates a test row"* is how a live store fills with test rows.
 
-The prod-tagged subset is what [post-deploy-checks.md](post-deploy-checks.md) sends at the deployed
+The prod-tagged subset is what [release-deploy.md](release-deploy.md) § *Post-deploy checks* sends at the deployed
 thing. Everything else runs against a stack you started yourself, where breaking data costs nothing.
 
 ## The trigger — forward first, backfill second

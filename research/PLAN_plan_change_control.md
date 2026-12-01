@@ -498,7 +498,7 @@ After the epics:
 
 ## Post-deploy
 
-The completion question of [post-deploy-checks.md](../common/post-deploy-checks.md): does this change what must be true on the
+The completion question of [release-deploy.md](../common/release-deploy.md): does this change what must be true on the
 deployed thing, in a way a green build would hide? **No** — the check runs inside each consumer's CI, which is the build; no
 `POST_DEPLOY.md` item is added.
 

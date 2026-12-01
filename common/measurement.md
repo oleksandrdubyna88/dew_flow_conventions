@@ -97,7 +97,7 @@ Six months on, "the local model was faster" is unusable and `2b7d3ab, <harness>.
 reproducible. Name: the commit or input under test, the harness that ran it, the date, the pinned
 variables, and the machine when the machine matters (a GPU measurement is about that card).
 
-Related: [git-workflow.md](git-workflow.md) rule 9 — *"it is green" is a claim about a COMMIT, never
+Related: [git-workflow.md](git-workflow.md) § *Claims about state* — *"it is green" is a claim about a COMMIT, never
 about now* — is the same discipline pointed at CI.
 
 ## Never

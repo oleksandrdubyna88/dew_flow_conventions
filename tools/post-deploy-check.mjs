@@ -2,7 +2,7 @@
 /**
  * `POST_DEPLOY.md` — checked for shape in CI, and RUN against the deployed thing after a deploy.
  *
- * Enforces [common/post-deploy-checks.md](../common/post-deploy-checks.md). Two modes, and the
+ * Enforces [common/release-deploy.md](../common/release-deploy.md) § Post-deploy checks. Two modes, and the
  * difference between them is the whole point of the rule:
  *
  *   (default)          structural only. No network, no commands executed. Is the file there, is it
@@ -170,7 +170,7 @@ async function main() {
 
   if (!fs.existsSync(file)) {
     console.log(`post-deploy-check: ${flags.file} is missing.`);
-    console.log("  post-deploy-checks.md: every repository has one — where nothing is deployed anywhere");
+    console.log("  release-deploy.md § Post-deploy checks: every repository has one — where nothing is deployed anywhere");
     console.log("  yet, your own installation is the target and the list still runs at every release.");
     return flags.warn ? 0 : 1;
   }

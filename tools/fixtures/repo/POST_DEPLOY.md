@@ -1,6 +1,6 @@
 # Post-deploy checks — fixture repository
 
-A fixture for `post-deploy-check.mjs`, shaped exactly as `common/post-deploy-checks.md` requires. Its
+A fixture for `post-deploy-check.mjs`, shaped exactly as `common/release-deploy.md` requires. Its
 one automated item reads `$TARGET`, so a run with `--target ok` passes and any other target fails —
 which is how the test proves the target reaches the command as an environment variable rather than
 being pasted into it.

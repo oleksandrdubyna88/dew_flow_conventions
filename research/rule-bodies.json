@@ -2,19 +2,6 @@
   "note": "Current body hash and headings for EVERY shared rule. Moved in the SAME commit as any edit; rules.test.mjs fails when a body changes and this does not. Provenance for the original 24 migrated rules lives in shared-rules-migration-map.json and is never compared against a live file.",
   "rules": [
     {
-      "id": "common.automated-checks",
-      "source": "common/automated-checks.md",
-      "bodySha256": "ef861ad645ae7ca39da5a6daca3e7ac382227cea9d4963b92ca16c7d78ba9915",
-      "sections": [
-        "# Automated checks — what a reviewer, a scanner or a bot reports is work, down to zero (MANDATORY)",
-        "## The rule",
-        "## For an agent working autonomously",
-        "## Never",
-        "## Definition of Done",
-        "## Mirrors"
-      ]
-    },
-    {
       "id": "common.coai-caller-model",
       "source": "common/coai-caller-model.md",
       "bodySha256": "deeaf21c3353f496624c8fdf8f1e2292979bd94ef2f8d90a00d3c122fbdcb3cd",
@@ -83,16 +70,10 @@
     {
       "id": "common.development-workflow",
       "source": "common/development-workflow.md",
-      "bodySha256": "d6521f8fd2d810e9ba4a5ec5ab00b6e3bf93e84c052fe41af0fe6dffb6729c48",
+      "bodySha256": "6b87fe0d26138376eaa35c61b38d4701de7c3d145313fb40d39b022d1676cd88",
       "sections": [
-        "# Development Workflow",
-        "## Verify the ARTEFACT, not the source (MANDATORY)",
-        "## A release that shipped SOME of its platforms is worse than one that failed (MANDATORY)",
-        "## A rollback must not BUILD, and it must reach further back than one (MANDATORY)",
-        "## Self-hosted means somebody has to delete things — and it must be a script (MANDATORY)",
-        "## The other side ships on its own clock (MANDATORY)",
-        "### Two obligations, and the second is the one people skip",
-        "### Ask it as one question"
+        "# Development workflow",
+        "## Two-sided changes"
       ]
     },
     {
@@ -121,26 +102,16 @@
     {
       "id": "common.git-workflow",
       "source": "common/git-workflow.md",
-      "bodySha256": "0ff470de99885edd79abfed3888e0aa8f9ae129d8977cb1bd20bc430e5908710",
+      "bodySha256": "2b05d6e2f2fee095275d42804e1236280131f8b86cf24a2ad0e2d06a2f40598e",
       "sections": [
-        "# Git Workflow",
-        "## Commit your OWN work, and only after it is verified (MANDATORY)",
-        "### 1. Commit only what your task touched",
-        "### 2. Never commit work you have not seen working",
-        "### 3. In a shared tree, \"it builds here\" is not \"this commit builds\"",
-        "### 4. On a file someone else is also editing, committing it WHOLE is always wrong",
-        "### 5. Check the staged diff's SIZE, not only its deletions",
-        "### 6. Verify the STAGED tree, not the working tree",
-        "### 7. `git status` answers WHAT and `git log` cannot answer WHO — never name an owner",
-        "### 8. `git mv` stages the ORIGINAL content — your edit to the moved file is still unstaged",
-        "### 9. \"It is green\" is a claim about a COMMIT, never about now",
-        "### 10. When you HAVE swept someone's work: do not revert it",
-        "### 11. After a merge, re-read the files TOOLING parses",
-        "## ['`,",
-        "### When verification is BLOCKED — ask, do not guess",
-        "## Commit message format",
-        "## One version string, one build — even for a build only you installed",
-        "## Pull request workflow"
+        "# Git workflow: the commit",
+        "## Commit only your own, verified work (MANDATORY)",
+        "## A shared tree",
+        "## Moves and merges",
+        "## Claims about state",
+        "## When verification is blocked",
+        "## Commit message",
+        "## One version string, one build"
       ]
     },
     {
@@ -160,7 +131,7 @@
     {
       "id": "common.http-contracts",
       "source": "common/http-contracts.md",
-      "bodySha256": "8f5dc95ead17fb582d371d8ba5cfc329b62b8415b7a8f201fe190ad03e26fd80",
+      "bodySha256": "9af76b97014e66ef0369a11a78525bbaacf216a30c774b31719218faf01d4c13",
       "sections": [
         "# HTTP contracts — an `.http` file per route group, run before every release (MANDATORY)",
         "## Where the files live",
@@ -220,7 +191,7 @@
     {
       "id": "common.measurement",
       "source": "common/measurement.md",
-      "bodySha256": "725f995355cf5244db65bda174cc217991f0cfb7fa2664651f773db38192409d",
+      "bodySha256": "3ab3fd85c7658c26fbea3949a0229d5fae62aed99fb128cec94b0a37724ba214",
       "sections": [
         "# Measurement — a number you did not set up is a number about something else",
         "## 1. Pin everything you are NOT varying, then prove the arm actually differed (MANDATORY)",
@@ -244,6 +215,19 @@
       ]
     },
     {
+      "id": "common.release-deploy",
+      "source": "common/release-deploy.md",
+      "bodySha256": "7988018f6a47df9d3c8c711a249d9d531d711de33a20fabb825c52290e297caf",
+      "sections": [
+        "# Release and deploy (MANDATORY)",
+        "## Verify the artefact, not the source",
+        "## Releases for several platforms",
+        "## Rollback",
+        "## Self-hosted pruning",
+        "## Post-deploy checks"
+      ]
+    },
+    {
       "id": "common.plan-change-control",
       "source": "common/plan-change-control.md",
       "bodySha256": "11ae75a5bdc26d8fd6cae56ced4db01859d7598986477c1ce993f902bab1740f",
@@ -263,20 +247,12 @@
     {
       "id": "common.planning-docs",
       "source": "common/planning-docs.md",
-      "bodySha256": "b0fe06cb849c1110ae7738f9a927044809ecb2b4221473acf6fad59e92da5a7a",
+      "bodySha256": "67560e39b67a1f900e15363c72c92b9bff70690d64908ac270eb237b40fab95f",
       "sections": [
-        "# Planning Docs — `todo/` is open work, `research/` is documentation",
-        "## Creating a plan",
-        "### A plan that creates something that GROWS names its budget — before the first write",
-        "### A plan split into epics and stories",
-        "## Promoting a finished plan",
-        "### The `git mv` goes LAST, not first",
-        "### The three link cases, because \"both directions\" hides one",
-        "## Partially implemented plans",
-        "## Across repositories",
-        "## Never",
-        "## Definition of Done",
-        "## A boundary between two plans is named on BOTH sides (MANDATORY)"
+        "# Planning docs: `todo/` is open work, `research/` is documentation",
+        "## A plan",
+        "## Promotion, in the same task",
+        "## Never"
       ]
     },
     {
@@ -294,34 +270,13 @@
       ]
     },
     {
-      "id": "common.post-deploy-checks",
-      "source": "common/post-deploy-checks.md",
-      "bodySha256": "d16de02f7bd442c09f1482ba711afaab7c94f31f41f280f24d2338319cfc0682",
-      "sections": [
-        "# Post-deploy checks — the short list a green build cannot answer (MANDATORY)",
-        "## Why a test cannot answer this",
-        "## What \"prod\" is, per repository — and nobody is exempt",
-        "## The file",
-        "## Two conditions, and an item needs both (MANDATORY)",
-        "## Twelve items, and how the thirteenth gets in",
-        "## The trigger — after every task and every bug",
-        "## Automation is the point, not a bonus",
-        "### Two traps in the commands themselves, both measured",
-        "## Never",
-        "## Definition of Done"
-      ]
-    },
-    {
       "id": "common.pull-requests",
       "source": "common/pull-requests.md",
-      "bodySha256": "56ba23ae399c3ecbdf4b2bacbf4a73ce3a37b120f632f3e6eee06e60a83c4931",
+      "bodySha256": "baecec7811a4e3368b22123267a4894e116029938b632c6dc1ee27ad0ef9edfa",
       "sections": [
-        "# Pull requests — `main` is closed; the reviewer's comments are work (MANDATORY)",
-        "## The rule",
-        "## For an agent working autonomously",
-        "## Never",
-        "## Definition of Done",
-        "## Mirrors"
+        "# Pull requests and automated checks (MANDATORY)",
+        "## The pull request",
+        "## Automated reports go to zero"
       ]
     },
     {
@@ -348,7 +303,7 @@
     {
       "id": "common.reuse-first",
       "source": "common/reuse-first.md",
-      "bodySha256": "83a4473f1f9a81509f9e227e39e302bebeb0e3cf851dd8500521426e58c0bc1a",
+      "bodySha256": "13cc7614c855e1dce5872f48b9b5aafdb55b6d9e1a8c03f54a340501673b0733",
       "sections": [
         "# Reuse First — look before you build (MANDATORY)",
         "## The three questions, in order",
@@ -362,23 +317,20 @@
     {
       "id": "common.rule-ownership",
       "source": "common/rule-ownership.md",
-      "bodySha256": "5cbed9873e6555befc457920b855bfce9bfd17246d2339234bc677d2c8ae2058",
+      "bodySha256": "8e28badf91a5a0357289b5acf2662fae528758425e802374b6d9995e322102ad",
       "sections": [
-        "# A shared rule names no product (MANDATORY)",
-        "## The test, and it takes one second",
-        "## Evidence keeps its story and loses its address",
-        "## Where product-specific material goes instead",
-        "### The one hard constraint",
-        "## When the product name IS the instruction",
+        "# Shared rules: no product names, only rules (MANDATORY)",
+        "## The one-second test",
+        "## Where product material goes",
+        "## When the name is the instruction",
         "## Shortening a rule",
-        "## Never",
         "## Definition of Done"
       ]
     },
     {
       "id": "common.scenario-tests",
       "source": "common/scenario-tests.md",
-      "bodySha256": "8b6fce1262af76dc96052826a513cf93a91d26e7b8847fc6b79aad206e7e8977",
+      "bodySha256": "621f4554fa4a198b76cf0c8630872c906b25bf822a667e75b8c2bacc47e1d0ff",
       "sections": [
         "# Scenario tests — every repository has a harness of its own, and every flow is in it (MANDATORY)",
         "## Why this is mandatory",
@@ -477,7 +429,7 @@
     {
       "id": "common.testing",
       "source": "common/testing.md",
-      "bodySha256": "6b79464347e148b67ad1404904ce92d2c9d1e8e3f0186e1aaf69712a1f2468a1",
+      "bodySha256": "67e577b595211944427f3de6129604798186bb0751c032fcb5de9b730253f10b",
       "sections": [
         "# Testing",
         "## Running tests — executables only, never `dotnet test` (MANDATORY)",
@@ -580,7 +532,7 @@
     {
       "id": "typescript.doctrine",
       "source": "typescript/doctrine.md",
-      "bodySha256": "142f2a93f3760d4f5e4d691858c1de632ae80e696cad2eb35a3477822722972e",
+      "bodySha256": "527f77f0cf0486055d1558eaec7dab8fbcc6d9c8bee4ee13f4dbdd16066fc4d4",
       "sections": [
         "# TypeScript — the four traps that have actually cost us",
         "## 1. Never interpolate into a `<script>` element with `JSON.stringify` (MANDATORY)",

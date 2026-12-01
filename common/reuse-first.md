@@ -8,7 +8,7 @@ tasks: ["plan","implement","docs","policy","test","pr","release","deploy","depen
 > Before writing anything new — a service, a helper, a script, a test fixture, a prompt, a UI panel —
 > first find out what the repository already has for that job. This rule is checked at the START of a
 > change, not in review, because by review the duplicate already exists and deleting it costs more than
-> never writing it. It extends [development-workflow.md](development-workflow.md) §0, which looks
+> never writing it. It extends [development-workflow.md](development-workflow.md) step 1, which looks
 > OUTWARD at GitHub and package registries; this one looks INWARD, and it comes first: a dependency you
 > do not need beats a good one, and a call to code that already exists beats both.
 

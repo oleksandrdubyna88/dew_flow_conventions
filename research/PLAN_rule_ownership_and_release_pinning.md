@@ -214,7 +214,7 @@ strip the names without rewriting the header and the document contradicts itself
 
 The four hand-maintained repository inventories ([`pull-requests.md:38`](../common/pull-requests.md#L38),
 [`:127-131`](../common/pull-requests.md#L127-L131),
-[`automated-checks.md:71-76`](../common/automated-checks.md#L71-L76), README) collapse to one table in
+`automated-checks.md:71-76`, README) collapse to one table in
 README that the rules point at. The rule that stops the copies coming back is the ownership check
 itself: an inventory inside a rule must name repositories, and the check refuses that.
 

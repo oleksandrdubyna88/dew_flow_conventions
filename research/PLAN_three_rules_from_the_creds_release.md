@@ -177,7 +177,7 @@ Three ways out, and only one of them is honest:
 
 - **Rewrite the inventory** with fresh hashes. This destroys the evidence the test exists to provide and
   makes it tautological from then on — the forbidden move in
-  [automated-checks.md](../common/automated-checks.md): never weaken a check to make it green.
+  [pull-requests.md](../common/pull-requests.md): never weaken a check to make it green.
 - **Change the assertion** from equality to containment, so bodies may grow but not shrink. Defensible,
   and arguably the right long-term shape — but it is a change to somebody else's evidence discipline
   made as a side effect of an unrelated task, and it belongs to the operator, not to this plan.
