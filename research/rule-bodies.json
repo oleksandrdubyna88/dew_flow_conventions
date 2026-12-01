@@ -230,7 +230,7 @@
     {
       "id": "common.planning-docs",
       "source": "common/planning-docs.md",
-      "bodySha256": "802a243cae5d042e4ed4b8e3c54bc5169a10b352750f22ed67de456e0523189a",
+      "bodySha256": "248c64ca97ad33d4f5b9c585cdc06a2e38eb253accf2bba2d8cdf9eff2c1d4ad",
       "sections": [
         "# Planning docs: `todo/` is open work, `research/` is documentation",
         "## A plan",
