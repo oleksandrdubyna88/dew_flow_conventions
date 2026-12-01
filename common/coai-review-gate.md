@@ -1,7 +1,7 @@
 ---
 id: "common.coai-review-gate"
 load: "conditional"
-tasks: ["plan","implement","docs","policy","test","git","pr","release","deploy","dependencies"]
+tasks: ["plan","implement","pr"]
 ---
 <!-- coai-snippet v6 -->
 ## Multi-model review gate (ConnectOtherAIs)

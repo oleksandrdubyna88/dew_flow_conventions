@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // selection-matrix.mjs — the selection baseline of todo/PLAN_node_rule_parity.md (sections 4.1, 4.3, 5; D12).
 //
-// `research/selection-matrix.json` records the exact ids each of 165 representative scopes selects (15 file sets x 11 tasks),
+// `research/selection-matrix.json` records the exact ids each of 210 representative scopes selects (15 file sets x 14 tasks),
 // the single-read pins (the scopes that must fit one 32 KiB read) and the gate records. The rule-body freeze hashes a rule's
 // body after its front matter, so an edit to `paths`, `tasks` or `path_tasks` — which changes what every consumer's agents
 // receive — passes it. This file is what notices: tools/selection-matrix.test.mjs fails on a hand edit and on a selector
@@ -27,7 +27,7 @@ export const FILE_SETS = Object.freeze([
   ["App.sln"], ["api/a.http"], ["common/testing.md"],
 ].map(files => Object.freeze(files)));
 
-export const TASKS_PINNED = Object.freeze(["inspect", "ui", "gpu", "storage", "implement", "test", "audit", "logging", "dependencies", "pr", "policy"]);
+export const TASKS_PINNED = Object.freeze(["inspect", "ui", "gpu", "storage", "implement", "test", "audit", "logging", "dependencies", "pr", "policy", "plan", "docs", "release"]);
 
 const SINGLE_READ_TASKS = Object.freeze(["inspect", "ui", "gpu", "storage"]);
 const scopeName = (task, files) => files.length ? `${task} ${files.join(" + ")}` : `${task} (no file)`;

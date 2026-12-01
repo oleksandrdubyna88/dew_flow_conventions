@@ -1,7 +1,7 @@
 ---
 id: "common.coai-question-consultant"
 load: "conditional"
-tasks: ["plan","implement","docs","policy","test","git","pr","release","deploy","dependencies"]
+tasks: ["plan"]
 ---
 <!-- coai-question v2 -->
 ## Before you ask the person, ask the consultants (ConnectOtherAIs)
