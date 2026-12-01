@@ -183,7 +183,8 @@ this once, from [tools/templates/](tools/templates/):
    visible red check, auto-merge off. The guard allows only: author `dependabot[bot]`; a PR diff of exactly the mount;
    a gitlink on both sides; the new pin equal to the current `release` tip; a forward move from the pin the base branch
    holds now. The workflow fetches the guard from the `release` tip, never from the PR's own pin. A consumer that already
-   copied the older self-contained template replaces it with the stub.
+   copied the older self-contained template replaces it with the stub, and — if it already required the old `autobump`
+   check — changes that required check to `autobump / decide` while the replacing PR is open, before merging it.
 3. `conventions-pin-schedule.yml` — copy to `.github/workflows/`. A weekly (and manual) strict `pin-check`.
 4. Ordinary PR CI runs `node .agents/conventions/tools/pin-check.mjs --warn`: a lagging pin is reported, and only the
    scheduled run fails on it.

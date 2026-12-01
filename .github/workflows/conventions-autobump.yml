@@ -28,6 +28,10 @@ permissions:
 
 jobs:
   decide:
+    # One decision per PR at a time: a newer push cancels an older run, so an old "yes" never lands on a new head.
+    concurrency:
+      group: conventions-autobump-${{ github.event.pull_request.number }}
+      cancel-in-progress: true
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
@@ -64,6 +68,9 @@ jobs:
         run: |
           set -euo pipefail
           # Keyed on the PR AUTHOR, not the actor: a person who pushes to the bot PR re-runs this job.
+          # A candidate loses any earlier "yes" FIRST, so a PR pushed into something that is no longer a bump keeps
+          # auto-merge off. It is turned on again below only if the guard passes for THIS head.
+          gh pr merge --disable-auto "$PR_URL" || true
           bump=false
           if [ "$AUTHOR" = "dependabot[bot]" ] && [[ "$HEAD_REF" == dependabot/submodules/* ]]; then
             # The PR's own changes: merge base to head, so a base branch that moved on is not part of the diff.
@@ -79,8 +86,6 @@ jobs:
             exit 0
           fi
           echo "bump=true" >> "$GITHUB_OUTPUT"
-          # First action on a bump: forget any earlier "yes". Turned on again below only if the guard passes now.
-          gh pr merge --disable-auto "$PR_URL" || true
       - if: steps.gate.outputs.bump == 'true'
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
@@ -103,7 +108,7 @@ jobs:
           curl -fsSL "https://raw.githubusercontent.com/$CONVENTIONS/$TIP/tools/pin-bump-guard.mjs" -o "$RUNNER_TEMP/guard.mjs"
           if node "$RUNNER_TEMP/guard.mjs" --author "$AUTHOR" --base "$BASE" --head "$HEAD_SHA" --old "$OLD" \
                --path "$MOUNT" --release-tip "$TIP" --compare-status "$STATUS"; then
-            gh pr merge --auto --squash "$PR_URL"
+            gh pr merge --auto --squash --match-head-commit "$HEAD_SHA" "$PR_URL"
           else
             echo "::error::the guard said no (reasons above); auto-merge stays off and this bump needs a person"
             exit 1

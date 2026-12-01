@@ -50,18 +50,19 @@ test("the gate needs the author, a dependabot/submodules/ head ref and the mount
   assert.equal(reusable.jobs.decide.env.HEAD_REF, "${{ github.event.pull_request.head.ref }}");
 });
 
-test("a PR that is not a conventions bump exits 0 before any auto-merge command", () => {
+test("a non-candidate runs no gh command; a candidate that is not a bump loses auto-merge and exits 0", () => {
+  const meta = steps[0];
+  assert.doesNotMatch(meta.run, /gh /, "a PR that is not Dependabot's submodule update never reaches gh");
+  const disable = gate.run.indexOf('gh pr merge --disable-auto "$PR_URL" || true');
+  const check = gate.run.indexOf("bump=false");
   const notBump = gate.run.indexOf("not a conventions bump — nothing to decide");
   const exit0 = gate.run.indexOf("exit 0", notBump);
-  const firstMerge = gate.run.indexOf("gh pr merge");
+  assert.ok(disable >= 0 && disable < check, "a candidate loses any earlier yes FIRST, before the bump check");
   assert.ok(notBump > 0 && exit0 > notBump, "says so and exits 0");
-  assert.ok(firstMerge > exit0, "no gh pr merge before that exit");
-  assert.match(gate.run, /bump=false/);
+  assert.doesNotMatch(gate.run, /gh pr merge --auto/, "the gate never turns auto-merge on");
 });
 
-test("a conventions bump switches auto-merge off first, then decides; every later step waits for the gate", () => {
-  const disable = gate.run.indexOf('gh pr merge --disable-auto "$PR_URL" || true');
-  assert.ok(disable > gate.run.indexOf("exit 0"), "the bump path switches auto-merge off");
+test("every later step waits for the gate; one decision per PR at a time", () => {
   const after = steps.slice(steps.indexOf(gate) + 1);
   assert.ok(after.length >= 2);
   assert.ok(after.every(s => s.if === "steps.gate.outputs.bump == 'true'"), "later steps wait for the gate");
@@ -70,9 +71,12 @@ test("a conventions bump switches auto-merge off first, then decides; every late
   assert.equal(checkout.with.submodules, false);
   assert.ok(steps.indexOf(checkout) < steps.indexOf(gate));
   for (const s of steps.filter(s => s.uses)) assert.match(s.uses, /@[0-9a-f]{40}$/, `${s.uses} is pinned to a sha`);
+  const c = reusable.jobs.decide.concurrency;
+  assert.match(c.group, /github\.event\.pull_request\.number/, "grouped per PR");
+  assert.equal(c["cancel-in-progress"], true, "a newer push cancels an older run");
 });
 
-test("the decision gathers facts strictly, takes the guard from the release tip, merges only after it", () => {
+test("the decision gathers facts strictly, takes the guard from the release tip, merges only after it and only this head", () => {
   const script = decide.run;
   assert.match(script, /^set -euo pipefail/);
   assert.match(script, /git fetch -q origin "\$BASE_REF"/);
@@ -83,11 +87,11 @@ test("the decision gathers facts strictly, takes the guard from the release tip,
   assert.match(script, /ls-remote .*refs\/heads\/release/);
   assert.match(script, /compare\/\$OLD\.\.\.\$NEW/);
   const guard = script.indexOf('node "$RUNNER_TEMP/guard.mjs"');
-  const merge = script.indexOf('gh pr merge --auto --squash "$PR_URL"');
+  const merge = script.indexOf('gh pr merge --auto --squash --match-head-commit "$HEAD_SHA" "$PR_URL"');
   const no = script.indexOf("exit 1", merge);
-  assert.ok(guard > 0 && merge > guard, "merge only after the guard");
+  assert.ok(guard > 0 && merge > guard, "merge only after the guard, bound to the checked head");
   assert.ok(no > merge && script.slice(merge, no).includes("else"), "a guard no ends in exit 1");
-  assert.equal(script.match(/gh pr merge/g).length, 1, "one merge command, behind the guard");
+  assert.equal(script.match(/gh pr merge --auto/g).length, 1, "one enabling merge command, behind the guard");
 });
 
 test("the consumer stub calls the reusable workflow at @release and grants the two permissions", () => {
