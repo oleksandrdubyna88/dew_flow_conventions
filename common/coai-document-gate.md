@@ -1,7 +1,7 @@
 ---
 id: "common.coai-document-gate"
 load: "conditional"
-tasks: ["plan","implement","docs","policy","test","git","pr","release","deploy","dependencies"]
+tasks: ["plan","docs"]
 ---
 <!-- coai-document v4 -->
 ## Reviewing a DOCUMENT rather than a change

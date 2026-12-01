@@ -315,12 +315,12 @@ and no record is written there.
 freeze (`research/rule-bodies.json`) cannot see it: it hashes a body after the front matter (D12 of
 `todo/PLAN_node_rule_parity.md`). `research/selection-matrix.json` is the control. `tools/selection-matrix.mjs` generates
 it and `tools/selection-matrix.test.mjs` compares it, so a hand edit and a selector change nobody regenerated for are both
-a red suite. It records, for 165 representative scopes (15 file sets x 11 tasks: `inspect`, `ui`, `gpu`, `storage`,
-`implement`, `test`, `audit`, `logging`, `dependencies`, `pr`, `policy`), the sorted ids each selects; for the 60 scopes of
+a red suite. It records, for 210 representative scopes (15 file sets x 14 tasks: `inspect`, `ui`, `gpu`, `storage`,
+`implement`, `test`, `audit`, `logging`, `dependencies`, `pr`, `policy`, `plan`, `docs`, `release`), the sorted ids each selects; for the 60 scopes of
 the four single-read tasks, whether the scope is a **pin** (`oneRead: true`) or off the list with a `why`; and the `gates`
 map. The scopes reach every rule: a test asserts that each rule of the catalog appears in the id list of at least one
 scope, so a `paths` or `path_tasks` edit to any rule moves a recorded list. `App.sln`, `api/a.http`, `common/testing.md`
-and the tasks `pr` and `policy` were added for that (they select `csharp.dotnet-build`, `common.rule-ownership` and
+and the tasks `pr` and `policy` were added for that (`plan`, `docs` and `release` later, when the coai gate rules narrowed to those tasks: three of them select no other scope) (they select `csharp.dotnet-build`, `common.rule-ownership` and
 `common.pull-requests`, which no earlier scope did, and give `common.http-contracts` a scope where its `.http` glob matches
 beyond its tasks); the original 108 scopes are unchanged.
 
