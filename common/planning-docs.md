@@ -30,7 +30,7 @@ the plan.
 
 A plan document (a parent plan, or one epic's stories document) stays at 45 KB or less; past that, split off an epic
 document, and split an epic too big for one stories document into two epics. A plan holds no history: its status at most two lines, each decided change one line, no "Was: …"
-paragraphs; finished epics move to `research/`. Its `todo/README.md` row is one line.
+paragraphs. Its `todo/README.md` row is one line.
 
 **Growth budget.** A plan that adds something that grows (a table, collection, directory, cache or
 spawned process) names for each one:
