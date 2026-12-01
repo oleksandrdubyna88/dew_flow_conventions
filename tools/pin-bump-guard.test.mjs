@@ -183,7 +183,7 @@ test("the autobump workflow runs for the bot only and takes its guard from the r
   assert.deepEqual(doc.on.pull_request.types, ["opened", "synchronize", "reopened"]);
   assert.deepEqual(doc.permissions, { contents: "write", "pull-requests": "write" });
   const job = doc.jobs.autobump;
-  assert.equal(job.if, "github.actor == 'dependabot[bot]'");
+  assert.equal(job.if, "github.event.pull_request.user.login == 'dependabot[bot]'", "keyed on the PR author, so a person's push re-runs the guard");
   const checkout = job.steps.find(s => s.uses?.startsWith("actions/checkout"));
   assert.equal(checkout.with["fetch-depth"], 0);
   assert.equal(checkout.with.submodules, false);
@@ -193,6 +193,7 @@ test("the autobump workflow runs for the bot only and takes its guard from the r
   assert.match(script, /ls-remote .*refs\/heads\/release/);
   assert.match(script, /compare\/\$OLD\.\.\.\$NEW/);
   assert.match(script, /gh pr merge --auto --squash "\$PR_URL"/);
+  assert.match(script, /gh pr merge --disable-auto "\$PR_URL"/, "a guard that says no turns auto-merge off again");
   assert.ok(script.indexOf("node \"$RUNNER_TEMP/guard.mjs\"") < script.indexOf("gh pr merge"), "merge only after the guard");
 });
 

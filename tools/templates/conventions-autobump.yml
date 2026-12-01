@@ -2,7 +2,8 @@
 #
 # Turns on auto-merge for Dependabot's conventions bump PR, and only when the guard passes. Auto-merge itself
 # waits for the consumer's REQUIRED checks, so a red CI never merges: the repository setting "Allow auto-merge"
-# must be on, and branch protection must require the consumer's own checks.
+# must be on, and branch protection must require the consumer's own checks (without required checks GitHub
+# merges at once). The job needs the token rights below; Dependabot-triggered runs honour this permissions block.
 #
 # The guard (tools/pin-bump-guard.mjs) allows: author dependabot[bot]; a diff of exactly the mount; a gitlink
 # in both trees; the new gitlink equal to the conventions `release` tip; a forward move. It never reads the
@@ -18,7 +19,9 @@ permissions:
 
 jobs:
   autobump:
-    if: github.actor == 'dependabot[bot]'
+    # Keyed on the PR AUTHOR, not the actor: a person who pushes another commit to the bot PR re-runs this job,
+    # and the guard then sees the mixed diff and turns auto-merge OFF again.
+    if: github.event.pull_request.user.login == 'dependabot[bot]'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -54,5 +57,6 @@ jobs:
                --path "$MOUNT" --release-tip "$TIP" --compare-status "$STATUS"; then
             gh pr merge --auto --squash "$PR_URL"
           else
-            echo "::notice::guard said no; this bump needs a person"
+            gh pr merge --disable-auto "$PR_URL" || true
+            echo "::notice::guard said no; auto-merge is off and this bump needs a person"
           fi
