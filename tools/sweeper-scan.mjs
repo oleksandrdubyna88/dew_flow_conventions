@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * The barrier's scan (`common/test-leftovers.md`, *The barrier*): which owner-blind sweepers are still enabled on this machine?
+ * The barrier's scan (`common/test-leftovers-detail.md` § Never, the producer/sweeper line): which owner-blind sweepers are still enabled on this machine?
  *
  *     node tools/sweeper-scan.mjs [--root <dir>] [--system] [--honour-marker]
  *

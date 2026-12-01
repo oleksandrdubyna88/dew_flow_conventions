@@ -1,4 +1,4 @@
-// This repository's token and its `## Tokens` row (rule §1 of `common/test-leftovers.md`) — the ONE file of the helper that is not shipped as it is.
+// This repository's token and its `## Tokens` row (rule §1 of `common/test-leftovers-detail.md`) — the ONE file of the helper that is not shipped as it is.
 //
 // `owned.mjs`, `git.mjs` and `leftovers-check.mjs` are copied byte for byte into every repository that uses them (a Node consumer vendors them
 // and pins their sha256, like the janitor). They hold no token, so a copy never carries the token of the repository it was copied from. A repository

@@ -49,7 +49,7 @@ function cleanEnv(t) {
   return {
     PATH: process.env.PATH, HOME: home, npm_config_cache: cache, NUGET_PACKAGES: packages,
     // Scratch files npm, dotnet and the MSBuild children write land in an owned folder, not in the shared temp root
-    // (common/test-leftovers.md section 2: a child that makes temp paths of its own is handed an owned folder).
+    // (common/test-leftovers-detail.md section 2: a child that makes temp paths of its own is handed an owned folder).
     TMPDIR: tmp, TEMP: tmp, TMP: tmp,
     DOTNET_CLI_TELEMETRY_OPTOUT: "1", DOTNET_NOLOGO: "1", DOTNET_SKIP_FIRST_TIME_EXPERIENCE: "1",
   };

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * `leftovers-check.mjs`'s own tests (E1 S4): the guard is green over THIS repository, red on every class of
- * `common/test-leftovers.md` §7 on a tree written at runtime, red on a scan of nothing, and red on an
+ * `common/test-leftovers-detail.md` §7 on a tree written at runtime, red on a scan of nothing, and red on an
  * unregistered token. Fixtures are strings written into owned folders — never committed under a name
  * `node --test` would discover; this file is the one the guard itself does not read (it carries the violations).
  */

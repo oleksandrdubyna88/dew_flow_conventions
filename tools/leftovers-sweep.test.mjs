@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * `lib/leftovers-sweep.mjs` and `run-tests.mjs`'s `runWithSweep` (rule §4 of `common/test-leftovers.md`, E1 S3).
+ * `lib/leftovers-sweep.mjs` and `run-tests.mjs`'s `runWithSweep` (rule §4 of `common/test-leftovers-detail.md`, E1 S3).
  *
  * Every scenario sweeps a PRIVATE temp root (`tmp`, an owned folder) with a disposable repository from a second
  * owned folder (`work`) — never this checkout and never the real temp root. The repositories live in `work`,

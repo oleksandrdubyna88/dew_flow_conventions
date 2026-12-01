@@ -508,10 +508,10 @@ test("provenance: a path-only source mirrors as no gate, and a tasks source cann
   assert.equal(provenanceFindings(catalog(),{"csharp.plain":{mirrors:"common.src",epic:"E2"},"csharp.mech":{mirrors:"common.src",epic:"E2"}},[]).length,1);
 });
 
-test("the real catalog carries no path_tasks gate and no gate record at E1",()=>{
+test("the real catalog gates exactly the three path-selected test-leftovers rules, each with a gate record",()=>{
   const catalog=loadCatalog(sourceRoot);
-  assert.deepEqual(catalog.filter(rule=>rule.pathTasks.length).map(rule=>rule.id),[],"E1 gates no real rule");
-  assert.deepEqual(provenanceFindings(catalog,{},[]),[]);
+  assert.deepEqual(catalog.filter(rule=>rule.pathTasks.length).map(rule=>rule.id).sort(),["common.test-leftovers-baseline","common.test-leftovers-detail","common.test-leftovers-exemptions"],"the gated rules of the real catalog");
+  assert.deepEqual(provenanceFindings(catalog,{},[]).length,3,"without the records the three rules are findings");
 });
 
 // ---- the byte caps (E1.S2): a ceiling per scope, rule or core, from plan section 5 -------------------------------------

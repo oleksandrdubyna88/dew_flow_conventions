@@ -426,9 +426,17 @@
     {
       "id": "common.test-leftovers",
       "source": "common/test-leftovers.md",
-      "bodySha256": "5ebbee73197c2271e3e28a41278c04792e44e404fbda26c5658821797b3ca0ba",
+      "bodySha256": "9c599733bb00b439e5b87e092748888a90564b2867256a7c1c1dbec4aa6a6066",
       "sections": [
-        "# Test leftovers are named `testsToDelete-<owner>-…`, owned by their run, scoped to their user, and collected (MANDATORY)",
+        "# Test leftovers are named, owned by their run, and removed (MANDATORY)"
+      ]
+    },
+    {
+      "id": "common.test-leftovers-detail",
+      "source": "common/test-leftovers-detail.md",
+      "bodySha256": "1b021474b18efee726c2b9052f8cf45d3a2879a42f6b63bad0dc255b5297ed04",
+      "sections": [
+        "# Test leftovers — the specification",
         "## 1. The name",
         "## 2. The helper",
         "## 3. The owner",
@@ -437,26 +445,6 @@
         "## 6. Stores",
         "## 7. The guard",
         "## The janitor",
-        "## The barrier",
-        "## Never",
-        "## Definition of Done"
-      ]
-    },
-    {
-      "id": "common.test-leftovers-detail",
-      "source": "common/test-leftovers-detail.md",
-      "bodySha256": "19ad92bcba611cf2fc773705fad3c3d2583439c20cc92d981257e2a78f6f9798",
-      "sections": [
-        "# Test leftovers — the full rule text (the detail of `common/test-leftovers.md`)",
-        "## 1. The name — one form, three spellings",
-        "## 2. The helper — one per language a repository tests in",
-        "## 3. The owner — who may delete what",
-        "## 4. The start-of-run sweep — *scope selects, liveness authorises, uncertainty preserves*",
-        "## 5. Containers",
-        "## 6. Stores — isolate first, share only under the exact exception",
-        "## 7. The guard — what every repository's structural check refuses",
-        "## The janitor",
-        "## The barrier — an owner-blind sweeper anywhere on a machine",
         "## Tokens",
         "## Never",
         "## Definition of Done"
@@ -465,36 +453,25 @@
     {
       "id": "common.test-leftovers-janitor",
       "source": "common/test-leftovers-janitor.md",
-      "bodySha256": "9b458032b08ba8efdb2caa115ed264b97e8b1b06fd5f0a9d6d4fdbc63d639a19",
+      "bodySha256": "84f30a7cf4b1ddf32df701c4926f64d725e3196a85954f2d3c12aa3bd04ca1ef",
       "sections": [
-        "# The leftover janitor — `tools/janitor.sh`, the one host-wide sweep (MANDATORY where it runs)",
-        "## Running it",
-        "## What it prints",
-        "## Exit codes",
-        "## What a copy must keep",
-        "## Never",
-        "## Definition of Done"
+        "# The leftover janitor — `tools/janitor.sh`"
       ]
     },
     {
       "id": "common.test-leftovers-baseline",
       "source": "common/test-leftovers-baseline.md",
-      "bodySha256": "e0650260fd9a1350ee5af77df5c8b8e549b4dea80aa216c2f91ba68ad1d64790",
+      "bodySha256": "67149fc291eddd7b0acca2e7201ea8e0296f1eab0aba8cf6354ddb79971484cc",
       "sections": [
-        "# The `raw-temp` baseline — one ratcheting file for sites inside an owned run folder",
-        "## The file",
-        "## What a guard does with it",
-        "## The ratchet",
-        "## Never"
+        "# The `raw-temp` baseline"
       ]
     },
     {
       "id": "common.test-leftovers-exemptions",
       "source": "common/test-leftovers-exemptions.md",
-      "bodySha256": "9b6623f938b63e158f4a0a69d953e8d1c9743df9bd399b63a157788bb29ffcb9",
+      "bodySha256": "50b2ed2352c7fdb22b1811d9e8fbb1dbd724aef9a5587699d69d2b26d4a68dbe",
       "sections": [
-        "# The `container-scoped` exemption — a kind of its own, for a container's own teardown",
-        "## Never"
+        "# The `container-scoped` exemption"
       ]
     },
     {
