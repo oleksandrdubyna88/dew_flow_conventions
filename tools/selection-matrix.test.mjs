@@ -150,8 +150,8 @@ test("the tool prints the bytes table and refuses an unknown argument with usage
   assert.match(usage.stderr, /usage/i);
 });
 
-test("the selection matrix records one gate for each of the five path-selected rules, and no other", () => {
-  const ids = ["common.dependencies","common.logging-serilog","common.test-leftovers-baseline","common.test-leftovers-detail","common.test-leftovers-exemptions"];
+test("the selection matrix records one gate for each of the seven path-selected rules, and no other", () => {
+  const ids = ["common.dependencies","common.http-contracts","common.logging-serilog","common.test-leftovers-baseline","common.test-leftovers-detail","common.test-leftovers-exemptions","common.test-runner-bounds"];
   assert.deepEqual(Object.keys(parsed().gates).sort(), ids);
   assert.deepEqual(Object.keys(GATES).sort(), ids);
   assert.deepEqual(parsed().gates, JSON.parse(JSON.stringify(GATES)));

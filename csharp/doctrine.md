@@ -37,3 +37,35 @@ One `Outcome<T>` per repository; a closed record hierarchy (private constructor,
 ## 7. Immutability in contracts
 
 Return new values; never mutate. Public contracts expose `IReadOnlyList<T> { get; init; }` defaulting to `[]`, never `List<T> { get; set; }`.
+
+## 8. Hosts, cancellation and timeouts
+
+The .NET forms of [../common/reliability.md](../common/reliability.md):
+
+- A `BackgroundService` iteration does everything inside its `try`, `CreateAsyncScope()` and
+  `GetRequiredService<T>()` included: an exception that escapes `ExecuteAsync` stops the WHOLE host under
+  the default `BackgroundServiceExceptionBehavior.StopHost`. Choose the behaviour per host, explicitly. The
+  ownership-checked recovery sweep is the first thing in `ExecuteAsync`.
+- No `Task.Run` whose fault nobody observes; every host registers `TaskScheduler.UnobservedTaskException`.
+- A drain loop wraps each unit in its own `try/catch`: a transient `NpgsqlException` fails that unit, not
+  the campaign. EF/Npgsql enables `EnableRetryOnFailure`, or the code says why not.
+- `CancellationToken` reaches the leaf I/O call; `CancellationToken.None` on a production path has its
+  reason beside it. Every host, CLIs included, wires `PosixSignalRegistration` or
+  `Console.CancelKeyPress` into its root token.
+- A timeout is not a cancellation, and .NET gives both one type family:
+
+| what happened | exception | the token |
+|---|---|---|
+| the caller gave up | `OperationCanceledException` | `IsCancellationRequested == true` |
+| we gave up (`HttpClient.Timeout`, a linked `CancelAfter`) | `TaskCanceledException`, a subclass | not cancelled |
+
+So `catch (Exception ex) when (ex is not OperationCanceledException)` also excludes OUR timeout, the case
+the catch exists for. Filter on the token's state, never on the type:
+
+```csharp
+catch (TaskCanceledException) when (!cancellationToken.IsCancellationRequested)
+```
+
+A wait you own reports its own timeout as a typed outcome or a distinct `TimeoutException`, never as
+`OperationCanceledException`. A process wait that throws on timeout (`WaitForExitAsync`) must kill the
+process tree before it gives up.
