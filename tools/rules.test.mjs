@@ -506,11 +506,11 @@ test("provenance: a path-only source mirrors as no gate, and a tasks source cann
   assert.equal(provenanceFindings(catalog(),{"csharp.plain":{mirrors:"common.src",epic:"E2"},"csharp.mech":{mirrors:"common.src",epic:"E2"}},[]).length,1);
 });
 
-test("the real catalog gates exactly the five path-selected core rules, and each has a record (P8)",()=>{
+test("the real catalog gates exactly the two path-selected core rules, and each has a record (P8)",()=>{
   const catalog=loadCatalog(sourceRoot);
   assert.deepEqual(catalog.filter(rule=>rule.pathTasks.length).map(rule=>rule.id).sort(),
-    ["common.dependencies","common.durable-status","common.logging-serilog","common.platform-limits","common.utc-timestamps"]);
-  assert.deepEqual(provenanceFindings(catalog,{},[]).length,5,"without the records, each gated rule is one finding");
+    ["common.dependencies","common.logging-serilog"]);
+  assert.deepEqual(provenanceFindings(catalog,{},[]).length,2,"without the records, each gated rule is one finding");
 });
 
 // ---- the byte caps (E1.S2): a ceiling per scope, rule or core, from plan section 5 -------------------------------------

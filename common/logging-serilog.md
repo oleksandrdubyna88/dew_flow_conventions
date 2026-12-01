@@ -2,8 +2,8 @@
 id: "common.logging-serilog"
 load: "conditional"
 tasks: ["logging"]
-paths: ["**/Program.cs","**/main.rs","**/*Logging*.cs","**/appsettings*.json"]
-path_tasks: ["implement"]
+paths: ["**/Program.cs","**/main.rs","**/*Logging*.cs","**/appsettings*.json","**/*ServiceDefaults*/**","**/*Sink*.cs","**/logging.rs"]
+path_tasks: ["implement","audit"]
 ---
 # Logging — coloured console and one file per run (MANDATORY)
 
@@ -48,7 +48,7 @@ Each repository names its `logs/` retention owner: the host deletes day folders 
 
 ## Definition of Done
 
-- [ ] One logging extension, called by every host before `Build()`; every container wired.
+- [ ] C#: one logging extension, called by every host before `Build()`; every container wired.
 - [ ] Colour from your own ANSI sink, visible in the Aspire dashboard.
 - [ ] Two runs make two files; past midnight, a `00-00-00` file with the same pid.
 - [ ] Levels in config; stdio console on stderr; `logs/` git-ignored; retention owner named.

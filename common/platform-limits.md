@@ -1,9 +1,7 @@
 ---
 id: "common.platform-limits"
 load: "conditional"
-tasks: ["release"]
-paths: [".github/workflows/**","**/*Socket*"]
-path_tasks: ["implement","test"]
+tasks: ["implement","test","audit"]
 ---
 # Operating-system limits — probe, count bytes, one constant (MANDATORY)
 

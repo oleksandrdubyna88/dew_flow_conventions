@@ -2,7 +2,7 @@
 id: "common.dependencies"
 load: "conditional"
 tasks: ["dependencies"]
-paths: ["**/Directory.Packages.props","**/package.json","**/Cargo.toml"]
+paths: ["**/Directory.Packages.props","**/package.json","**/Cargo.toml","**/*.csproj","**/Dockerfile*","**/vendor/**","**/pyproject.toml","**/requirements*.txt"]
 path_tasks: ["implement"]
 ---
 # Dependencies — none if possible, licence first (MANDATORY)

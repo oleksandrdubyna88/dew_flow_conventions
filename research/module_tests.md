@@ -1661,7 +1661,7 @@ baseline (`research/selection-matrix.json`) is the control that a later gate doe
 - Every rule of the catalog appears in the id list of at least one recorded scope. Mutation: restoring the file from before
   `App.sln`, `api/a.http`, `common/testing.md`, `pr` and `policy` were added names `common.pull-requests`, `common.rule-ownership`
   and `csharp.dotnet-build`; a scratch `path_tasks: ["audit"]` on `common/http-contracts.md` moves `inspect api/a.http` and eight more scopes.
-- The file holds the 210 scopes once each in the tool's order, sorted unique ids, exactly the 22 pins (9, 4, 5, 4 per
+- The file holds the 224 scopes once each in the tool's order, sorted unique ids, exactly the 22 pins (9, 4, 5, 4 per
   single-read task), a reason of at least 10 characters on every other single-read scope, and no `ui` scope with a language
   file on the list (D5).
 - A copy of the corpus with `tasks: ["dependencies"]` removed from `csharp/nuget-packages.md`: `idDrift` names
@@ -1682,15 +1682,15 @@ the recorded file (the byte-equality case and the tool case); pinning `inspect p
 the 22-pin count); pinning `ui ui/a.ts` (the pins case, D5, while the one-read test stays green); lowering the core cap to
 15,054 B (the cap cases).
 
-Not proved: that the 210 scopes are the right ones (they are the representative file sets of the plan, not every path), that
+Not proved: that the 224 scopes are the right ones (they are the representative file sets of the plan, not every path), that
 a pinned scope is the best list, or that a gate record's cases are sufficient for a rule's whole path list.
 
 ## The allowances and the empty gate schema (rule-parity E1.S5)
 
 Two additions to the selection baseline's tests. `the selection matrix carries no gate declaration at E1` asserted the
 recorded `gates` and the tool's `GATES` were both `{}`: E1 shipped the schema and the check, every record is written by the epic
-that lands its file. The conventions cleanup (P8) wrote the first five records and renamed it `the selection matrix records
-the five gates of the path-selected core rules`; the real-catalog case in `tools/rules.test.mjs` now lists the five gated ids. `the allowances
+that lands its file. The conventions cleanup (P8) wrote the first two records and renamed it `the selection matrix records
+the two gates of the path-selected core rules`; the real-catalog case in `tools/rules.test.mjs` now lists the two gated ids. `the allowances
 section of research/module_rules.md states every cap the tests enforce` reads the `## Byte allowances per epic` section and
 fails when a cap of `CAPS` is missing from it or an epic E2 to E6 has no row.
 

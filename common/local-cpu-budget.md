@@ -4,13 +4,13 @@ load: "conditional"
 tasks: ["test","benchmark","gpu"]
 paths: ["**/package.json","**/vitest.config.*","**/jest.config.*","**/playwright.config.*","**/xunit.runner.json","**/Cargo.toml","**/.cargo/config.toml","**/pyproject.toml","**/pytest.ini","**/*.slnx","**/*.sln"]
 ---
-# Local runs — 8 workers, lowered priority, one GPU job (MANDATORY)
+# Local runs — at most 8 workers, lowered priority, one GPU job (MANDATORY)
 
 Several sessions share one machine.
 
 ## 1. At most 8 workers per local run
 
-Set the count explicitly: `n = max(1, min(8, availableParallelism() - 1))` (Playwright: `/ 2` in place of `- 1`). The switches are exact values, so a bare 8 raises a small CI runner; if `n` cannot be computed, keep the cap out of CI.
+Set the count explicitly: `n = max(1, min(8, availableParallelism() - 1))` (Playwright: `/ 2` in place of `- 1`). The switches are exact values, so a bare 8 raises a small CI runner; if `n` cannot be computed, keep the cap out of CI. 8 is a ceiling, not a target: a suite that needs more than 8 has a timing defect.
 
 | Runner | Where |
 |---|---|
@@ -18,7 +18,7 @@ Set the count explicitly: `n = max(1, min(8, availableParallelism() - 1))` (Play
 | vitest, jest, Playwright | `maxWorkers` or `workers` in the config |
 | pytest-xdist | `-n 8` in the local command; never `-n auto` or a CI `addopts` |
 | xUnit v3 | `"maxParallelThreads": 8` in `xunit.runner.json`, copied by `<Content Include="xunit.runner.json" CopyToOutputDirectory="PreserveNewest" Condition="'$(CI)' != 'true'" />` |
-| cargo | `-j 8` and `-- --test-threads=8` in local commands |
+| cargo | `-j 8` and `-- --test-threads=8` in local commands — not in `.cargo/config.toml` (CI reads it) |
 | `dotnet build` | `-m:4` ([dotnet-build.md](../csharp/dotnet-build.md)) |
 
 - The cap is per run: start test executables one after another.
@@ -30,7 +30,7 @@ Run with `node <conventions>/tools/low-priority.mjs <command> [args...]` (BelowN
 
 - A node runner script lowers itself before it spawns: `await import('./lower-priority.mjs')`.
 - A package.json script that CI runs without the mount preloads `scripts/lower-priority.mjs`, a verbatim copy of `tools/templates/lower-priority-preload.mjs` with its `MOUNT` line set. Only an absent or empty mount falls back.
-- No tool: `nice -n 19` (Linux, WSL); pwsh sets `(Get-Process -Id $PID).PriorityClass = 'BelowNormal'` first; Git Bash on Windows `nice -n 10`.
+- No tool: `nice -n 19` (Linux, WSL); pwsh `pwsh -NoProfile -Command "(Get-Process -Id $PID).PriorityClass = 'BelowNormal'; & <command>; exit $LASTEXITCODE"`; Git Bash on Windows `nice -n 10`.
 - A lowered `dotnet build|publish|pack|run` adds `--disable-build-servers`. MTP: build, then run the test executable lowered.
 - A deadline that fails only lowered on a saturated machine is starvation: re-run at both priorities under the same load. Never raise a priority or a deadline to get green.
 - Stop a background run by its pid (`taskkill /T /PID`, `SIGTERM`); after `kill -9` of the wrapper, `kill -- -<child pid>`.

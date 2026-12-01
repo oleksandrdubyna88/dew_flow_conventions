@@ -153,9 +153,9 @@
     {
       "id": "common.local-cpu-budget",
       "source": "common/local-cpu-budget.md",
-      "bodySha256": "c1c4766a7d941671b79c5cad2f1f7359e42fee25a608b013dde58489823a11c9",
+      "bodySha256": "882e0468a54fecaa0089de74a646f0cc4e6f3bea5463e943dd18f27e993b2275",
       "sections": [
-        "# Local runs — 8 workers, lowered priority, one GPU job (MANDATORY)",
+        "# Local runs — at most 8 workers, lowered priority, one GPU job (MANDATORY)",
         "## 1. At most 8 workers per local run",
         "## 2. Lowered CPU priority",
         "## 3. One GPU job at a time",
@@ -166,7 +166,7 @@
     {
       "id": "common.logging-serilog",
       "source": "common/logging-serilog.md",
-      "bodySha256": "8dc22d3f1d18171e94fb020704e4acd9867a1e28071fbb900b8e0ff07a43020f",
+      "bodySha256": "4a997a419495b8705bc65276a1aaac6f37cdf8cdc536464a9ce9f68730907aad",
       "sections": [
         "# Logging — coloured console and one file per run (MANDATORY)",
         "## File",
@@ -462,7 +462,7 @@
     {
       "id": "common.utc-timestamps",
       "source": "common/utc-timestamps.md",
-      "bodySha256": "ce1fc9031db58e7c483e062d2b2f82b57837222aa6a332e640ad227f00805ce5",
+      "bodySha256": "4f1fea65b7b73be13666400ff28d6e27605260a5d4c0ffc29ff9896a047e3729",
       "sections": [
         "# UTC in storage, local time only where a person reads it (MANDATORY)"
       ]
@@ -493,7 +493,7 @@
     {
       "id": "csharp.nuget-packages",
       "source": "csharp/nuget-packages.md",
-      "bodySha256": "0400d20c3127b96ee1fa941054dd9379df4f2c91ede398f89072fd86cbb4ce7a",
+      "bodySha256": "5559ebe3e5abe5262616eaa3e8f6afa45cbeb8f7b5146d872ef2997deb7c79b8",
       "sections": [
         "# NuGet packages — the C# specifics (MANDATORY)"
       ]

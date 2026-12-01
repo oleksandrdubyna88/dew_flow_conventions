@@ -1,9 +1,7 @@
 ---
 id: "common.durable-status"
 load: "conditional"
-tasks: ["ui"]
-paths: ["**/*.razor","**/webview/**"]
-path_tasks: ["implement"]
+tasks: ["ui","implement","audit"]
 ---
 # Durable status for actions that change state (MANDATORY)
 
