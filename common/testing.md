@@ -6,9 +6,14 @@ tasks: ["implement","test","audit","policy","release"]
 # Testing
 
 How a test is written, run and believed. What must exist in every repository is
-[scenario-tests.md](scenario-tests.md). How a .NET suite runs is
-[../csharp/dotnet-build.md](../csharp/dotnet-build.md) § 5. A test runner of your own, or a shim on `PATH`:
-[test-runner-bounds.md](test-runner-bounds.md).
+[scenario-tests.md](scenario-tests.md).
+
+- .NET: never `dotnet test`; build, then run the MTP test executable
+  ([../csharp/dotnet-build.md](../csharp/dotnet-build.md) § 5).
+- A new or changed HTTP endpoint or its auth ships with its `.http` requests in the same commit
+  ([http-contracts.md](http-contracts.md)).
+- A shim on `PATH` resolves its target once, at install, outside its own folder, by real path; a runner
+  bounds what a test file may start ([test-runner-bounds.md](test-runner-bounds.md)).
 
 ## Every bug fix starts with a RED test (MANDATORY)
 
@@ -75,14 +80,14 @@ two suites can be green while the contract is broken, because each compares its 
 A test sees only your side of a delegated option: a flag given to `ssh`, a header a peer must honour, a
 mode you request. Either observe the effect once, on a real counterpart, and record it beside the code; or
 describe the code as sending a request, not as giving protection. Ask: what would look different if the
-option did nothing? See [security.md](security.md).
+option did nothing? See [one-road-in.md](one-road-in.md).
 
 ## A test that repeats a list the code also holds will not notice the third entry
 
 Derive the list from the source of truth: iterate the catalog, the exported const, the enum. When one
 member is special, mark it in the source of truth (`optional: true`) and filter on that mark, so the check
 stays a hard equality for all other members. For a defect that is a CLASS, the enumeration comes before
-the fix and stays as a test ([security.md](security.md)).
+the fix and stays as a test ([one-road-in.md](one-road-in.md)).
 
 ## A structural test that matches nothing passes forever
 
@@ -93,7 +98,7 @@ allowed exception). Match across lines where the code can wrap.
 ## A test must leave a shared store as it found it
 
 Never make a new identity per run (a random project id, a new collection, a new database) in a store that
-other runs share. Use a FIXED identity per scenario, or a per-run store that the run owns and removes
+other runs share. Use a FIXED identity per scenario, named by the leftovers helper, or a per-run store that the run owns and removes
 ([test-leftovers.md](test-leftovers.md)). Assert the guarantee, not "this run created N".
 
 ## Passes alone, fails in the suite — that is a SHARED-STATE defect, never a flake (MANDATORY)

@@ -113,7 +113,7 @@
     {
       "id": "common.http-contracts",
       "source": "common/http-contracts.md",
-      "bodySha256": "b790d2ab224f72c27c1f830105798e76841d1932ae37be7e7eaca32d0f499ab1",
+      "bodySha256": "4d25514e61c1fc15635a440eb62cd7ec632d45aeb9bfd7706ccb7e226758509f",
       "sections": [
         "# HTTP contracts — an `.http` file per route group, run before every release (MANDATORY)",
         "## Where the files live",
@@ -170,7 +170,7 @@
     {
       "id": "common.one-road-in",
       "source": "common/one-road-in.md",
-      "bodySha256": "2a62f2b1abcc477fe643bbe740f0593a85871613a1a04c48f72060e68c78a91e",
+      "bodySha256": "8e23f31e3677dabb95c089714a8fde94471c3e5941124ecf62667ab51f245a84",
       "sections": [
         "# One road in, and observed working (MANDATORY)",
         "## A decision lives on one road in",
@@ -379,7 +379,7 @@
     {
       "id": "common.testing",
       "source": "common/testing.md",
-      "bodySha256": "79bfe1adf4b657fe2455670732e436f5f1aa642de1c68271d86b91869168e60b",
+      "bodySha256": "031e2dc438dbd4dc258556764acde6f42b2008b31d7f2b2705f8f95e9a952fa5",
       "sections": [
         "# Testing",
         "## Every bug fix starts with a RED test (MANDATORY)",
@@ -405,7 +405,7 @@
     {
       "id": "common.test-runner-bounds",
       "source": "common/test-runner-bounds.md",
-      "bodySha256": "b8625ec8c9676ad80cc8a6264710dbfff6dd890e62742fafaae3b970c462b4ba",
+      "bodySha256": "50c01773dfb2c5559348c246b8e7b19edcc41e0d33008268fb190aef8313c623",
       "sections": [
         "# Test runners and shims",
         "## A runner bounds what a test file may start, and a shim never resolves to itself"

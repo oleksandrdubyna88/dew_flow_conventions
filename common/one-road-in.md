@@ -22,7 +22,8 @@ must hold everywhere (a fallback, a normalisation, a list of known names).
 5. **A review finding reports a shape, not a site.** Sweep for the class in the same task; the enumeration is the
    deliverable, not the one fix.
 6. **Ask whether the SITE is safe whatever value it is given**, not whether today's value is safe.
-7. **Say which method you used.** "I checked" is not a method.
+7. **Say which method you used.** "I checked" is not a method. Settle a claim about code by opening the file,
+   never from memory.
 
 ## A delegated control is a request until observed
 

@@ -101,13 +101,14 @@ const leftoversGate = () => ({
 });
 // The two core rules the conventions cleanup (P8) path-selects are DECLARED too: the `tasks:` line names a topic task and the
 // gate names the work that edits the file.
-const gate = (id, pathTasks, reason, file, outside) => [id, {
+const gate = (id, pathTasks, reason, file, outside, extra = []) => [id, {
   declared: { path_tasks: pathTasks, reason },
   epic: "E6",
   cases: [
     { tasks: [pathTasks[0]], files: [file], selected: true },
     { tasks: [outside], files: [file], selected: false },
     { tasks: [pathTasks[0]], files: ["README.md"], selected: false },
+    ...extra,
   ],
 }];
 export const GATES = Object.freeze({
@@ -117,8 +118,8 @@ export const GATES = Object.freeze({
   ...Object.fromEntries([
     gate("common.logging-serilog", ["implement", "audit"], "Logging code is written or audited; reading Program.cs to inspect it needs no logging contract.", "src/Program.cs", "inspect"),
     gate("common.dependencies", ["implement"], "A package manifest is edited while implementing; reading one needs no dependency policy.", "package.json", "inspect"),
-    gate("common.test-runner-bounds", ["implement", "test"], "A test runner or a shim on PATH is written or run; reading one needs no runner contract.", "tools/run-tests.mjs", "inspect"),
-    gate("common.http-contracts", ["implement", "audit"], "An endpoint or its .http file is written or audited; reading one needs no HTTP contract.", "api/a.http", "inspect"),
+    gate("common.test-runner-bounds", ["implement"], "A test runner or a shim on PATH is written or run; reading one needs no runner contract.", "tools/run-tests.mjs", "inspect"),
+    gate("common.http-contracts", ["implement", "audit", "test"], "An endpoint or its .http file is written, tested or audited; reading one needs no HTTP contract.", "api/a.http", "inspect", [{ tasks: ["implement"], files: ["src/Api/UserEndpoints.cs"], selected: true }]),
   ]),
 });
 

@@ -3,8 +3,8 @@ id: "common.http-contracts"
 load: "conditional"
 depends: ["common.testing"]
 tasks: ["http","release"]
-paths: ["**/*.http","**/*Endpoints.cs","**/Controllers/**","**/routes/**"]
-path_tasks: ["implement","audit"]
+paths: ["**/*.http","**/*Endpoints.cs","**/Controllers/**","**/routes/**","**/Program.cs","**/*{Route,route,Router,router}*","**/*{Handler,handler}s*"]
+path_tasks: ["implement","audit","test"]
 ---
 # HTTP contracts — an `.http` file per route group, run before every release (MANDATORY)
 
@@ -30,7 +30,7 @@ when asked "which part of the API is this". Inside, split by purpose (`happy.htt
    <reason>`, the reason may wrap onto `#` lines); the coverage check counts it as declared.
 
 **`# @prod`** marks a request that reads and changes nothing (no writes, deletes, invitations, quota or
-rows left behind). Untagged is not safe. Only the `@prod` subset runs against a live deployment
+rows left behind). Tag every read-only, side-effect-free request `# @prod`; nothing else. Untagged is not safe. Only the `@prod` subset runs against a live deployment
 ([release-deploy.md](release-deploy.md)); everything else runs against a stack you started.
 
 ## When

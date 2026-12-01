@@ -1,8 +1,9 @@
 ---
 id: "common.test-runner-bounds"
 load: "conditional"
-paths: ["tools/run-tests*","**/run-tests*","**/*shim*"]
-path_tasks: ["implement","test"]
+tasks: ["test"]
+paths: ["tools/run-tests*","**/run-tests*","**/run_tests*","**/*shim*"]
+path_tasks: ["implement"]
 ---
 # Test runners and shims
 
@@ -15,7 +16,7 @@ limit acts. Where a repository has a test runner of its own, or a test puts a sh
    message that names the bound. The Linux kernel limit (`RLIMIT_NPROC`) counts every THREAD of the whole
    user, so the cap is the user's count at the start of the run plus a headroom: room for the user's other
    work, small enough that the machine survives. That limit is not per file and names nothing, so a watch
-   on the file's own session (the file starts in a new session) makes the bound per file;
+   on the file's own session (the file starts in a session of its own, or the runner's) makes the bound per file;
    it fires well below the headroom and signals only that session.
 2. **A shim resolves the program it wraps once, at its FIRST install,** with its own folder removed from
    the lookup. It refuses a result inside that folder, compares REAL paths, and bakes the result in. A
