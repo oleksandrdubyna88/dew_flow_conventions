@@ -1,4 +1,4 @@
-// Owned test resources: the Node encoding of `common/test-leftovers-detail.md` §1–§3 for this repository.
+// Owned test resources: the Node encoding of `common/test-leftovers.md` §1–§3 for this repository.
 //
 // What it owns. Every temp folder or git worktree a test here makes goes through `ownedDir` / `ownedWorktree`:
 // the name comes from one constant (`REPO_TOKEN`, rule §1, written in the repository's own `owned-token.mjs`; a consumer may bind another with `ownedFor`) behind the caller's owner token (`u<uid>`, or `w<digits>`

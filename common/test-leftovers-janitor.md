@@ -1,6 +1,7 @@
 ---
 id: "common.test-leftovers-janitor"
 load: "conditional"
+tasks: ["audit","release"]
 paths: ["tools/janitor.sh","**/janitor*"]
 ---
 # The leftover janitor — `tools/janitor.sh`

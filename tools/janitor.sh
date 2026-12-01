@@ -102,7 +102,9 @@
 # it, and no copy drops a part of it. Age selects, never authorises. A worktree is judged by its lock, read through its `.git` file once
 # (the captured clone path is what every later step uses); the lock is a claim: the caller's own regular file, 513 bytes read, at most 512.
 # Reads of a claim go through `timeout` where it exists. The swept clone must be the caller's and closed to group and world
-# (`-group-or-world-writable`). A restore of a quarantine is a notice only on Windows.
+# (`-group-or-world-writable`). A restore of a quarantine is a notice only on Windows. A container or network goes by its captured id; a
+# volume only after a re-inspect; `docker ps --filter name=` (a substring match) is never used. The clone the janitor runs from and the main
+# checkout are never candidates, nor is any folder holding either.
 #
 # Strangers. Any local user can create `testsToDelete-…` entries in a shared temp root: folders, files, FIFOs, symlinks and
 # crafted `.git` files. Such an entry can make the janitor WAIT, never delete the wrong thing, and the waits are closed:

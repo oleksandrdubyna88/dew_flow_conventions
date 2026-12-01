@@ -1,7 +1,7 @@
 ---
 id: "common.test-leftovers-exemptions"
 load: "conditional"
-paths: ["**/owned*","**/*leftovers*","**/*sweep*","**/janitor*","raw-temp-baseline.json","**/*Fixture*.cs","**/docker-compose*.yml",".github/workflows/**","common/test-leftovers*.md","tools/lib/owned*.mjs"]
+paths: ["**/{O,o}wned*","**/*{L,l}eftovers*","**/{L,l}eftovers/**","**/*{S,s}weep*","**/janitor*","raw-temp-baseline.json","**/*Fixture*.cs","**/{docker-,}compose*.{yml,yaml}","**/{globalSetup,conftest}.*",".github/workflows/**","common/test-leftovers*.md","tools/lib/owned*.mjs"]
 path_tasks: ["implement","test","audit","release","policy","pr"]
 ---
 # The `container-scoped` exemption

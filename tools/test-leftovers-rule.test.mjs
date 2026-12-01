@@ -133,14 +133,14 @@ test("S1 5 every example name carries an owner of the grammar; the old form appe
   assert.equal(found.filter((match) => match[2] === "<repo>").length, 1, "the old form is spelled once, where the legacy name is defined");
 });
 
-test("S1 6 each file of the set has its own frontmatter: the core by task, the detail, the baseline and the exemptions by the same paths and tasks, the janitor rule by its paths alone", () => {
+test("S1 6 each file of the set has its own frontmatter: the core by task, the detail, the baseline and the exemptions by the same paths and tasks, the janitor rule by its paths and the audit and release tasks", () => {
   const head = (file) => read(file).split("\n---\n")[0];
-  const PATHS = '["**/owned*","**/*leftovers*","**/*sweep*","**/janitor*","raw-temp-baseline.json","**/*Fixture*.cs","**/docker-compose*.yml",".github/workflows/**","common/test-leftovers*.md","tools/lib/owned*.mjs"]';
+  const PATHS = '["**/{O,o}wned*","**/*{L,l}eftovers*","**/{L,l}eftovers/**","**/*{S,s}weep*","**/janitor*","raw-temp-baseline.json","**/*Fixture*.cs","**/{docker-,}compose*.{yml,yaml}","**/{globalSetup,conftest}.*",".github/workflows/**","common/test-leftovers*.md","tools/lib/owned*.mjs"]';
   const TASKS = '["implement","test","audit","release","policy","pr"]';
   const gated = (id) => `---\nid: "${id}"\nload: "conditional"\npaths: ${PATHS}\npath_tasks: ${TASKS}`;
   assert.equal(head(RULE), '---\nid: "common.test-leftovers"\nload: "conditional"\ntasks: ["implement","test","audit"]', "the core has no depends: the detail is read by its paths");
   assert.equal(head(DETAIL), gated("common.test-leftovers-detail"));
   assert.equal(head(BASELINE), gated("common.test-leftovers-baseline"));
   assert.equal(head(EXEMPTIONS), gated("common.test-leftovers-exemptions"));
-  assert.equal(head(COMPANION), '---\nid: "common.test-leftovers-janitor"\nload: "conditional"\npaths: ["tools/janitor.sh","**/janitor*"]');
+  assert.equal(head(COMPANION), '---\nid: "common.test-leftovers-janitor"\nload: "conditional"\ntasks: ["audit","release"]\npaths: ["tools/janitor.sh","**/janitor*"]');
 });

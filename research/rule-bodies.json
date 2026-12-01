@@ -426,7 +426,7 @@
     {
       "id": "common.test-leftovers",
       "source": "common/test-leftovers.md",
-      "bodySha256": "9c599733bb00b439e5b87e092748888a90564b2867256a7c1c1dbec4aa6a6066",
+      "bodySha256": "171e588e039654d9113c217cae361f61f23a4a8e5aa4e50b90fda5f43315f414",
       "sections": [
         "# Test leftovers are named, owned by their run, and removed (MANDATORY)"
       ]
@@ -434,7 +434,7 @@
     {
       "id": "common.test-leftovers-detail",
       "source": "common/test-leftovers-detail.md",
-      "bodySha256": "1b021474b18efee726c2b9052f8cf45d3a2879a42f6b63bad0dc255b5297ed04",
+      "bodySha256": "df50e3ab990a0cfa912e5f13a7180affac58255e768703b0f760481a5aec9eab",
       "sections": [
         "# Test leftovers — the specification",
         "## 1. The name",

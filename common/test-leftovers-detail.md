@@ -1,7 +1,7 @@
 ---
 id: "common.test-leftovers-detail"
 load: "conditional"
-paths: ["**/owned*","**/*leftovers*","**/*sweep*","**/janitor*","raw-temp-baseline.json","**/*Fixture*.cs","**/docker-compose*.yml",".github/workflows/**","common/test-leftovers*.md","tools/lib/owned*.mjs"]
+paths: ["**/{O,o}wned*","**/*{L,l}eftovers*","**/{L,l}eftovers/**","**/*{S,s}weep*","**/janitor*","raw-temp-baseline.json","**/*Fixture*.cs","**/{docker-,}compose*.{yml,yaml}","**/{globalSetup,conftest}.*",".github/workflows/**","common/test-leftovers*.md","tools/lib/owned*.mjs"]
 path_tasks: ["implement","test","audit","release","policy","pr"]
 ---
 # Test leftovers — the specification
@@ -84,7 +84,7 @@ label alike:
 - `<os>`: `linux`, `macos` or `windows` (Windows and its Linux subsystem share a name, not a pid space).
 - `<pid>`: the process whose lifetime bounds the resource (the runner's parent for a global setup, the
   script for what one script makes). In CI, only for a resource that outlives its step: the runner worker
-  (`$PPID` of the step's shell); on a Windows bash step, from `/proc/$$/winpid` follow `ParentProcessId`
+  (`$PPID` of the step's shell; a script a step launches sees the step's shell as its `$PPID`); on a Windows bash step, from `/proc/$$/winpid` follow `ParentProcessId`
   past the `bash.exe` shims. `…@windows:1` is `unknown`. A persistent self-hosted runner is a machine like
   any other.
 - `<start>`: only where the OS gives it without a child process per test process (a `/proc` read, a native

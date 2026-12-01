@@ -61,11 +61,11 @@ const SPLIT = {
 // The file set added by the cleanup plan (todo/PLAN_conventions_cleanup.md, P6): it fits one read in the four single-read tasks,
 // but the 22 pins are fixed, so these four scopes are recorded off the list with that reason.
 const LATE_SET = "tools/janitor.sh + tools/run-tests.mjs + research/RESULTS_x.md";
-const LATE_NOTE = bytes => `fits today (${bytes.toLocaleString("en-US")} B); a file set added after the 22 pins were fixed, so unpinned (cleanup plan P6)`;
-SPLIT.inspect = { [LATE_SET]: LATE_NOTE(22772) };
-SPLIT.ui = { [LATE_SET]: LATE_NOTE(27079) };
-SPLIT.gpu[LATE_SET] = LATE_NOTE(28339);
-SPLIT.storage[LATE_SET] = LATE_NOTE(30065);
+const LATE_NOTE = "a file set added after the 22 pins were fixed, so unpinned (cleanup plan P6)";
+SPLIT.inspect = { [LATE_SET]: LATE_NOTE };
+SPLIT.ui = { [LATE_SET]: LATE_NOTE };
+SPLIT.gpu[LATE_SET] = LATE_NOTE;
+SPLIT.storage[LATE_SET] = LATE_NOTE;
 const bytes = number => number.toLocaleString("en-US");
 
 // The single-read scope names (4 tasks x every file set) -> { oneRead: true } or { oneRead: false, why }.
@@ -90,6 +90,7 @@ const leftoversGate = () => ({
   epic: "E6",
   cases: [
     { tasks: ["implement"], files: ["tools/lib/owned.mjs"], selected: true },
+    { tasks: ["implement"], files: ["src_mcp/tests_leftovers/LeftoversGuardTokens.cs"], selected: true },
     { tasks: ["plan"], files: ["tools/lib/owned.mjs"], selected: false },
     { tasks: ["implement"], files: ["src/x.cs"], selected: false },
   ],
