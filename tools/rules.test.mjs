@@ -200,8 +200,7 @@ test("the build-flags policy selects on solutions and the response file, and now
   for(const file of ["src/Thing.cs","src/Thing.csproj","src/thing.ts","src/main.rs"])assert.ok(!selects(file),file);
 });
 
-// The subagent-models rule is scoped by `tasks` alone. The split is measured, not chosen: the four tasks
-// below are the ones whose scopes cannot afford its bytes inside one 32 KiB read. The lists are literal so
+// The subagent-models rule is scoped by `tasks` alone: the fourteen of SPLIT_READ_TASKS. The lists are literal so
 // that adding a task to TASKS forces a person to place it on one side.
 const SPLIT_READ_TASKS=["audit","plan","implement","docs","policy","test","git","pr","release","deploy","dependencies","http","benchmark","logging"];
 const SINGLE_READ_TASKS=["inspect","ui","gpu","storage"];
