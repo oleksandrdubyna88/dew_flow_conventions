@@ -15,7 +15,7 @@ dew-flow-mods step: [REVIEW_mods_step_findings_2026-11-24.md](REVIEW_mods_step_f
 
 | Plan | What it delivers |
 |---|---|
-| [PLAN_conventions_cleanup.md](PLAN_conventions_cleanup.md) | Rules only: no history, no duplicates, unused rules gone; Explore/Plan subagents; implement load 323 KB → ≤ 65 KB; Q1–Q4 decided 2026-12-01, release waits for the owner |
+| [PLAN_conventions_cleanup.md](PLAN_conventions_cleanup.md) | Rules only: no history, no duplicates, unused rules gone; Explore/Plan subagents; implement load 323 KB → ≤ 75 KB; Q1–Q4 decided 2026-12-01, release waits for the owner |
 | [PLAN_shared_rules_claude_codex.md](PLAN_shared_rules_claude_codex.md) | One canonical policy for Claude Code and Codex: AGENTS bootstrap, CLAUDE import, neutral submodule, shared rule selection and the migration of every consumer; S1/S2 shipped, six of nine repositories on the neutral layout; stopped for re-review 2026-11-09 (two build-order changes), revised whole the same day: the fixed consumer order becomes a selection rule, creds is story 3.C with its acceptance checklist; waits for the Opus judge and the plan round before epoch 2 |
 | [PLAN_product_improvements.md](PLAN_product_improvements.md) | Audit fixes, smaller Claude Code rule payload, reliable checker results, boundary tests and versioned rollout |
 | [PLAN_prod_checks_and_http_contracts.md](PLAN_prod_checks_and_http_contracts.md) | `.http` contract suites and a `POST_DEPLOY.md` in every consumer, plus the three Node tools that check them |
