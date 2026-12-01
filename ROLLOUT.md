@@ -170,17 +170,24 @@ this once, from [tools/templates/](tools/templates/):
 
 1. `conventions-dependabot.yml` — merge its `updates:` entry into `.github/dependabot.yml`. The `gitsubmodule`
    ecosystem follows `branch = release` in `.gitmodules`, daily, for `.agents/conventions` only.
-2. `conventions-autobump.yml` — copy to `.github/workflows/`. It runs on every PR so that it can be a required check;
-   for a PR not opened by `dependabot[bot]` it says so and passes. For the bot's PR it first switches auto-merge off, then
-   runs [tools/pin-bump-guard.mjs](tools/pin-bump-guard.mjs), and only on a pass runs `gh pr merge --auto --squash`. A guard
-   "no", or any error while gathering the facts, fails the job: a visible red check, auto-merge off. The guard allows
-   only: author `dependabot[bot]`; a PR diff of exactly the mount; a gitlink on both sides; the new pin equal to the
-   current `release` tip; a forward move from the pin the base branch holds now. The workflow fetches the guard from the
-   `release` tip, never from the PR's own pin.
+2. `conventions-autobump.yml` — copy once to `.github/workflows/`. It is a stub: one job `autobump` that calls the
+   reusable workflow [.github/workflows/conventions-autobump.yml](.github/workflows/conventions-autobump.yml) of this
+   repository at `@release`. The logic therefore follows `release`, and a fix reaches every consumer with the next
+   promotion. The stub runs on every PR so that its check can be required. The reusable workflow's inner job is
+   `decide`, so GitHub shows the check as `autobump / decide`. Its first step asks "is this a conventions bump?": the PR
+   author is `dependabot[bot]`, the head branch starts with `dependabot/submodules/`, and the PR's own diff includes
+   the mount. Any other PR — a person's, or a NuGet, npm, Cargo or Actions bump from the same bot — gets "not a
+   conventions bump — nothing to decide" and a pass, and its auto-merge is not touched. For a conventions bump the
+   workflow first switches auto-merge off, then runs [tools/pin-bump-guard.mjs](tools/pin-bump-guard.mjs), and only on a
+   pass runs `gh pr merge --auto --squash`. A guard "no", or any error while gathering the facts, fails the job: a
+   visible red check, auto-merge off. The guard allows only: author `dependabot[bot]`; a PR diff of exactly the mount;
+   a gitlink on both sides; the new pin equal to the current `release` tip; a forward move from the pin the base branch
+   holds now. The workflow fetches the guard from the `release` tip, never from the PR's own pin. A consumer that already
+   copied the older self-contained template replaces it with the stub.
 3. `conventions-pin-schedule.yml` — copy to `.github/workflows/`. A weekly (and manual) strict `pin-check`.
 4. Ordinary PR CI runs `node .agents/conventions/tools/pin-check.mjs --warn`: a lagging pin is reported, and only the
    scheduled run fails on it.
-5. Repository settings, all three: (a) branch protection requires the `conventions-autobump` check (job `autobump`); (b)
+5. Repository settings, all three: (a) branch protection requires the check `autobump / decide`; (b)
    "Allow auto-merge" is on; (c) branch protection requires the consumer's other CI checks. Without (c) GitHub merges at
    once; with (c) a red CI never merges.
 
