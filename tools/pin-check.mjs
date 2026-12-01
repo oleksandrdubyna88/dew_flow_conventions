@@ -24,7 +24,8 @@
 // succeeds for any committed object and hands back a TREE id for a directory, which then compares
 // unequal to a remote commit and reads as a stale pin whose suggested cure cannot work.
 //
-// Run from a consumer repo root:  node .agents/conventions/tools/pin-check.mjs
+// Run from a consumer repo root:  node .agents/conventions/tools/pin-check.mjs [--warn]
+// `--warn` prints the same findings and exits 0 — for ordinary pull requests; the scheduled run stays strict.
 // A remote that cannot be reached is a WARNING, not a failure — offline local runs stay usable;
 // CI runners have the network.
 
@@ -182,15 +183,20 @@ if (stale.length === 0 && notCommitted.length === 0 && unresolved.length === 0 &
   process.exit(0);
 }
 
+// --warn: the same findings, exit 0. An ordinary pull request in a consumer reports a pin that lags (a bump PR is
+// usually on its way) and the scheduled run is the strict one, so a stale pin stops a build only after a week.
+const warn = process.argv.includes("--warn");
+const label = warn ? "pin-check (warn):" : "pin-check:";
+
 for (const f of notCommitted) {
-  console.error(`pin-check: NOT COMMITTED ${f.path}`);
+  console.error(`${label} NOT COMMITTED ${f.path}`);
   console.error(`  ${f.path} ${f.problem}.`);
   console.error("  The defect is local: nothing about a remote branch is involved.");
   console.error(`  fix:   ${f.cure}`);
 }
 
 for (const f of localOverrides) {
-  console.error(`pin-check: LOCAL OVERRIDE ${f.path}`);
+  console.error(`${label} LOCAL OVERRIDE ${f.path}`);
   console.error(`  This clone's .git/config says \`${f.cached}\`, and .gitmodules says ${f.declared}.`);
   console.error("  `git submodule update --remote` reads the local value FIRST, so a bump made here would");
   console.error("  follow the wrong ref while CI — a fresh clone holding only the committed config — follows");
@@ -200,7 +206,7 @@ for (const f of localOverrides) {
 }
 
 for (const f of unresolved) {
-  console.error(`pin-check: NO SUCH REF ${f.path}`);
+  console.error(`${label} NO SUCH REF ${f.path}`);
   console.error(`  ${f.message}`);
   console.error("  A ref that is not there cannot be lagged behind, so this is a configuration error");
   console.error("  rather than a stale pin.");
@@ -208,7 +214,7 @@ for (const f of unresolved) {
 }
 
 for (const f of stale) {
-  console.error(`pin-check: STALE ${f.path}`);
+  console.error(`${label} STALE ${f.path}`);
   console.error(`  pinned ${f.pinned}`);
   console.error(`  ${f.label}  ${f.remote}  (${f.url})`);
   console.error(`  fix:   git submodule update --remote ${f.path} && git add ${f.path} && commit`);
@@ -222,8 +228,8 @@ const counts = [
 ].filter(Boolean).join(", ");
 
 console.error(
-  `pin-check: ${counts}. A consumer follows the ref its .gitmodules names — \`release\` for the ` +
+  `${label} ${counts}. A consumer follows the ref its .gitmodules names — \`release\` for the ` +
     "shared rules, which moves when a rule author promotes a reviewed commit and never when main " +
     "does. See the conventions README, Editing discipline.",
 );
-process.exit(1);
+process.exit(warn ? 0 : 1);

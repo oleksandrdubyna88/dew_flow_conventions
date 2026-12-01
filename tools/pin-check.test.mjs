@@ -365,3 +365,23 @@ test("a cached branch that AGREES with .gitmodules is not a finding", t => {
   const { code, out } = run(repo);
   assert.equal(code, 0, out);
 });
+
+test("--warn prints the same findings and exits 0; without it the same stale pin exits 1", t => {
+  // The consumer's ordinary pull request runs --warn (a Dependabot bump is usually on its way); the scheduled run
+  // is the strict one. Same input, same STALE line, only the exit code and the prefix differ.
+  const root = workspace(t);
+  const rules = remote(root, "conventions");
+  git(path.join(root, "conventions-work"), "push", "-q", "-f", "origin", `${rules.tip}:refs/heads/release`);
+  const repo = consumer(root, "app", [{ path: ".agents/conventions", url: rules.url, branch: "release", pin: rules.release }]);
+
+  const strict = run(repo);
+  assert.equal(strict.code, 1, strict.out);
+  assert.match(strict.out, /pin-check: STALE \.agents\/conventions/);
+
+  const result = spawnSync(process.execPath, [tool, "--warn"], { cwd: repo, encoding: "utf8", timeout: GUARD_MS });
+  const out = `${result.stdout}${result.stderr}`;
+  assert.equal(result.status, 0, out);
+  assert.match(out, /pin-check \(warn\): STALE \.agents\/conventions/);
+  assert.match(out, /pin-check \(warn\): 1 stale/);
+  assert.match(out, /git submodule update --remote \.agents\/conventions/);
+});

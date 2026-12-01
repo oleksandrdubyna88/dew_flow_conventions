@@ -162,3 +162,30 @@ the tool cannot rewrite are listed with their owner changes). A code-pin change 
 of a migration — it needs its own justification, its own build and its own pull request. A loader refusing a
 consumer's legacy mount triggers triage, not an automatic migration. The pinned-by rule in the README governs pin
 bumps, not migration order (the shared-rules plan, re-review of 2026-11-09).
+
+## Automatic pin updates
+
+Dependabot opens the bump PR; a workflow merges it when a guard and the consumer's own CI agree. A consumer adds
+this once, from [tools/templates/](tools/templates/):
+
+1. `conventions-dependabot.yml` — merge its `updates:` entry into `.github/dependabot.yml`. The `gitsubmodule`
+   ecosystem follows `branch = release` in `.gitmodules`, daily, for `.agents/conventions` only.
+2. `conventions-autobump.yml` — copy to `.github/workflows/`. It runs on every PR so that it can be a required check;
+   for a PR not opened by `dependabot[bot]` it says so and passes. For the bot's PR it first switches auto-merge off, then
+   runs [tools/pin-bump-guard.mjs](tools/pin-bump-guard.mjs), and only on a pass runs `gh pr merge --auto --squash`. A guard
+   "no", or any error while gathering the facts, fails the job: a visible red check, auto-merge off. The guard allows
+   only: author `dependabot[bot]`; a PR diff of exactly the mount; a gitlink on both sides; the new pin equal to the
+   current `release` tip; a forward move from the pin the base branch holds now. The workflow fetches the guard from the
+   `release` tip, never from the PR's own pin.
+3. `conventions-pin-schedule.yml` — copy to `.github/workflows/`. A weekly (and manual) strict `pin-check`.
+4. Ordinary PR CI runs `node .agents/conventions/tools/pin-check.mjs --warn`: a lagging pin is reported, and only the
+   scheduled run fails on it.
+5. Repository settings, all three: (a) branch protection requires the `conventions-autobump` check (job `autobump`); (b)
+   "Allow auto-merge" is on; (c) branch protection requires the consumer's other CI checks. Without (c) GitHub merges at
+   once; with (c) a red CI never merges.
+
+A release that moves while a bump waits is fine: the waiting PR is still a forward move to a reviewed release, and
+Dependabot's next run brings the newer one.
+
+A person is still needed when a bump's CI is red — for example a hook copy that `adapter-check` finds out of date, or
+a test that reads rule text. The rule author fixes that bump PR; the guard never merges around a red check.

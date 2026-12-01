@@ -434,3 +434,13 @@ test("sweeper-scan: an unknown argument exits 2 with the usage line and scans no
   assert.match(out, /unknown or incomplete argument `--no-such-option`/);
   assert.match(out, /usage: node tools\/sweeper-scan\.mjs/);
 });
+
+// ---------- pin-bump-guard.mjs: the real process ----------
+// The decision cases (a pin-only bot bump merges; a mixed diff, a stranger, a backward pin do not) build real
+// repositories in pin-bump-guard.test.mjs. Here: the tool, run with no facts, refuses rather than passes.
+
+test("pin-bump-guard: no facts exits 1 and names every missing flag, never a pass", () => {
+  const { code, out } = runTool("pin-bump-guard.mjs", []);
+  assert.equal(code, 1, out);
+  assert.match(out, /pin-bump-guard: NOT OK — missing --author, --base, --head, --release-tip, --compare-status/);
+});
