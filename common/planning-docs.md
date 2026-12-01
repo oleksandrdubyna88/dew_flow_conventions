@@ -28,7 +28,9 @@ the plan.
 
 **Changes after approval.** After approval, write each change to scope, order or decisions as one line in the plan's `## Changes` list (an existing `## Plan changes` ledger counts as that list), so a later session can count them. At the second line, stop and re-review the whole plan — and ask the owner if the plan got smaller — before more work. A stories document writes its changes in the parent's list. A finished re-review adds the line `- re-reviewed <YYYY-MM-DD>` to the list; count only the changes after the last such line. In an older `## Plan changes` ledger, its latest approved epoch is that boundary until the first `re-reviewed` line is added.
 
-A plan stays at 15 KB or less; its status line at most two lines; its `todo/README.md` row one line.
+A plan document (a parent plan, or one epic's stories document) stays at 45 KB or less; past that, split off an epic
+document, and split an epic too big for one stories document into two epics. A plan holds no history: its status at most two lines, each decided change one line, no "Was: …"
+paragraphs. Its `todo/README.md` row is one line.
 
 **Growth budget.** A plan that adds something that grows (a table, collection, directory, cache or
 spawned process) names for each one:
