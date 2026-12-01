@@ -11,9 +11,9 @@ Owner, 2026-12-01: the rules are cluttered; code must be written much faster and
 |---|---:|---:|
 | Session start (`node settings/hooks/load-instructions.mjs`, success output) | 25.6 KB | ≤ 9 KB |
 | Mandatory reads in this repo (README + module_rules + architecture) | 83.7 KB | ≤ 6 KB |
-| `implement` / `test`, no file | 322.7 / 315.3 KB | ≤ 65 / 60 KB |
-| `plan` / `pr` / `policy` | 164.9 / 189.8 / 287.0 KB | ≤ 45 / 45 / 95 KB |
-| All rule files | 406 KB, 42 rules | ≤ 125 KB |
+| `implement` / `test`, no file | 322.7 / 315.3 KB | ≤ 75 / 65 KB (coai v20 bodies kept, Q1-C) |
+| `plan` / `pr` / `policy` | 164.9 / 189.8 / 287.0 KB | ≤ 70 / 55 / 100 KB |
+| All rule files | 406 KB, 42 rules | ≤ 160 KB (≤ 120 KB once coai drops v20, Q1) |
 
 Session analysis 2026-11-01..12-01 (45 main sessions, 1 775 subagent transcripts): code edits 2.5 % of tool time,
 rule/plan/gate ceremony 10.5 % (17.4 % in gated sessions); `rules.mjs` ran 2 212 times, 1 919 of them in subagents;
@@ -63,7 +63,9 @@ unchanged; `GUARD_VERSION` 4; `RELEASED_GUARD` in `settings/hooks/lib/user-guard
 New test: one `$HOME` shared by a v4 and a v3 project (`ensure-user-guard.mjs:80-88`): v4 stays installed, a v3
 project launch with a named alias is still allowed.
 
-**P2 coai (point 5).** Per Q1. Text outside the six files goes (`pull-requests.md` keeps one line,
+**P2 coai (point 5).** Q1-C: the six bodies stay byte-equal to v20. Their frontmatter narrows (coai strips it, so the
+body hash holds): review-gate + caller → plan, implement, pr; document-gate → docs, plan; feature-gate → release;
+consultant → implement, test; question-consultant → plan. The P9 history test skips `common/coai-*.md`. Text outside the six files goes (`pull-requests.md` keeps one line,
 `plan-change-control.md`, `automated-checks.md:48`, `subagent-models.md`, `rule-ownership.md` examples). Cadence:
 plan stage once per plan, code stage once per PR.
 
@@ -160,7 +162,15 @@ P10 per consumer: `rules check`, `adapter-check.mjs`, `pin-check.mjs`, its CI; c
 - [ ] Every PR lists dropped (owner) / moved requirements.
 - [ ] Promotion and ten bumps done after the owner's go.
 
-## 9. Owner questions (answers recorded here)
+## 9. Owner questions
+
+Decided 2026-12-01 in the session (owner: "continue autonomously"; consultants first): Q1 C — the stale v1 tool
+names are a coai follow-up (A or B when coai drops `prepare-gate`); Q2 keep Fable for plan → epics and security
+judgement, drop the cornerstone quota and its ledger; Q3 one sentence ("at the second change after approval, stop
+and re-review the whole plan"), ledger and checker go; Q4 "one file, small change; in doubt, delegate". Q5 open:
+the release waits for the owner.
+
+The options as asked:
 
 - Q1 coai form — A six files on the v2 protocol (~8 KB) / B one 1.5 KB "when to call" rule kept at
   `common/coai-review-gate.md` (for `gate-snippet-check.mjs`), server instructions say how; coai must drop
