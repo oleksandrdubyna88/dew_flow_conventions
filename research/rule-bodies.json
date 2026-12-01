@@ -192,26 +192,9 @@
       ]
     },
     {
-      "id": "common.plan-change-control",
-      "source": "common/plan-change-control.md",
-      "bodySha256": "11ae75a5bdc26d8fd6cae56ced4db01859d7598986477c1ce993f902bab1740f",
-      "sections": [
-        "# A plan changed twice after its approval stops for a whole re-review (MANDATORY)",
-        "## Why — measured",
-        "## What counts as a change",
-        "## How it is counted",
-        "## The ledger",
-        "## The full stop",
-        "## Reviewing the revised plan",
-        "## The check",
-        "## Never",
-        "## Definition of Done"
-      ]
-    },
-    {
       "id": "common.planning-docs",
       "source": "common/planning-docs.md",
-      "bodySha256": "67560e39b67a1f900e15363c72c92b9bff70690d64908ac270eb237b40fab95f",
+      "bodySha256": "410a275784105795fe80c48b7f8938909600dc9a70e6d3c7df3357e333637d3e",
       "sections": [
         "# Planning docs: `todo/` is open work, `research/` is documentation",
         "## A plan",
