@@ -81,7 +81,8 @@ plan stage once per plan, code stage once per PR.
 `common/release-deploy.md` 6 KB (release part of development-workflow + `post-deploy-checks` + tag push);
 `rule-ownership.md` 3 KB with D1 replacing "Evidence keeps its story" (lines 33-57, 132-133, 150) and the caveat
 section from knowledge-base. Delete `automated-checks.md`, `post-deploy-checks.md`; in the same PR retire the
-live-id assertion of `tools/rules.test.mjs:146` (provenance checks 147-149 stay).
+live-id assertion of `tools/rules.test.mjs:146` (provenance checks 147-149 stay), and retire `tools/moved-blocks.mjs`,
+`research/moved-blocks.json` and `tools/moved-blocks.test.mjs` (P7 and P8 cut 22 of its 25 pinned blocks).
 
 **P5 workflow, part 2 — change control (Q3).** If dropped: delete `plan-change-control.md`,
 `tools/lib/plan-ledger.mjs`, `tools/plan-ledger.test.mjs`, `tools/plan-change-rule.test.mjs`, the ledger part of
@@ -99,7 +100,9 @@ Tests: drop the "nothing lost" fixture and size caps of `tools/test-leftovers-ru
 cases (update expected ids).
 
 Every PR that changes a selector adds one representative scope per newly path-selected rule to
-`tools/selection-matrix.mjs` (`selection-matrix.test.mjs:87-91` needs each rule in some scope); the 22 promises stay.
+`tools/selection-matrix.mjs` (`selection-matrix.test.mjs:87-91` needs each rule in some scope) and a `GATES` record
+(`selection-matrix.mjs:78`: reason, one positive and two negative cases) per newly `path_tasks`-gated rule, and
+updates `tools/rules.test.mjs` (~503, "no path_tasks gate") once; the 22 promises stay.
 
 **P7 testing, http, reliability, measurement.** `testing.md` → 11 KB (+ generated-code-tests; .NET runner block →
 `csharp/dotnet-build.md`; runner/shim → path-selected `common/test-runner-bounds.md` 2 KB); `scenario-tests` 3 KB;
@@ -115,7 +118,7 @@ for a person; task gpu added), `durable-status` 1.5 KB (ui + UI paths), `reuse-f
 `rust/doctrine` 2 KB, `typescript/doctrine` 1.9 KB, new `common/dependencies.md` 1.5 KB. Delete `gpu-lease.md`.
 
 **P9 locks retired last.** `tools/rule-bodies.mjs` + `research/rule-bodies.json` (after P7 moved its readers),
-`tools/moved-blocks.mjs` + record + test, the live-id assertion of the migration map (hashes kept). Add the
+the live-id assertion of the migration map (hashes kept). Add the
 guards that replace them: a per-task byte budget test (§ 1 targets, `plan` included) and a "no event history" test
 (dates outside backticks, "Measured"/"incident" lines) in `tools/rules.test.mjs`.
 
@@ -130,6 +133,11 @@ leftovers guard.
 Point 8 items live in the PR that owns their sentence: scouts and judges are `Explore`/`Plan`, which load no
 AGENTS.md and so run no entry procedure; their brief names the rule files to read → P1. A `general-purpose` coder
 keeps the normal entry procedure (invariant 2). Cadence → P2; plan size → P5; Read-before-Edit → P1.
+
+## Changes
+
+- 2026-12-01 (1): `moved-blocks` retires in P4, not P9 — P7/P8 cut the blocks it pins byte for byte (found by the
+  P8 drafting judge).
 
 ## 5. Order
 
