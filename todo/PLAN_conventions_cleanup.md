@@ -85,7 +85,8 @@ live-id assertion of `tools/rules.test.mjs:146` (provenance checks 147-149 stay)
 **P5 workflow, part 2 — change control (Q3).** If dropped: delete `plan-change-control.md`,
 `tools/lib/plan-ledger.mjs`, `tools/plan-ledger.test.mjs`, `tools/plan-change-rule.test.mjs`, the ledger part of
 `tools/plan-lifecycle.mjs`; keep `STOP_PHRASE` for `isFullyDone` (`plan-lifecycle.mjs:146`) as a local constant.
-`planning-docs.md` → 5 KB with one sentence of change control, plan ≤ 15 KB, status ≤ 2 lines, index row ≤ 1 line.
+`planning-docs.md` → 5 KB with change control in two sentences (each change after approval is one line in the
+plan's `## Changes` list, so a later session can count it; at the second line, stop and re-review the whole plan), plan ≤ 15 KB, status ≤ 2 lines, index row ≤ 1 line.
 
 **P6 test-leftovers.** `common/test-leftovers.md` → 2.5 KB author rules (spans kept, no `depends`);
 `common/test-leftovers-detail.md` → ≤ 18 KB spec, `## Tokens` kept, path-selected (owned/leftovers/sweep/janitor,
@@ -119,7 +120,8 @@ guards that replace them: a per-task byte budget test (§ 1 targets, `plan` incl
 
 **P10 release.** Owner's go → in a coai branch at the candidate sha: `prepare:gate`, extension `npm test`,
 `StageRulesTests` re-measured, all green (its `pin-check` is red until promotion — expected) → `promote-release` →
-coai's full CI re-run against `release`, then merge → bump PRs in 10 consumers (rag_qln, mcp,
+coai's full CI re-run against `release`, then merge (if it fails: revert on `main` and promote the revert — the
+forward rollback of README § editing discipline — before any other bump) → bump PRs in 10 consumers (rag_qln, mcp,
 sidecar_rust, benchmark, creds, coai, wsl_care, vscode_kit, r9700, mods; pinned-by repos last), each: `rules check`,
 `adapter-check` (hook v4; the marketplace-step delta of `ROLLOUT.md:143-149` for old pins), `pin-check`, the C#
 leftovers guard.
@@ -151,7 +153,10 @@ node settings/hooks/load-instructions.mjs < /dev/null | tee /tmp/h | wc -c; grep
 echo '{"tool_name":"Agent","tool_input":{"subagent_type":"Explore","prompt":"x"}}' | node settings/hooks/subagent-model.mjs
 ```
 
-P10 per consumer: `rules check`, `adapter-check.mjs`, `pin-check.mjs`, its CI; coai: `npm run prepare:gate`,
+P10 smoke run (PROJECT.md: behaviour is validated in a bounded smoke run, not by loader output):
+`tools/smoke-rules.mjs` with one Explore scout, one Plan judge and one coder on a fixture task — each reads the
+rules its brief or entry names and applies one named behaviour (scout: ⌈1.5·N⌉; judge: reads the listed rule;
+coder: RED test first). P10 per consumer: `rules check`, `adapter-check.mjs`, `pin-check.mjs`, its CI; coai: `npm run prepare:gate`,
 `npm test` in `src_vs_code`, `dotnet test`-free MTP run of `StageRulesTests`.
 
 ## 8. Definition of Done
@@ -174,8 +179,8 @@ The options as asked:
 
 - Q1 coai form — A six files on the v2 protocol (~8 KB) / B one 1.5 KB "when to call" rule kept at
   `common/coai-review-gate.md` (for `gate-snippet-check.mjs`), server instructions say how; coai must drop
-  `prepare-gate` before its next bump / C six files byte-equal to v20 (47.8 KB): then the `plan`/`pr` targets become
-  ≤ 85 KB and the history test skips `common/coai-*.md`.
+  `prepare-gate` before its next bump / C six files byte-equal to v20 (47.8 KB), selection narrowed: the § 1 targets
+  are the C targets, and the history test skips `common/coai-*.md`.
 - Q2 Fable rows and the cornerstone quota ledger — keep / drop.
 - Q3 plan change control (ledger + checker, 13 KB in 14 tasks) — drop to one sentence / keep.
 - Q4 the 50-line small-edit bound — "one file, small" / keep exact.
