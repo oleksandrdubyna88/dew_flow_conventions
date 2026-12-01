@@ -1,4 +1,4 @@
-// The selection baseline (E1.S2): research/selection-matrix.json records the exact ids each of 224 representative scopes
+// The selection baseline (E1.S2): research/selection-matrix.json records the exact ids each of 238 representative scopes
 // selects, the 22 single-read pins and the gate records. tools/selection-matrix.mjs generates it; these tests make a hand
 // edit, or a selector change nobody regenerated for, a red suite. They are the control that `path_tasks` and the
 // later epics' new rules cannot drop a rule from a scope silently (plan sections 4.1, 4.3, 5; D12).
@@ -45,18 +45,18 @@ test("the committed selection matrix is exactly what the tool renders from the r
   assert.equal(committedLf(), render(loadCatalog(sourceRoot)), "run `node tools/selection-matrix.mjs --write` and read the diff");
 });
 
-test("the matrix holds 224 scopes once each, sorted unique ids, the 22 pins and a reason for every other single-read scope", () => {
+test("the matrix holds 238 scopes once each, sorted unique ids, the 22 pins and a reason for every other single-read scope", () => {
   const file = parsed();
   assert.equal(SCOPES.length, FILE_SETS.length * TASKS_PINNED.length);
   assert.deepEqual(file.scopes.map(scope => scope.name), SCOPES.map(scope => scope.name), "every scope once, in the tool's order");
-  assert.equal(new Set(file.scopes.map(scope => scope.name)).size, 224);
+  assert.equal(new Set(file.scopes.map(scope => scope.name)).size, 238);
   for (const scope of file.scopes) {
     assert.deepEqual(scope.ids, [...new Set(scope.ids)].sort(), `${scope.name}: ids sorted and unique`);
     assert.ok(scope.ids.length > 0, `${scope.name}: a scope that selects nothing records nothing — the always core is always there`);
   }
   const single = file.scopes.filter(scope => SINGLE_READ_TASKS.includes(scope.tasks[0]));
-  assert.equal(single.length, 64);
-  assert.equal(Object.keys(ONE_READ).length, 64);
+  assert.equal(single.length, 68);
+  assert.equal(Object.keys(ONE_READ).length, 68);
   const pins = single.filter(scope => scope.oneRead === true);
   assert.equal(pins.length, 22, "exactly the 22 pins of plan section 5");
   assert.deepEqual(SINGLE_READ_TASKS.map(task => pins.filter(scope => scope.tasks[0] === task).length), [9, 4, 5, 4]);
@@ -150,8 +150,8 @@ test("the tool prints the bytes table and refuses an unknown argument with usage
   assert.match(usage.stderr, /usage/i);
 });
 
-test("the selection matrix records the two gates of the path-selected core rules", () => {
-  const ids = ["common.dependencies", "common.logging-serilog"];
+test("the selection matrix records one gate for each of the five path-selected rules, and no other", () => {
+  const ids = ["common.dependencies","common.logging-serilog","common.test-leftovers-baseline","common.test-leftovers-detail","common.test-leftovers-exemptions"];
   assert.deepEqual(Object.keys(parsed().gates).sort(), ids);
   assert.deepEqual(Object.keys(GATES).sort(), ids);
   assert.deepEqual(parsed().gates, JSON.parse(JSON.stringify(GATES)));

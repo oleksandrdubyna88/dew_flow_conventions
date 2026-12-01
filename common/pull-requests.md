@@ -53,6 +53,7 @@ code-scanning alert, and red format or title check is work until its count is ze
   open because the fix is inconvenient; an alert that stays open has a reason and an owner.
 - Before a release, read the counts and write them in the pull request description: open threads,
   SonarCloud's `api/issues/search`, and for `dependabot`, `secret-scanning` and `code-scanning`:
-  `gh api --paginate "repos/{owner}/{repo}/<kind>/alerts?state=open&per_page=100" --jq '.[].number' | wc -l`.
+  `n=$(gh api --paginate "repos/{owner}/{repo}/<kind>/alerts?state=open&per_page=100" --jq '.[].number') && echo "$n" | wc -w || echo "n/a (read failed)"`.
+  Write `n/a`, never 0, when a read fails.
 - At the end of an autonomous task, read the open Dependabot, secret-scanning and code-scanning alert
   counts the same way and put them in the summary.

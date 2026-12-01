@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * `lib/owned.mjs`'s own tests (rule §1–§3 of `common/test-leftovers.md`, E1 S2).
+ * `lib/owned.mjs`'s own tests (rule §1–§3 of `common/test-leftovers-detail.md`, E1 S2).
  *
  * The scratch of these tests follows the rule it tests: every folder is made by `ownedDir`/`ownedWorktree`,
  * is registered for removal on the next statement, and carries its claim. A scenario that must observe the

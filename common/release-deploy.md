@@ -3,6 +3,7 @@ id: "common.release-deploy"
 load: "conditional"
 tasks: ["release","deploy","dependencies"]
 paths: ["POST_DEPLOY.md","**/deploy/**",".github/workflows/**"]
+depends: ["common.development-workflow"]
 ---
 # Release and deploy (MANDATORY)
 

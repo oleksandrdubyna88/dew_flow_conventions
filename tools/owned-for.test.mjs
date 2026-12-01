@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * `ownedFor({ token, row })` of `lib/owned.mjs` (story S8, decision 11 of `research/PLAN_test_leftovers_merged_core.md`): the helper of
- * `common/test-leftovers.md` §2 bound to ANOTHER repository's token, so a consumer wraps the shipped file instead of porting it.
+ * `common/test-leftovers-detail.md` §2 bound to ANOTHER repository's token, so a consumer wraps the shipped file instead of porting it.
  *
  * What these tests prove, and what they do not: the names, the sweep pattern and the room a `what` has are asked of the bound API
  * and of this repository's plain exports on the same inputs; nothing here runs another repository's sweep. Every folder a test makes

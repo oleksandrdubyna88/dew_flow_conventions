@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * `tools/janitor.sh`'s own tests — the twelve verdicts of the host-wide janitor (`common/test-leftovers.md`
+ * `tools/janitor.sh`'s own tests — the twelve verdicts of the host-wide janitor (`common/test-leftovers-detail.md`
  * § The janitor; E1 S3b, decision D9), held by a test and not by a record.
  *
  * The harness: the real script, run by a real bash, over a PRIVATE `TMPDIR`, two disposable clones and a stub
@@ -2266,6 +2266,24 @@ test("S4-33. no option names an owner and no token is an owner: --owner, --token
     assert.equal(run.status, 2, `${JSON.stringify(args)}\n${run.text}`);
     assert.ok(run.stderr.some((line) => line.startsWith("usage:")), run.text);
     assert.ok(exists(mine), `${JSON.stringify(args)} touched something`);
+  }
+});
+
+test("S4-33b. --help prints the contract (invocation, output lines, exit codes, what a copy must keep) on stdout, exits 0 and touches nothing", { timeout: TIMEOUT }, (t) => {
+  const w = makeWorld(t);
+  if (w === null) return;
+  const tmp = makeTmp(w);
+  const mine = folder(w, tmp, "helped", { owner: NOBODY() });
+  for (const flag of ["--help", "-h"]) {
+    const run = runJanitor(w, { tmp, args: [flag] });
+    const text = run.stdout.join("\n");
+
+    assert.equal(run.status, 0, `${flag}\n${run.text}`);
+    for (const part of ["Usage:", "--dry-run", "--token", "Exit codes.", "skipped:", "foreign:", "legacy:", "unmarked:", "would run:", "What a copy must keep", "JANITOR_WINDOWS_E2E_GREEN", "bash tools/janitor.sh"]) {
+      assert.ok(text.includes(part), `${flag}: the help names ${part}\n${text.slice(0, 400)}`);
+    }
+    assert.equal(text.includes("set -euo pipefail"), false, "the help stops before the code");
+    assert.ok(exists(mine), `${flag} touched something`);
   }
 });
 

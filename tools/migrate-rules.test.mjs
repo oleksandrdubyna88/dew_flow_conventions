@@ -93,7 +93,7 @@ test("real Git migration leaves source work intact and prepares exactly one relo
   const base=git(repo,"rev-parse","HEAD"),sha=git(conventions,"rev-parse","HEAD");
   fs.writeFileSync(path.join(repo,"README.md"),"User's unfinished work.\n");
   // The branches below (`migrate-test`, `journal-failure`) live in `repo`, nested in the owned folder `temp`
-  // and covered by it: they go with it (common/test-leftovers.md §1).
+  // and covered by it: they go with it (common/test-leftovers-detail.md §1).
   const options={repo,conventions,sha,output,branch:"migrate-test",rewrite:["scripts/check.ps1"]};
   assert.throws(()=>migrationPlan({...options,sha:"0000000000000000000000000000000000000000"}));
   assert.throws(()=>migrationPlan({...options,output:repo}),/outside/);
