@@ -514,19 +514,23 @@ test("each task's no-file selection over the real catalog stays inside its byte 
 });
 
 // A rule selected only by a file can grow while every no-file budget stays green: one source file of each language
-// may add at most 10 KiB over its task's no-file budget.
-const FILE_BUDGETS=Object.freeze([
+// may ADD at most 10 KiB to what its task selects with no file.
+const FILE_ALLOWANCE=10*KIB;
+const FILE_SCOPES=Object.freeze([
   ["implement",["src/x.cs"]],["implement",["ui/a.ts"]],["implement",["src/main.rs"]],["implement",["api/a.http"]],
   ["test",["src/x.cs"]],["test",["src/main.rs"]],
-].map(([task,files])=>Object.freeze({task,files,max:TASK_BUDGETS[task]+10*KIB})));
+].map(([task,files])=>Object.freeze({task,files})));
 
-test("one source file of each language keeps its task within 10 KiB of the no-file budget",()=>{
-  const catalog=loadCatalog(sourceRoot);
-  const findings=FILE_BUDGETS.flatMap(({task,files,max})=>{
-    const bytes=selectRules(catalog,[task],files).reduce((sum,rule)=>sum+rule.bytes,0);
-    return bytes<=max?[]:[`${task} with ${files.join(", ")} selects ${bytes} B, over ${max} B`];
+function fileFindings(catalog,scopes,allowance){
+  const total=(task,files)=>selectRules(catalog,[task],files).reduce((sum,rule)=>sum+rule.bytes,0);
+  return scopes.flatMap(({task,files})=>{
+    const added=total(task,files)-total(task,[]);
+    return added<=allowance?[]:[`${task} with ${files.join(", ")} adds ${added} B over its no-file selection, more than ${allowance} B`];
   });
-  assert.deepEqual(findings,[]);
+}
+
+test("one source file of each language adds at most 10 KiB to its task's no-file selection",()=>{
+  assert.deepEqual(fileFindings(loadCatalog(sourceRoot),FILE_SCOPES,FILE_ALLOWANCE),[]);
 });
 
 test("a task budget is red one byte over",t=>{
@@ -535,6 +539,16 @@ test("a task budget is red one byte over",t=>{
   assert.deepEqual(budgetFindings(loadCatalog(root),{implement:1000}),[],"the budget itself is allowed");
   sizedRule(put,"common/core.md","id: common.core\nload: always",1001);
   assert.equal(budgetFindings(loadCatalog(root),{implement:1000}).length,1);
+});
+
+test("a file allowance is measured against the no-file selection and is red one byte over",t=>{
+  const {root,put}=fixture(t);
+  sizedRule(put,"common/core.md","id: common.core\nload: always",1000);
+  sizedRule(put,"common/cs.md",'id: common.cs\nload: conditional\npaths: ["**/*.cs"]',2000);
+  const scopes=[{task:"implement",files:["src/x.cs"]}];
+  assert.deepEqual(fileFindings(loadCatalog(root),scopes,2000),[],"the allowance itself is allowed, whatever the no-file total");
+  sizedRule(put,"common/cs.md",'id: common.cs\nload: conditional\npaths: ["**/*.cs"]',2001);
+  assert.equal(fileFindings(loadCatalog(root),scopes,2000).length,1);
 });
 
 // ---- no event history in a rule body (D1) -------------------------------------------------------------------------------
