@@ -28,7 +28,8 @@ the guard refused 327 launches; 703 `review_code` rounds (23 h waiting), one ses
    frontmatter schema, 32 KiB per read, always-core ≤ 16 KiB, the 22 one-read promises of `selection-matrix.mjs`.
 3. coai reads `common/coai-*.md` at its pin (`prepare-gate.mjs`: frontmatter, `<!-- coai-X vN -->`, exact heading;
    `snippetVersion.test.ts` hashes and wording; `src_mcp/tests/StageRulesTests.cs:130` pins the mounted tier at
-   65 336 bytes). coai's bump PR carries gitlink + its test updates together, and runs before promotion (E8).
+   65 336 bytes). coai's candidate checks (prepare:gate, extension tests, `StageRulesTests`) are green BEFORE promotion; its bump
+   PR (gitlink + test updates together) merges AFTER promotion, on full CI (P10).
 4. Consumers' C# leftovers guard reads `## Tokens` from `common/test-leftovers-detail.md`, else
    `common/test-leftovers.md` (`LeftoversGuardTokens.cs` in mcp, creds, benchmark, coai); Node reads it at
    `tools/leftovers-check.mjs:638`. These two file names and the table stay.
@@ -163,7 +164,7 @@ coder: RED test first). P10 per consumer: `rules check`, `adapter-check.mjs`, `p
 
 - [ ] § 1 targets met; the new budget and history tests are green.
 - [ ] Explore/sonnet scouts ⌈1.5·N⌉, Plan/opus judges; guard v4 released.
-- [ ] coai text per Q1; coai bump green before promotion.
+- [ ] coai text per Q1; coai candidate checks green before promotion, its bump PR merged on full CI after it.
 - [ ] Every PR lists dropped (owner) / moved requirements.
 - [ ] Promotion and ten bumps done after the owner's go.
 
