@@ -4,11 +4,11 @@
 > them.** One item of open tail remains, and it is a decision rather than work: the authentication
 > question for the vault's prod-side checks. The `rag_qln` backfill and the null-dereference class it
 > exposed were both closed the same day (phase 5 below). Scope: `common/http-contracts.md`,
-> `common/post-deploy-checks.md`, three Node tools in `tools/`, and one `http/` tree plus one
+> `common/release-deploy.md`, three Node tools in `tools/`, and one `http/` tree plus one
 > `POST_DEPLOY.md` in each of the six consumers.
 >
 > Related: [common/http-contracts.md](../common/http-contracts.md),
-> [common/post-deploy-checks.md](../common/post-deploy-checks.md),
+> [common/release-deploy.md](../common/release-deploy.md),
 > [common/development-workflow.md](../common/development-workflow.md).
 
 ## The symptom
@@ -63,7 +63,7 @@ be rediscovered:
 
 ### Phase 1 — the rules *(done 2026-09-03)*
 
-`common/http-contracts.md`, `common/post-deploy-checks.md`, and a release step in
+`common/http-contracts.md`, `common/release-deploy.md`, and a release step in
 `common/development-workflow.md` pointing at both.
 
 ### Phase 2 — the tools, `tools/*.mjs`, Node *(done 2026-09-03)*

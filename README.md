@@ -18,7 +18,7 @@ procedure: its rules govern, not those of the repository the session opened in.
 - `main` is closed here and in every consumer that protects it: branch + PR, rebase or squash. Verify reviewer
   comments, then fix or answer them before the merge ([pull-requests.md](common/pull-requests.md)).
 - Automated reports (CodeRabbit, SonarCloud, Dependabot, secret and code scanning) go to zero: verify, fix, or
-  answer with a reason ([automated-checks.md](common/automated-checks.md)).
+  answer with a reason ([pull-requests.md](common/pull-requests.md) § *Automated reports go to zero*).
 - The rule-change author owns the rollout. `release` is the approved pin: a commit on `main` reaches nobody until
   it is promoted, then each consumer gets a bump PR with validation and rollback recorded; urgent fixes use the same
   explicit pin update.

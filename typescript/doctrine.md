@@ -43,7 +43,7 @@ new repository that renders a webview copies that test before it renders anythin
 This is the language-specific half of a family-wide rule: *why* `JSON.stringify` is not an escaper
 here, and what to reach for instead. The general shape — a correct measure applied at only some of
 its sites, and the enumeration that must precede the fix — is
-[common/security.md](../common/security.md), which counts this defect among four of the same kind
+[../common/one-road-in.md](../common/one-road-in.md), which counts this defect among four of the same kind
 in one repository.
 
 ## 2. A backtick inside a template literal ends it — including inside a comment
@@ -88,7 +88,7 @@ consequences, both of which have wasted an afternoon here:
 - **`npm test` is usually `compile && node --test`**, so somebody else's red file stops the runner
   for everybody in a shared checkout — and what they see is a compile error rather than a test
   result, which reads as "my change broke something". If you leave a file red, say so; if you find
-  one, say whose it is rather than working around it. (See `common/git-workflow.md` §7: `git
+  one, say whose it is rather than working around it. (See `common/git-workflow.md` § *A shared tree*: `git
   status` tells you WHAT and never WHO.)
 
 **Never build with `--outDir` to "keep it separate".** Tests that resolve repository files

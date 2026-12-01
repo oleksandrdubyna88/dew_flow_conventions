@@ -3,7 +3,7 @@
 > Status: **plan only, nothing implemented yet.** Scope: every `uses:` in `.github/workflows/` here
 > and in the six consumers, plus the policy that says how a pin is reviewed and bumped.
 >
-> Related docs: [README.md](../README.md), [common/automated-checks.md](../common/automated-checks.md),
+> Related docs: [README.md](../README.md), [common/pull-requests.md](../common/pull-requests.md),
 > [common/pull-requests.md](../common/pull-requests.md).
 
 ## Where this came from
@@ -38,7 +38,7 @@ usual in two places:
 
 1. Every `uses:` in every workflow names a **commit sha**, with the human-readable version in a
    trailing comment: `uses: actions/checkout@<sha>  # v7.0.1`.
-2. A written policy in [common/automated-checks.md](../common/automated-checks.md) saying how a pin is
+2. A written policy in [common/pull-requests.md](../common/pull-requests.md) saying how a pin is
    chosen (read the tag, record the sha it resolved to, on the day), and what a bump requires.
 3. Dependabot is configured to raise those bumps — it understands sha pins with version comments and
    will open a pull request naming the new version, which is what makes this maintainable rather than
@@ -94,5 +94,5 @@ the things it was written for.
       and `docker://` images, which are pinned by sha and digest respectively.
 - [ ] Every pin carries its version as a trailing comment.
 - [ ] `tools/action-pins-check.mjs` runs without `--warn` here and in all six consumers.
-- [ ] The policy for choosing and bumping a pin is written in `common/automated-checks.md`.
+- [ ] The policy for choosing and bumping a pin is written in `common/pull-requests.md`.
 - [ ] Dependabot raises the bumps, observed at least once.

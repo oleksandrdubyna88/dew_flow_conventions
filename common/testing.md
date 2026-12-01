@@ -239,7 +239,7 @@ against the source's, and treat any suite result taken over a failed build as no
 failures.** Tests that resolve a fixture, a manifest or a generated contract relative to the repository
 root break in a relocated build and look exactly like real regressions — measured: 23 of them, all
 imaginary. Build in place; if you need an isolated copy, extract the WHOLE repository (see
-[git-workflow.md](git-workflow.md) — *Verify the STAGED tree*).
+[git-workflow.md](git-workflow.md) § *A shared tree*).
 
 ## A green suite proves only the configuration you ran
 
