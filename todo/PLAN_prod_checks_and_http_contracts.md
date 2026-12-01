@@ -63,8 +63,8 @@ be rediscovered:
 
 ### Phase 1 — the rules *(done 2026-09-03)*
 
-`common/http-contracts.md`, `common/release-deploy.md`, and a release step in
-`common/development-workflow.md` pointing at both.
+`common/http-contracts.md` and `common/release-deploy.md` (it now holds the release step that was
+in `common/development-workflow.md`, pointing at both).
 
 ### Phase 2 — the tools, `tools/*.mjs`, Node *(done 2026-09-03)*
 

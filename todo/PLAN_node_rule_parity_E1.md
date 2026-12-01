@@ -514,6 +514,8 @@ shapes, the rules in one sentence each, the union over the correspondence table 
 
 ## E1.S4 — The reusable move verifier, and the baseline
 
+> Retired 2026-12-01 by todo/PLAN_conventions_cleanup.md (P4): rule text is cut, not moved verbatim.
+
 - **Size** L. **Goal** parent § 4.1 (`:356-373`), § 4.3 (`:423-481`), § 10 (`:920-928`), E1 (`:1377-1390`), ledger 1.2,
   2.4, 3.4, § 20 finding 1: `tools/moved-blocks.mjs` (the recorder) and `tools/lib/moved-blocks.mjs` (the checker) over
   `research/moved-blocks.json`, one JSON array, append-only; whole-line ranges only, fences unsplit; the baseline of the

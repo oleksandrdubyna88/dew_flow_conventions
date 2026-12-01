@@ -3,8 +3,7 @@
 > Status: **plan only, nothing implemented yet.** Scope: every `uses:` in `.github/workflows/` here
 > and in the six consumers, plus the policy that says how a pin is reviewed and bumped.
 >
-> Related docs: [README.md](../README.md), [common/pull-requests.md](../common/pull-requests.md),
-> [common/pull-requests.md](../common/pull-requests.md).
+> Related docs: [README.md](../README.md), [common/pull-requests.md](../common/pull-requests.md).
 
 ## Where this came from
 

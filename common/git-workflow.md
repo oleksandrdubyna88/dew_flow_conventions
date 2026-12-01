@@ -1,7 +1,7 @@
 ---
 id: "common.git-workflow"
 load: "conditional"
-tasks: ["implement","git","pr","release"]
+tasks: ["implement","test","docs","policy","git","pr","release","dependencies"]
 ---
 # Git workflow: the commit
 
@@ -25,11 +25,13 @@ Use the rules of the repository you commit to: if this file is not in your conte
 
 ## A shared tree
 
-A worktree per task ([task-lifecycle.md](task-lifecycle.md)) makes this rare. When another session
-edits a file you also edit:
+A worktree per task ([task-lifecycle.md](task-lifecycle.md)) makes this rare. When the tree holds
+changes that are not yours (other files included — your commit may use a type only their uncommitted
+file defines):
 
-- `git add <path>` and `git commit -- <path>` take the whole working-tree file, their lines too.
-  Stage by hunk (`git add -p`) or `git apply --cached` only hunks that use identifiers you added.
+- If you both edit a file, `git add <path>` and `git commit -- <path>` take the whole working-tree
+  file, their lines too. Stage by hunk (`git add -p`) or `git apply --cached` only hunks that use
+  identifiers you added.
 - Call the rest "not mine". Git cannot say whose a change is: never name an owner; check
   `git worktree list` and ask everyone.
 - Build and test the staged tree, the whole repository: `git archive $(git write-tree) | tar -x -C <dir>`.

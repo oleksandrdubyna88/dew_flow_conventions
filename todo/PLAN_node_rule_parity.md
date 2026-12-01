@@ -423,6 +423,8 @@ the benchmark bias of a C# agent reading Node mechanics). `depends:` cannot expr
 
 ### 4.3 D2 applied: which text moves where, verbatim, and the evidence behind each Node claim
 
+> Retired 2026-12-01 by todo/PLAN_conventions_cleanup.md (P4): rule text is cut, not moved verbatim.
+
 **Moves (word for word, byte-equal — the E1.S4 test compares each moved block's bytes in the destination file with the
 source block's recorded `sha256` and `length` in `research/moved-blocks.json`, a checked manifest with one entry per
 block: `source`, `lines`, `beforeCommit`, `sha256`, `length`, `destination`.** The entry is recorded once, by

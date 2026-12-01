@@ -70,9 +70,10 @@
     {
       "id": "common.development-workflow",
       "source": "common/development-workflow.md",
-      "bodySha256": "db0f9836f3d56808aeeb67417d2d1941e04f255bd76d04e9dffa9a2f4ff83471",
+      "bodySha256": "6b87fe0d26138376eaa35c61b38d4701de7c3d145313fb40d39b022d1676cd88",
       "sections": [
-        "# Development workflow"
+        "# Development workflow",
+        "## Two-sided changes"
       ]
     },
     {
@@ -101,7 +102,7 @@
     {
       "id": "common.git-workflow",
       "source": "common/git-workflow.md",
-      "bodySha256": "76739527b36c9812fe563846c9be89f4af0bf53a3e92d73481c1e7a6f4987ae9",
+      "bodySha256": "9cf01ba942166ff93f5de08057016604719d0f3c247aa022b435b4c94c97ef8f",
       "sections": [
         "# Git workflow: the commit",
         "## Commit only your own, verified work (MANDATORY)",
@@ -216,14 +217,13 @@
     {
       "id": "common.release-deploy",
       "source": "common/release-deploy.md",
-      "bodySha256": "8a7910b6d7a805429c1168f26bbd3bc593df1201018618681e7495183c059992",
+      "bodySha256": "7988018f6a47df9d3c8c711a249d9d531d711de33a20fabb825c52290e297caf",
       "sections": [
         "# Release and deploy (MANDATORY)",
         "## Verify the artefact, not the source",
         "## Releases for several platforms",
         "## Rollback",
         "## Self-hosted pruning",
-        "## Two-sided changes",
         "## Post-deploy checks"
       ]
     },
@@ -247,7 +247,7 @@
     {
       "id": "common.planning-docs",
       "source": "common/planning-docs.md",
-      "bodySha256": "cd6eef3042941088331372f1db750096bae3662956f6f2dee9691ea9c9d1dcd7",
+      "bodySha256": "6e7d2558699bc72e6aa741587c394b859e0a55eb12fae9cb3883036c49fe75a9",
       "sections": [
         "# Planning docs: `todo/` is open work, `research/` is documentation",
         "## A plan",
@@ -272,7 +272,7 @@
     {
       "id": "common.pull-requests",
       "source": "common/pull-requests.md",
-      "bodySha256": "5a3755bdd614d160b807f4d5fb2ebad51f003283226a585712519b930e30a590",
+      "bodySha256": "d6295acb1163ee120918974e0648e7e4837dc780b02dea5c562d36e2bd207539",
       "sections": [
         "# Pull requests and automated checks (MANDATORY)",
         "## The pull request",
@@ -555,7 +555,7 @@
     {
       "id": "typescript.doctrine",
       "source": "typescript/doctrine.md",
-      "bodySha256": "fefa2a590fad1a61ad6cecc857925660843414ed9696c93d4fa66548a4f2dee1",
+      "bodySha256": "527f77f0cf0486055d1558eaec7dab8fbcc6d9c8bee4ee13f4dbdd16066fc4d4",
       "sections": [
         "# TypeScript — the four traps that have actually cost us",
         "## 1. Never interpolate into a `<script>` element with `JSON.stringify` (MANDATORY)",

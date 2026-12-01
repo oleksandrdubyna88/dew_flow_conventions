@@ -2,12 +2,14 @@
 id: "common.release-deploy"
 load: "conditional"
 tasks: ["release","deploy","dependencies"]
+paths: ["POST_DEPLOY.md","**/deploy/**"]
 ---
 # Release and deploy (MANDATORY)
 
 - Run the `.http` contract suite before a release ([http-contracts.md](http-contracts.md)).
 - The release line after a merge (tag, one push per tag, the run to verify) and the deploy order are
   in [task-lifecycle.md](task-lifecycle.md).
+- A change with a caller and a server: [development-workflow.md](development-workflow.md) § *Two-sided changes*.
 - Never deploy to a host that people depend on without the owner's go. Say that it is ready and what
   runs now, and let the owner decide.
 
@@ -44,17 +46,6 @@ A self-hosted runner, host, registry or artefact directory gains an item per bui
 - Prune only our own items, by name. Never `docker system prune -af` on a shared host.
 - Never empty the shelf: if every item is a candidate, refuse and say so.
 - Prune only after the new item passed its health check.
-
-## Two-sided changes
-
-- A caller tells "the other side is older" (`404`, not implemented) from "nothing here", with its own
-  message that names what to update. An empty result means the peer answered and had nothing. A
-  version handshake lets the peer say its age.
-- Ask: if the other side is a month old, what does my code do, and what does the person see? "An
-  empty list", "a spinner" or "the same as success" is a defect in your half.
-- Merging is not shipping. Report what is committed, what CI built (name the commit), what runs
-  (with the last deploy date), and what a user sees between them. Never report a feature delivered
-  while the side that serves it is not running.
 
 ## Post-deploy checks
 

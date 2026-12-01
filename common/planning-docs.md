@@ -14,7 +14,7 @@ paths: ["todo/**","research/**"]
 ## A plan
 
 Write it as `todo/PLAN_<snake_case_topic>.md`, never as a new plan in `research/`. Line 2 or 3 is the
-status, at most two lines:
+status:
 
 ```markdown
 # PLAN — <what this achieves>
@@ -23,13 +23,10 @@ status, at most two lines:
 ```
 
 A plan holds the goal or symptom before any solution, verified `file:line` references, a build
-order, a test plan and a Definition of Done. It stays at 15 KB or less. Its row in `todo/README.md`
-is one line, committed together with the plan.
-
-**Changes after approval.** After approval, write each change to scope, order or decisions as one
-line in the plan's `## Changes` list. At the second line, stop and re-review the whole plan (and ask
-the owner if it got smaller) before more work. A stories document writes its changes in the parent's
-list.
+order, a test plan and a Definition of Done. Its row in `todo/README.md` is committed together with
+the plan. From its first approval it also carries a change ledger (a plan approved before that
+opens one at its next change), and its second change stops it for a whole re-review:
+[plan-change-control.md](plan-change-control.md).
 
 **Growth budget.** A plan that adds something that grows (a table, collection, directory, cache or
 spawned process) names for each one:
@@ -42,9 +39,9 @@ spawned process) names for each one:
 **Epics and stories.**
 
 - `## Epics` is the last section of the plan: per epic a goal, its scope, its dependencies and
-  done-when.
+  done-when, and the areas that are cornerstones (the plan names them).
 - Each epic's stories are one document, `todo/PLAN_<topic>_E<n>.md`, written when the epic starts.
-  It has its own status line and links its parent; the parent's epic links back.
+  It has its own status line and links its parent; the parent's epic links back. A story that is a cornerstone says so.
 - A stories document is a plan to the checker: its own `todo/README.md` row and, on promotion, its
   own `research/README.md` mention. Parent and stories documents promote together.
 - Do not rename existing files. Who writes each part: [subagent-models.md](subagent-models.md).
@@ -65,20 +62,23 @@ promote it in that task:
    that says something is impossible names what was checked and what was not.
 2. Fix the links (table below) and every `.cs` or `.md` path that cites the plan.
 3. Update `todo/README.md`, and mention the plan in `research/README.md`.
-4. Do the `git mv` last and commit at once:
+4. Do the `git mv` last and commit at once, with no path arguments (`git commit -- <path>` takes the
+   whole working-tree file, a peer's lines too):
 
 ```bash
 $EDITOR todo/PLAN_x.md         # status, deviations, links written for the destination
 $EDITOR <inbound referrers>    # case 3 links, todo/README.md, research/README.md
 git mv todo/PLAN_x.md research/PLAN_x.md
-git add research/PLAN_x.md     # git mv staged the old content
-git commit -- research/PLAN_x.md todo/PLAN_x.md <the rest>
+git add todo/PLAN_x.md research/PLAN_x.md <the rest>   # git mv staged the old content
+git diff --staged --stat       # only your files
+git commit
 ```
 
 5. Run `node .agents/conventions/tools/plan-lifecycle.mjs`. It finds a missing status line, a
    finished plan in `todo/`, an unstarted plan in `research/`, a broken link between the folders, a
-   `todo/README.md` table that differs from its folder, and a promoted plan that `research/README.md`
-   does not mention.
+   `todo/README.md` table that differs from its folder, a promoted plan that `research/README.md`
+   does not mention, and a change ledger that cannot be read or records a second change without its
+   stop ([plan-change-control.md](plan-change-control.md)).
 
 | # | Link | Fix |
 |---|---|---|

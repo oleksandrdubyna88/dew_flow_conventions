@@ -13,8 +13,8 @@ where the repository has one.
 
 1. Never push to `main`, and never disable branch protection. Every change is a branch and a pull
    request, merged by rebase (or squash for a trail of fix-ups). No merge commits.
-2. Run the coai code review over the diff before you open the pull request
-   ([coai-review-gate.md](coai-review-gate.md)), and resolve every finding. A change with no diff to
+2. Run coai `review_code` over the diff before you open the pull request
+   ([coai-review-gate.md](coai-review-gate.md)) and resolve every finding. A change with no diff to
    review says so in the description.
 3. The pull request is yours until it is merged: every red check (also one you did not cause, such
    as a stale pin), every thread, and the merge.
@@ -53,4 +53,6 @@ code-scanning alert, and red format or title check is work until its count is ze
   open because the fix is inconvenient; an alert that stays open has a reason and an owner.
 - Before a release, read the counts and write them in the pull request description: open threads,
   SonarCloud's `api/issues/search`, and for `dependabot`, `secret-scanning` and `code-scanning`:
-  `gh api "repos/{owner}/{repo}/<kind>/alerts?state=open" --jq length`.
+  `gh api --paginate "repos/{owner}/{repo}/<kind>/alerts?state=open&per_page=100" --jq '.[].number' | wc -l`.
+- At the end of an autonomous task, read the open Dependabot, secret-scanning and code-scanning alert
+  counts the same way and put them in the summary.
