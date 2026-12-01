@@ -34,7 +34,13 @@ test("the reusable workflow runs only on workflow_call and takes the mount as an
 
 test("the gate needs the author, a dependabot/submodules/ head ref and the mount in the PR's own diff", () => {
   assert.ok(gate, "a step with id gate");
-  assert.ok(steps.indexOf(gate) <= 1, "the gate comes before everything that can touch auto-merge");
+  const meta = steps[0];
+  assert.equal(meta.id, "meta", "the first step classifies from the event alone, before any checkout");
+  assert.match(meta.run, /\[ "\$AUTHOR" = "dependabot\[bot\]" \]/);
+  assert.match(meta.run, /dependabot\/submodules\//);
+  assert.doesNotMatch(meta.run, /git |gh /, "no command that can fail");
+  for (const s of steps.slice(1, steps.indexOf(gate) + 1)) assert.equal(s.if, "steps.meta.outputs.candidate == 'true'", "checkout and gate only for a candidate");
+  assert.ok(steps.indexOf(gate) <= 2, "the gate comes before everything that can touch auto-merge");
   assert.ok(!steps.slice(0, steps.indexOf(gate)).some(s => /gh pr merge/.test(s.run ?? "")));
   assert.match(gate.run, /\[ "\$AUTHOR" = "dependabot\[bot\]" \]/);
   assert.match(gate.run, /\[\[ "\$HEAD_REF" == dependabot\/submodules\/\* \]\]/);

@@ -41,13 +41,26 @@ jobs:
       MOUNT: ${{ inputs.mount }}
       CONVENTIONS: oleksandrdubyna88/dew_flow_conventions
     steps:
+      # From the event alone, before any checkout: a PR that is not Dependabot's submodule update passes here,
+      # so nothing that can fail (checkout, network) ever runs for it.
+      - name: Is this a candidate
+        id: meta
+        run: |
+          if [ "$AUTHOR" = "dependabot[bot]" ] && [[ "$HEAD_REF" == dependabot/submodules/* ]]; then
+            echo "candidate=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "not a conventions bump — nothing to decide"
+            echo "candidate=false" >> "$GITHUB_OUTPUT"
+          fi
       # Reads history only; it never touches auto-merge.
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - if: steps.meta.outputs.candidate == 'true'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
           submodules: false
       - name: Is this a conventions bump
         id: gate
+        if: steps.meta.outputs.candidate == 'true'
         run: |
           set -euo pipefail
           # Keyed on the PR AUTHOR, not the actor: a person who pushes to the bot PR re-runs this job.
