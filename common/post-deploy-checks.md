@@ -75,7 +75,7 @@ Last verified: 2026-09-03 · https://vault.example.com · 0.2.4
 | 3 | … | … | manual |
 ```
 
-**The stamp is deliberately a moving value.** [knowledge-base.md](knowledge-base.md) warns against
+**The stamp is deliberately a moving value.** [rule-ownership.md](rule-ownership.md) § Shortening a rule warns against
 naming a version, sha or count that moves, because a *pointer* holding one goes stale and becomes wrong.
 This is not a pointer: it is the **record of an observation** — a date, a target and a version somebody
 watched work. A stale stamp is information, and on the day something is broken it is the most useful

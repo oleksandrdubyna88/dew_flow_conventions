@@ -12,8 +12,7 @@ documents, checked for existence and included in the source manifest.
 `tools/lib/rule-catalog.mjs` owns task vocabulary, YAML validation, glob matching,
 dependency expansion, source hashes and payload budgets. It uses `yaml` (ISC) and
 `picomatch` (MIT), exact versions in `package-lock.json`, installed with lifecycle scripts
-disabled. These capabilities were absent from the existing tools; a second custom YAML
-parser or glob engine was avoided. Existing lexical path validation is reused from
+disabled. Existing lexical path validation is reused from
 `tools/lib/paths.mjs`, supplemented with real-path checks for instruction sources.
 
 Metadata keys: `id`, `load`, optional `paths`, `tasks`, `depends`, `path_tasks`. Unknown
@@ -47,11 +46,9 @@ the operator owns PATH and the process runs with the same identity, without priv
 Task and repository inputs are passed only as arguments. The scoped analyzer exclusion and
 its rationale live in `sonar-project.properties`; it does not cover arbitrary process calls.
 
-The S1 review found a root-target loop: `--file .` started ancestry at the parent and
-never reached the repository again. Directory-like targets now fail validation and ancestry
-also has a filesystem-root guard. The CLI regression was observed timing out before the fix.
+Directory-like targets (`--file .`) fail validation, and the ancestry walk has a filesystem-root guard.
 
-## The subagent-model rule and the guard that enforces it (2026-10-13)
+## The subagent-model rule and the guard that enforces it
 
 `common/subagent-models.md` (10 440 B) maps a subagent's role to a model alias: scouts and coders `sonnet`, judges
 `opus`, the epic split, security judgements and cornerstone specs `fable`. Its `tasks` name fourteen tasks and
@@ -62,7 +59,7 @@ deliberately omit `inspect`, `ui`, `gpu` and `storage`, whose single-read scopes
 Where the rule is not loaded, the guard carries it. `settings/hooks/subagent-model.mjs` is a `PreToolUse` hook on
 `Agent|Task`: a launch whose `model` is exactly `sonnet`, `opus` or `fable` gets a one-line role digest as
 `additionalContext` and no permission decision; anything else in a well-formed call is denied with a fixed reason that
-opens with `subagent-models.md:` and carries the table, and the guard does not judge `effort` (measured 2026-10-14: hooks never see the Agent tool's per-launch `effort`; the child's effort comes from the settings); a malformed payload, a throw or a stalled stdin fails open.
+opens with `subagent-models.md:` and carries the table, and the guard does not judge `effort` (hooks never see the Agent tool's per-launch `effort`; the child's effort comes from the settings); a malformed payload, a throw or a stalled stdin fails open.
 `SUBAGENT_MODEL_GUARD=off` silences it for harnesses that measure models. Its `ROLE_DIGEST` is its only copy of the
 table, compared with the rule's own table by `tools/lib/role-table.mjs` in the test suite.
 
@@ -76,9 +73,8 @@ repository's own layout, refuses a project copy with uncommitted changes or one 
 a timeout — only "not a git repository" means nothing to compare), refuses to replace an installed copy changed since
 its install (its bytes match neither the manifest's `sha256`, its `previous` — the bytes that install replaced — nor
 the source; `--force` replaces it), writes the manifest, then the hook, then the registration, so a failed copy never
-leaves `settings.json` naming a missing file and a stop between the writes is completed at the next start
-(all three from the coai code gate on dew_flow_creds_for_devs #328, 2026-11-10). Since 2026-11-11 (the owner's go) it
-copies only the RELEASED guard: `RELEASED_GUARD` in the core is the `GUARD_VERSION` and the sha256 (CRLF folded to
+leaves `settings.json` naming a missing file and a stop between the writes is completed at the next start.
+It copies only the RELEASED guard: `RELEASED_GUARD` in the core is the `GUARD_VERSION` and the sha256 (CRLF folded to
 LF) of this commit's `settings/hooks/subagent-model.mjs`, and a project copy whose digest or version differs — edited
 and committed in some repository, say — is refused with one line, because the guard in `~/.claude` runs for every
 repository on the machine. A test fails when the pair does not match the file, so no release ships a stale one.
@@ -94,10 +90,9 @@ missing file (up to 40 links); a link loop is refused. `ensure-user-guard.mjs`, 
 `modelSettings.*.effortLevel` (`sonnet`, `opus`, `fable` and any other key) are `high` — backup and atomic write, silent
 when already converged, skipped under `SUBAGENT_MODEL_GUARD=off` and in this repository (the `subagent-model.optout` marker does NOT skip it: high everywhere), never creating the file, following a symlink and keeping the file mode, refusing (one warning line, nothing written) a read-only file, an unwritable target, or a non-object `modelSettings` / per-model value
 (`applyEffort`; `install-user-hook.mjs --check` reports it without gating the exit code). Design
-record: [PLAN_subagent_model_tiers.md](PLAN_subagent_model_tiers.md); its release to the consumers is recorded in
-[PLAN_subagent_model_tiers_rollout.md](PLAN_subagent_model_tiers_rollout.md).
+record: [PLAN_subagent_model_tiers.md](PLAN_subagent_model_tiers.md).
 
-## The marketplace step and the retirement of the old agent-models copy (2026-11-23)
+## The marketplace step and the retirement of the old agent-models copy
 
 The `agent-models` Claude Code mod (a band above the prompt with a row per running subagent and its model, the account and
 its limits, a login button, a viewer of the person's own prompts, a list of notes, a `last answer` button and pins) does not
@@ -105,10 +100,7 @@ live in this repository. It lives in the public repository `dew_flow_mods`, a Cl
 `dew-flow-mods`, and Claude Code itself installs it and keeps it up to date. This repository ships only the session step
 that asks for that: it registers the marketplace and the plugin in the person's `~/.claude/settings.json`, and retires the
 copy that the earlier installer had put in `~/.claude/mods`. The design record is `todo/PLAN_dew_flow_mods.md` and its
-epic documents; the engine facts it rests on are in [dew_flow_mods_probe_E1.md](dew_flow_mods_probe_E1.md). The earlier
-installer (the mod in this repository, its pins table and the four `agent-models-*.mjs` libs) is in the history of
-[PLAN_agent_models_mod.md](PLAN_agent_models_mod.md) and its epics; a consumer pinned to a release before this one still
-runs it.
+epic documents; the engine facts it rests on are in [dew_flow_mods_probe_E1.md](dew_flow_mods_probe_E1.md).
 
 The step is `ensureModsMarketplaceStep` in `settings/hooks/ensure-user-guard.mjs`, the third step of the session start after
 the guard and effort, each inside `guardStep`, so a throw in one costs the others and the exit code nothing. Its code is
@@ -213,15 +205,9 @@ observed in the probe. A process of the same user can change a file between two 
 another program changes between the road's second read and its rename is replaced, as the guard's own write can be: no lock
 is shared with the host. `CLAUDE_CONFIG_DIR` is not read: the step writes under `os.homedir()`, as the guard step does.
 
-**What the consumers do.** A bump to this release deletes the four retired libs (`.claude/hooks/lib/agent-models-{decide,read,swap,install}.mjs`)
-and copies `lib/mods-marketplace.mjs` with the new `ensure-user-guard.mjs`; `tools/adapter-check.mjs` names a retired lib
-that is still there ("retired — delete it") and demands the new lib byte for byte. The frozen copy of the old step in
-`tools/fixtures/retired-installer/` is not wired and is never copied to a consumer: it exists so a test can run the old step
-against the same home as the new one, which proves that the tombstone stops an old-pin consumer.
+## The plan-change-control rule and the change-ledger check
 
-## The plan-change-control rule and the change-ledger check (2026-10-29)
-
-`common/plan-change-control.md` (12 274 B by `wc -c`; the catalog's `bytes` is the same number) governs a plan's life
+`common/plan-change-control.md` governs a plan's life
 after its first approval: one change is recorded and allowed, the second is a full stop until the whole plan has been
 reviewed again. Its `tasks` are the fourteen of `subagent-models` and omit `inspect`, `ui`, `gpu` and `storage`. It has no
 `paths`: selection is paths OR tasks, so a `todo/**` glob would pull it into every `inspect --file todo/…` scope.
@@ -237,39 +223,10 @@ The check is the `changes` class of `tools/plan-lifecycle.mjs`, through `tools/l
 only, never `research/` and never git history, and only a plan that has the `## Plan changes` heading outside a fence. A
 throw while reading one file becomes a `changes` finding that names the file, and the run still exits 1. A run with any
 `changes` finding ends with a hint line naming `common/plan-change-control.md`. `STOP_PHRASE` (`stopped for re-review`)
-is shared with `isFullyDone`, so a stopped plan that says what is done is not called finished. E1 widened
-`outsideFencedBlocks` (`tools/lib/rule-body.mjs`) to CommonMark's fences; measured over the 38 rule files then, no
-recorded heading list changed, and `node tools/rule-bodies.mjs` stays in step. A stopped plan is clean by design: a red
+is shared with `isFullyDone`, so a stopped plan that says what is done is not called finished. `outsideFencedBlocks` (`tools/lib/rule-body.mjs`) follows CommonMark's fences. A stopped plan is clean by design: a red
 while stopped would block the stop commit, the re-review and its reverts, so the halt is the rule's, not the check's.
 
-**The size measurement** (the parent's Definition of Done; `node tools/rules.mjs explain --repo . --task inspect --file
-todo/PLAN_x.md`):
-
-| | `inspect --file todo/PLAN_x.md` | `planning-docs` (`wc -c`) | `common.plan-change-control` selected |
-|---|---|---|---|
-| before, `main` at `72ae2f3` and this branch at `59543d1`, no E2 edit | 38 612 B | 14 405 B | no (file absent) |
-| after, E2's commit (the one carrying this record) | 38 979 B | 14 772 B | no |
-
-The scope's five rules are `common.coding-style` 2 889, `common.knowledge-base` 3 564, `common.planning-docs` (14 405,
-then 14 772), `common.security` 8 602 and `common.task-lifecycle` 9 152. The growth, 367 B, equals the `wc -c` growth of
-`planning-docs` exactly: the two pointer lines are all it is. `inspect` with no file stays at 24 207 B. The ten scopes of
-the four single-read tasks that `tools/rules.test.mjs` pins (four of `inspect`, three of `ui`, two of `gpu`, one of
-`storage`) stay at or under 32 768 B; the largest is `ui` with `ui/a.ts` at 32 329 B, and none of them selects
-`planning-docs`. The old absolute cap, "this scope stays at or under 32 768 B", could never hold: 38 612 B on `main`
-before any work (the parent's entry 2.2); the criterion above replaced it.
-
-**The cost of `depends: planning-docs`** on the four tasks that gain `planning-docs` and the rule (they gain 14 772 +
-12 274 = 27 046 B each; all four were split reads already, so no cap moves):
-
-| Task | before | after |
-|---|---|---|
-| `audit` | 190 574 B | 217 620 B |
-| `http` | 70 968 B | 98 014 B |
-| `benchmark` | 69 787 B | 96 833 B |
-| `logging` | 47 207 B | 74 253 B |
-
-Design record: [PLAN_plan_change_control.md](PLAN_plan_change_control.md) (a sibling link since the promotion; it was a
-`todo/` link while the plan was open).
+Design record: [PLAN_plan_change_control.md](PLAN_plan_change_control.md).
 
 References: [yaml parser](https://eemeli.org/yaml/),
 [picomatch](https://github.com/micromatch/picomatch),
@@ -317,10 +274,7 @@ a red suite. It records, for 165 representative scopes (15 file sets x 11 tasks:
 `implement`, `test`, `audit`, `logging`, `dependencies`, `pr`, `policy`), the sorted ids each selects; for the 60 scopes of
 the four single-read tasks, whether the scope is a **pin** (`oneRead: true`) or off the list with a `why`; and the `gates`
 map. The scopes reach every rule: a test asserts that each rule of the catalog appears in the id list of at least one
-scope, so a `paths` or `path_tasks` edit to any rule moves a recorded list. `App.sln`, `api/a.http`, `common/testing.md`
-and the tasks `pr` and `policy` were added for that (they select `csharp.dotnet-build`, `common.rule-ownership` and
-`common.pull-requests`, which no earlier scope did, and give `common.http-contracts` a scope where its `.http` glob matches
-beyond its tasks); the original 108 scopes are unchanged.
+scope, so a `paths` or `path_tasks` edit to any rule moves a recorded list.
 
 - `node tools/selection-matrix.mjs` verifies (exit 0, or exit 1 naming each scope whose selection moved);
   `--write` regenerates (temporary file, then rename) and its diff is what a reviewer reads beside the rule change;
@@ -333,7 +287,7 @@ beyond its tasks); the original 108 scopes are unchanged.
   single-read-task scope is `oneRead: false` with a reason: `ui` with a language file is off the list by decision D5, the
   rest were over one read when the baseline was taken (the 12 scopes of `App.sln`, `api/a.http` and `common/testing.md`
   are over one read, so none is a pin), and two `src/a.mjs` scopes fit today but are unpinned by the plan.
-- **The caps** (`CAPS` in `tools/rules.test.mjs`): the always core, 15,055 B today, at most 15,355 B; `gpu --file src/x.cs`
+- **The caps** (`CAPS` in `tools/rules.test.mjs`): the always core at most 15,355 B; `gpu --file src/x.cs`
   at most 32,613 B; `csharp/doctrine.md` at most 4,633 B; `typescript/npm-packages.md` and
   `typescript/compiler-strictness.md` at most 3,300 B each; `common/dependencies.md` at most 4,000 B;
   `typescript/utc-timestamps.md` at most 1,200 B; `csharp/boundaries.md` at most 1,400 B; and `typescript/doctrine.md` at
@@ -346,47 +300,12 @@ beyond its tasks); the original 108 scopes are unchanged.
   negative with no matching file; every task is known, every file root-relative, and each case holds under `selectRules`.
   The messages name the rule, the case and what is missing.
 
-Summed bytes of the selected rules per scope, as `node tools/selection-matrix.mjs --bytes` prints them. Measured 2026-11-01 at
-the commit that split `common/test-leftovers.md` into an 8,483 B core (hard cap 8,500 B: a consumer's review gate packs each
-mounted rule file on its own under a free tail of about 9,990 units; owner decision 2026-11-01) and the 31,186 B
-`common/test-leftovers-detail.md` (the former text moved whole, same `load` and `tasks`, loaded as the core's dependency), over
-40 rules. It replaces the table measured 2026-10-31 at the whitespace-only splits (E1.S0b, branch commit `b2c6642`, over 39
-rules): every `implement`, `test`, `audit` and `policy` cell rose by 9,113 B (8,483 + 31,186 − 30,556; the no-file scopes read
-286,925, 279,493, 218,240 and 251,138 before, and `release`, not a column, 263,288 → 272,517), every other cell is as it was,
-and the four single-read tasks are untouched. Each later epic re-runs `--bytes` and replaces this table, never appends to it.
-The `App.sln`, `api/a.http` and `common/testing.md` rows and the `pr` and `policy` columns were added at the commit that made
-the baseline reach every rule; the original cells did not change then. Re-measured 2026-11-02 for the `raw-temp` baseline
-(`todo/PLAN_raw_temp_baseline.md`, epoch 2, E2-a): the core is 8,876 B, the detail 31,677 B, and the companion
-`common/test-leftovers-baseline.md` (9,151 B after the named-guard text and the gate's rules, conditional) is now selected for `implement` as well as `test`, `audit`,
-`policy`, `release` and `pr`, so the `implement` column carries it; every cell of the four single-read tasks is as it was.
-Re-measured 2026-11-03 for F24 (`todo/PLAN_test_leftovers_merged_core_followups.md`): the companion's proof clause names the process-wide gate and says ordering is
-no part of the proof, and the companion is 10,365 B (+1,214 B, after the review's additions: the child-run tests live in the proof file, each of `TEMP`, `TMP` and `TMPDIR` mismatched on its own, a Never bullet); only the cells of the `implement`, `test`, `audit`, `pr` and `policy` columns that select it moved (+1,214 B each), and every cell of the four single-read tasks is as it was.
-Re-measured 2026-11-05 for F27 (`todo/PLAN_test_leftovers_merged_core_followups.md`): `common/testing.md` carries the process-bound and shim section and is 28,016 B (+3,317 B over the released text); the cells of the `implement`, `test`, `audit` and `policy` columns moved +3,317 B each (`release`, not a column: 283,766 → 287,083 B from `node tools/rules.mjs explain --repo . --task release`), and the `api/a.http` row moved +3,317 B in every column because the rule arrives there as `dependency:common.http-contracts`, so its four single-read cells and the `OVER` values in `tools/selection-matrix.mjs` (and the `why` strings `--write` derives from them, in `research/selection-matrix.json`) moved with it; every other cell and the 22 pins are as they were.
-
-Re-measured 2026-11-16 for F41 (`todo/PLAN_F41_container_scoped.md`): the detail is unchanged (31,962 B; only its frontmatter gains `depends`), the core is 8,958 B, and the new companion `common/test-leftovers-exemptions.md` (3,796 B, conditional, the detail's tasks) is loaded through the detail's `depends`; so every cell of the `implement`, `test`, `audit`, `release` and `policy` scopes that selects the detail moved by the companion's size (and the core's), and every cell of the four single-read tasks is as it was.
-| Files | inspect | ui | gpu | storage | implement | test | audit | logging | dependencies | pr | policy |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| (no file) | 24,207 | 26,420 | 27,680 | 29,406 | 315,307 | 307,875 | 246,484 | 74,253 | 160,610 | 182,345 | 279,636 |
-| `src/x.cs` | 28,820 | 31,033 | 32,293 | 34,019 | 319,920 | 312,488 | 251,097 | 78,866 | 165,223 | 186,958 | 284,249 |
-| `src/x.csproj` | 31,902 | 34,115 | 35,375 | 37,101 | 323,002 | 315,570 | 254,179 | 81,948 | 165,223 | 190,040 | 287,331 |
-| `Directory.Build.props` | 27,289 | 29,502 | 30,762 | 32,488 | 318,389 | 310,957 | 249,566 | 77,335 | 160,610 | 185,427 | 282,718 |
-| `ui/a.ts` | 30,090 | 32,303 | 33,563 | 35,289 | 321,190 | 313,758 | 252,367 | 80,136 | 166,493 | 188,228 | 285,519 |
-| `src/a.mjs` | 24,207 | 26,420 | 27,680 | 29,406 | 315,307 | 307,875 | 246,484 | 74,253 | 160,610 | 182,345 | 279,636 |
-| `src/x.cs` + `ui/a.ts` | 34,703 | 36,916 | 38,176 | 39,902 | 325,803 | 318,371 | 256,980 | 84,749 | 171,106 | 192,841 | 290,132 |
-| `package.json` | 35,409 | 37,622 | 38,882 | 40,608 | 326,509 | 307,875 | 257,686 | 85,455 | 171,812 | 193,547 | 290,838 |
-| `tsconfig.json` | 24,207 | 26,420 | 27,680 | 29,406 | 315,307 | 307,875 | 246,484 | 74,253 | 160,610 | 182,345 | 279,636 |
-| `.npmrc` | 24,207 | 26,420 | 27,680 | 29,406 | 315,307 | 307,875 | 246,484 | 74,253 | 160,610 | 182,345 | 279,636 |
-| `src/webview/page.ts` | 30,090 | 32,303 | 33,563 | 35,289 | 321,190 | 313,758 | 252,367 | 80,136 | 166,493 | 188,228 | 285,519 |
-| `src/main.rs` | 40,743 | 42,956 | 44,216 | 45,942 | 319,686 | 324,411 | 250,863 | 78,632 | 177,146 | 198,881 | 296,172 |
-| `App.sln` | 40,676 | 42,889 | 44,149 | 45,875 | 331,776 | 313,142 | 262,953 | 90,722 | 177,079 | 198,814 | 296,105 |
-| `api/a.http` | 63,442 | 65,655 | 66,915 | 68,641 | 315,307 | 319,094 | 246,484 | 113,488 | 199,845 | 221,580 | 290,855 |
-| `common/testing.md` | 33,846 | 36,059 | 37,319 | 39,045 | 324,946 | 317,514 | 256,123 | 83,892 | 170,249 | 191,984 | 279,636 |
+Summed bytes of the selected rules per scope: `node tools/selection-matrix.mjs --bytes`.
 
 ## Byte allowances per epic
 
 Every later epic of `todo/PLAN_node_rule_parity.md` (section 5, as plain text) writes against a byte budget that the
-suite already holds, so a story measures against this table before its text lands. The always core is 15,055 B today and its
-total allowance is **300 B over it, a hard cap of 15,355 B**: the core loads under `gpu` too, and the cap is what keeps
+suite already holds, so a story measures against this table before its text lands. The always core has a **hard cap of 15,355 B**: the core loads under `gpu` too, and the cap is what keeps
 `gpu --file src/x.cs` readable in one read. The budget of one read is 32,768 B; the 22 pins of the selection baseline are
 each held under it.
 
@@ -401,21 +320,11 @@ each held under it.
 | E4, E6 | `csharp/boundaries.md` | at most 1,400 B | `ui --file src/x.cs`, measured by E6 (off the single-read list by decision D5) |
 | E6 | `typescript/utc-timestamps.md` | at most 1,200 B | `storage --file ui/a.ts`, which must improve rather than worsen |
 | E5, E6 | the gated mechanics rules (`lifecycle`, `logging`, `testing`, `definition-of-done`) | measured and recorded, no single-read cap | split reads only |
-| E3 to E6 | the core | in total at most 300 B over today, at most 15,355 B | every scope: the core is in all of them |
+| E3 to E6 | the core | at most 15,355 B | every scope: the core is in all of them |
 
-**After E3, before E4 — the interim budget.** E3 adds prose and selectors before E4 moves the trap sections out, so the 22
-pins are held against that catalog too (E2 assumed merged, the core unchanged until E5, `utc-timestamps.md` unchanged until
-E6). In the order of the pin list, in bytes: `inspect` 24,207 · 28,840 · about 29,840 · 30,366 · 27,507 · at most 27,507 ·
-about 25,207 · 30,366 · 30,366; `ui` 26,420 · 29,720 · at most 29,720 · about 27,420; `gpu` 27,680 · 32,313 · 30,980 · at
-most 30,980 · about 28,680; `storage` 29,406 · at most 32,706 · at most 32,706 · about 30,406. The `storage` pins leave 62 B of
-headroom until E6 moves about 1,100 B out of `utc-timestamps.md`; that is why the `.npmrc` rule is capped at 3,300 B. The
-unpinned JavaScript scopes are split reads in the interim and improve at E4 (`gpu --file src/a.mjs` about 33,839 B after E3,
-32,380 B or less after E4; `storage --file src/a.mjs` about 35,565 B after E3 and about 33,300 B after E6).
+The caps above are enforced by `CAPS` in `tools/rules.test.mjs`, which a test compares with this section.
 
-Each epic re-measures with `node tools/selection-matrix.mjs --bytes` and replaces the table in the previous section. The
-caps above are enforced by `CAPS` in `tools/rules.test.mjs`, which a test compares with this section.
-
-## Gate declarations — the schema, and what each epic will declare
+## Gate declarations — the schema
 
 A gate record is written by the epic that lands the gated file, in `GATES` of `tools/selection-matrix.mjs` (rendered into
 `research/selection-matrix.json` under `gates`); the first epic declares none. The record, keyed by the rule id:
@@ -428,7 +337,7 @@ A gate record is written by the epic that lands the gated file, in `GATES` of `t
 }
 ```
 
-The example is a declaration, as the plan's section 4.4 has it for the two `definition-of-done` files (written by E4). A
+The example is a declaration. A
 mirrored record has `"mirrors": "<source rule id>"` in place of `declared`.
 
 A record has exactly one of `mirrors` (the source rule whose `tasks:` line the gate repeats; a source with no `tasks:` line
@@ -437,12 +346,6 @@ requirement or an applicability the plan changed on purpose). `provenanceFinding
 reason, and `caseFindings` holds the cases to the definition in the previous sections: at least one case that selects the
 rule, for a gated rule a negative with a matching file and every task outside the gate and a negative with a task inside the
 gate and no matching file, for an ungated mirror a negative with no matching file.
-
-The plan already approves five declarations, each written by the epic named, and nothing else is declared: the two
-`definition-of-done` files and the two `boundaries` files (E4 and E4/E6 — the plan's section 4.4), and
-`typescript/testing.md` (E4, ledger entry 3.1). The new mechanics files are declared by the epics that create them:
-`typescript/lifecycle.md` by E5, `typescript/logging.md` and `typescript/utc-timestamps.md` by E6. Every other gated file
-mirrors the `tasks:` line of the rule its requirement came from.
 
 ## The parity matrix
 
@@ -509,8 +412,7 @@ anonymised one). The text hashed is the folded lines of the range with a closing
   `supersededBy` to the old one. A refusal writes nothing. The file is written by inserting the new entry before the closing
   bracket, never by re-serialising, through a temporary file and a rename.
 
-A `beforeCommit` is the commit the recorder read the text at; for the first epic's 25 baselines it is a commit of the feature
-branch, which a squash merge does not put on `main` but which stays reachable through the pull request's ref. Nothing reads it
+A `beforeCommit` is the commit the recorder read the text at. Nothing reads it
 back: it is evidence of where the bytes came from, not an input of the check.
 
 The checker reads no git history, so it runs in a depth-1 CI checkout: it finds a block by its hash anywhere in the file, which
@@ -520,6 +422,5 @@ to the baseline, the block exactly once in the destination, and none left in the
 own bytes, a 40-hex `justifiedBy` and `justifiedFiles` of exactly the source; a baseline is paired at most once. The facts that
 need history (the commit exists, the files it touched) are checked by the recorder when the entry is written and are recorded
 in the entry. This is not `research/rule-bodies.json`: that file freezes what a whole rule body IS now and is updated with every
-edit, this one records where named pieces went and is only ever appended to. The first epic records the 25 baselines and no
-destination; the owning epics (E2, E4, E5, E6) activate them.
+edit, this one records where named pieces went and is only ever appended to.
 

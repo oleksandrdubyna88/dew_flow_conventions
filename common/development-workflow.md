@@ -139,7 +139,7 @@ maintained beside it, and the two cannot drift apart.
    build workspaces on the runner, artefact and package directories, extracted archives, logs, and
    backups. Each one is separate, and this family has already shipped a directory where two of three
    were bounded (see the measurement below) — which is
-   [reuse-first.md](reuse-first.md)'s *a decision applied at SOME of its sites* in a place nobody
+   [one-road-in.md](one-road-in.md) (a decision applied at some of its sites) in a place nobody
    thinks to look for it.
 2. **The pruning is a SCRIPT, running inside the operation that creates the item** — the same deploy,
    the same job. Not a documented manual step, and not a cron somebody set up by hand on a host whose

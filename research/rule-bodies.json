@@ -75,22 +75,15 @@
     {
       "id": "common.coding-style",
       "source": "common/coding-style.md",
-      "bodySha256": "0acf32d9ea193e42085d75b522d01f283e5e7120379c55b8f6cda2bafcf1dcb0",
+      "bodySha256": "102271550c3ee0d28e873003fc03878755f3afef386364ea74929c2c13ed2d17",
       "sections": [
-        "# Coding Style",
-        "## Immutability (CRITICAL)",
-        "## File organization",
-        "## Error handling",
-        "## Input validation",
-        "## User-facing text is English",
-        "## Absent is not zero, and asked-for is not reported",
-        "## Code quality checklist"
+        "# Coding style"
       ]
     },
     {
       "id": "common.development-workflow",
       "source": "common/development-workflow.md",
-      "bodySha256": "0899bba1225a98b56648992ab7496f107b0e90ff0db2cdc17b7ab5f96d224445",
+      "bodySha256": "d6521f8fd2d810e9ba4a5ec5ab00b6e3bf93e84c052fe41af0fe6dffb6729c48",
       "sections": [
         "# Development Workflow",
         "## Verify the ARTEFACT, not the source (MANDATORY)",
@@ -185,10 +178,9 @@
     {
       "id": "common.knowledge-base",
       "source": "common/knowledge-base.md",
-      "bodySha256": "057ce9ce911bbdfccea5891d693c6a8721bc9cb9aca00a1d9f21fc1db956cd52",
+      "bodySha256": "ba015ec609220ff581b9379436f7b290d4b58493f6b188e48c4b6e647f81354b",
       "sections": [
-        "# Knowledge base sync — `research/` tracks the system as it is (MANDATORY)",
-        "## Shortening a rule drops the caveat — and its absence reads as permission"
+        "# Knowledge base — `research/` describes the system as it is (MANDATORY)"
       ]
     },
     {
@@ -228,7 +220,7 @@
     {
       "id": "common.measurement",
       "source": "common/measurement.md",
-      "bodySha256": "bb98c3157057a9afa95fe702932c861cff3b7f2bf183a5d4d81ffe94529ac5b0",
+      "bodySha256": "725f995355cf5244db65bda174cc217991f0cfb7fa2664651f773db38192409d",
       "sections": [
         "# Measurement — a number you did not set up is a number about something else",
         "## 1. Pin everything you are NOT varying, then prove the arm actually differed (MANDATORY)",
@@ -239,6 +231,16 @@
         "## 6. A results document names its subject by sha, and its harness by path",
         "## Never",
         "## Definition of Done"
+      ]
+    },
+    {
+      "id": "common.one-road-in",
+      "source": "common/one-road-in.md",
+      "bodySha256": "2a62f2b1abcc477fe643bbe740f0593a85871613a1a04c48f72060e68c78a91e",
+      "sections": [
+        "# One road in, and observed working (MANDATORY)",
+        "## A decision lives on one road in",
+        "## A delegated control is a request until observed"
       ]
     },
     {
@@ -294,7 +296,7 @@
     {
       "id": "common.post-deploy-checks",
       "source": "common/post-deploy-checks.md",
-      "bodySha256": "922ff69a2681324adcf7bb0a300618121de1b1b2df8a216fbbd4e4b48544046e",
+      "bodySha256": "d16de02f7bd442c09f1482ba711afaab7c94f31f41f280f24d2338319cfc0682",
       "sections": [
         "# Post-deploy checks — the short list a green build cannot answer (MANDATORY)",
         "## Why a test cannot answer this",
@@ -346,15 +348,13 @@
     {
       "id": "common.reuse-first",
       "source": "common/reuse-first.md",
-      "bodySha256": "faa2296b8e5e6289e1bcafdca139dbb79bf5a8d16f94cdca5da2a7d26be4a5bc",
+      "bodySha256": "83a4473f1f9a81509f9e227e39e302bebeb0e3cf851dd8500521426e58c0bc1a",
       "sections": [
         "# Reuse First — look before you build (MANDATORY)",
         "## The three questions, in order",
         "### 1. Can it be reused as it is?",
         "### 2. If it cannot be reused as it is — can it be MADE reusable?",
         "### 3. What is the STYLE of the neighbouring code?",
-        "## A decision applied at SOME of its sites — and it is usually not a security measure (MANDATORY)",
-        "### What to do instead",
         "## Never",
         "## Definition of Done"
       ]
@@ -362,7 +362,7 @@
     {
       "id": "common.rule-ownership",
       "source": "common/rule-ownership.md",
-      "bodySha256": "03047d098739062cb8de4faa7210329e0d037b5ea1b1796e6d37728828c72277",
+      "bodySha256": "5dc1b8e57218e30b9df1c023a586537b3a24b4bde8bd1ae1ea9fa4a5067a2759",
       "sections": [
         "# A shared rule names no product (MANDATORY)",
         "## The test, and it takes one second",
@@ -370,6 +370,7 @@
         "## Where product-specific material goes instead",
         "### The one hard constraint",
         "## When the product name IS the instruction",
+        "## Shortening a rule",
         "## Never",
         "## Definition of Done"
       ]
@@ -391,19 +392,14 @@
     {
       "id": "common.security",
       "source": "common/security.md",
-      "bodySha256": "3c584be355f936b4225d9d5d0f49dd356db96a65ab94beb000e8cbca39c8b1f0",
+      "bodySha256": "cbdff24f00ca61c3e83c3cba3bc2b485c702ea0a2889a00123b883e0eba68907",
       "sections": [
-        "# Security Guidelines",
-        "## Mandatory checks before ANY commit",
-        "## Secret management",
+        "# Security",
+        "## Before every commit",
+        "## Secrets",
         "## External processes",
-        "## A measure applied at SOME of its sites is the defect this family keeps writing (MANDATORY)",
-        "### What to do instead",
-        "### Safe by construction, not safe by content",
-        "## A measure you have not OBSERVED working is a comment (MANDATORY)",
-        "### The two mistakes, separately",
-        "### What to do instead",
-        "## Security response protocol"
+        "## Protective measures",
+        "## When you find a security issue"
       ]
     },
     {
@@ -429,16 +425,12 @@
     {
       "id": "common.task-lifecycle",
       "source": "common/task-lifecycle.md",
-      "bodySha256": "48d94a4c162f00157e46e16364a1db3b0cd6b1cb65ea82af19cacdce7857364a",
+      "bodySha256": "452872ff6188d6d2a94bccde434c84f7cb02d33a7474960badf410422b71895f",
       "sections": [
-        "# A task is a worktree, a branch, a pull request, and a release",
-        "## 1. One task, one worktree, one branch (MANDATORY)",
-        "### Why, and it is not tidiness",
-        "### Finishing",
-        "## 2. The pull request is yours until it is merged (MANDATORY)",
-        "## 3. After the merge, ship it (MANDATORY)",
-        "## Never",
-        "## Definition of Done"
+        "# A task is a worktree, a branch, a pull request and a delivery (MANDATORY)",
+        "## 1. One task, one worktree, one branch",
+        "## 2. The pull request is yours until it is merged",
+        "## 3. After the merge, deliver"
       ]
     },
     {
@@ -518,7 +510,7 @@
     {
       "id": "common.testing",
       "source": "common/testing.md",
-      "bodySha256": "55fe34518846ba19e5cc554fd85fb21cf7198ec49c29a8df5b7c63758f8811c2",
+      "bodySha256": "6b79464347e148b67ad1404904ce92d2c9d1e8e3f0186e1aaf69712a1f2468a1",
       "sections": [
         "# Testing",
         "## Running tests — executables only, never `dotnet test` (MANDATORY)",
@@ -560,7 +552,7 @@
     {
       "id": "csharp.doctrine",
       "source": "csharp/doctrine.md",
-      "bodySha256": "d424d45885a6814f110365e8e2519506efdc94e14b8e20c3af1b8ef481a868d1",
+      "bodySha256": "1968e69b28248daa23fcd7b1f1307df2097b81ed9c6091518864e3d9c07d7e7a",
       "sections": [
         "# C# doctrine — the family's code rules",
         "## 1. Language & runtime",

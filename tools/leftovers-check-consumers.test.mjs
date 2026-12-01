@@ -64,7 +64,7 @@ test("S8 review 1. the shipped helper holds no token: a copy of it carries nothi
   assert.match(own, /export const REPO_TOKEN = "conventions";/);
   assert.match(own, /export const REPO_ROW = "the shared-rules repository";/);
   assert.match(own, /writes its OWN/i, "the header says that a repository copying the shipped tools writes its own file");
-  assert.match(read("README.md"), /owned-token\.mjs/, "the README says so too");
+  assert.match(read("research", "module_tools.md"), /owned-token\.mjs/, "module_tools.md says so too");
 });
 
 test("S8 review 1. a repository with a byte copy of owned.mjs and its own owned-token.mjs passes the guard under its own token", (t) => {
@@ -408,13 +408,13 @@ test("F3 11. the manifest has no inline exemption: a marker inside a script valu
   assert.deepEqual(found.map((entry) => `${entry.cls}:${entry.line}`).sort(), ["owner-blind:7", "raw-temp:5", "raw-temp:6"], JSON.stringify(found));
 });
 
-test("F3 12. the header and the README say what the profile reads of a package.json and that it has no exemption", () => {
+test("F3 12. the header and module_tools.md say what the profile reads of a package.json and that it has no exemption", () => {
   const header = read("tools", "leftovers-check.mjs").slice(0, 9500);
   assert.match(header, /package\.json/);
   assert.match(header, /`scripts`/);
   assert.match(header, /no (?:inline )?exemption/i);
   assert.match(header, /always the line of the script's KEY/, "a finding's line is the key's line, also for a value with line breaks");
-  assert.match(read("README.md"), /`scripts` values of every `package\.json`/);
+  assert.match(read("research", "module_tools.md"), /`scripts` values of every `package\.json`/);
 });
 
 // F3 review fixes -------------------------------------------------------------------------------------------------------------------

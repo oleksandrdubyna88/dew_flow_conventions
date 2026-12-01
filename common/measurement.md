@@ -89,7 +89,7 @@ you meant. When a reviewer — a model, a colleague, CI — makes a claim about 
 - report the verdict with the file and line that settled it.
 
 "I remember removing that" is how one decision ends up living in two places
-([reuse-first.md](reuse-first.md) — *A decision applied at SOME of its sites*).
+([one-road-in.md](one-road-in.md)).
 
 ## 6. A results document names its subject by sha, and its harness by path
 
