@@ -20,7 +20,7 @@ that the required secrets are present. Rotate any secret that may have been expo
 
 ## External processes
 
-Start a process as exe + argv, never as a shell string, always with a timeout, and the timeout kills the whole
+Start a process as exe + argv, never as a shell string, always with a timeout, and on timeout or cancellation the launcher kills the whole
 process tree (`Process.Kill(entireProcessTree: true)`) before the launcher returns. Every caller goes through one
 shared launcher type, so escaping and the kill path exist once ([reliability.md](reliability.md)).
 

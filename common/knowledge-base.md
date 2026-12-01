@@ -15,4 +15,7 @@ load: "always"
   must render.
 - **After every change:** run the plan completion check of [planning-docs.md](planning-docs.md).
 - **Before you answer:** check that the code and the diagrams agree, and fix a mismatch first.
-- **When you shorten any text** (a rule, a note, a changelog line), keep its qualifiers: [rule-ownership.md](rule-ownership.md) § Shortening a rule.
+- **When you shorten any text** (a rule, a note, a changelog line, a docblock, a `research/` update): keep its
+  qualifiers over its examples; name no version, sha, count or path that moves; read the short form as someone who
+  never saw the long one; confirm a note is really redundant before you delete it
+  ([rule-ownership.md](rule-ownership.md) § Shortening a rule).
