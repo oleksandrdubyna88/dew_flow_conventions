@@ -5,7 +5,7 @@
  * entries, never the submodule's contents) and runs the real tool with the facts the workflow would pass in.
  * Nothing here touches the network.
  *
- * Also here: the three consumer templates parse, and the autobump workflow fetches its guard from the release tip.
+ * Also here: the consumer templates parse (the autobump stub is tested in `conventions-autobump.test.mjs`).
  */
 
 import { test } from "node:test";
@@ -207,43 +207,6 @@ test("the dependabot entry follows the conventions mount only, with the rule pre
   assert.equal(entry.schedule.interval, "daily");
   assert.deepEqual(entry.allow, [{ "dependency-name": ".agents/conventions" }]);
   assert.equal(entry["commit-message"].prefix, "chore(rules)");
-});
-
-test("the autobump workflow can be a required check: it runs on every PR, switches auto-merge off first, fails on a no", () => {
-  const text = template("conventions-autobump.yml");
-  const doc = parse(text);
-  assert.deepEqual(doc.on.pull_request.types, ["opened", "synchronize", "reopened", "edited"]);
-  assert.deepEqual(doc.permissions, { contents: "write", "pull-requests": "write" });
-  const job = doc.jobs.autobump;
-  assert.equal(job.if, undefined, "a job-level if would make the required check missing on a person's PR");
-
-  const [who, ...rest] = job.steps;
-  assert.match(who.run, /\$AUTHOR" != "dependabot\[bot\]"/);
-  assert.match(who.run, /not a Dependabot PR — nothing to decide/);
-  assert.match(who.run, /exit 0/);
-  const disable = who.run.indexOf('gh pr merge --disable-auto "$PR_URL" || true');
-  assert.ok(disable > who.run.indexOf("exit 0"), "the bot path switches auto-merge off");
-  assert.ok(rest.every(s => s.if === "steps.who.outputs.bot == 'true'"), "every later step waits for the author check");
-
-  const checkout = rest.find(s => s.uses?.startsWith("actions/checkout"));
-  assert.equal(checkout.with["fetch-depth"], 0);
-  assert.equal(checkout.with.submodules, false);
-
-  const script = rest.map(s => s.run ?? "").join("\n");
-  assert.match(script, /set -euo pipefail/);
-  assert.match(script, /git fetch -q origin "\$BASE_REF"/);
-  assert.match(script, /OLD=\$\(git rev-parse "origin\/\$BASE_REF:\$MOUNT"\)/, "the pin the base holds NOW");
-  assert.match(script, /--old "\$OLD"/);
-  assert.match(script, /raw\.githubusercontent\.com\/\$CONVENTIONS\/\$TIP\/tools\/pin-bump-guard\.mjs/);
-  assert.doesNotMatch(script, /githubusercontent\.com\/[^\n]*\$NEW\//, "never from the PR's own gitlink");
-  assert.match(script, /ls-remote .*refs\/heads\/release/);
-  assert.match(script, /compare\/\$OLD\.\.\.\$NEW/);
-  const guard = script.indexOf('node "$RUNNER_TEMP/guard.mjs"');
-  const merge = script.indexOf('gh pr merge --auto --squash "$PR_URL"');
-  const no = script.indexOf("exit 1", merge);
-  assert.ok(guard > 0 && merge > guard, "merge only after the guard");
-  assert.ok(no > merge && script.slice(merge, no).includes("else"), "a guard no ends in exit 1");
-  assert.ok(text.includes("(a) branch protection requires THIS check"), "the header tells the consumer what to require");
 });
 
 test("the scheduled workflow runs pin-check strictly, weekly and on demand", () => {
