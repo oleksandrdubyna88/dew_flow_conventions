@@ -98,6 +98,38 @@ test("a backward or diverged move must not merge", t => {
   }
 });
 
+test("a bump older than the pin the base branch holds NOW is backward, even though its merge base is older still", t => {
+  // The PR moves a -> b. Meanwhile the base branch moved on to c, which is NEWER than b. The merge-base pin (a) says
+  // "forward"; the current base pin (c) says the PR would move the pin back. The workflow computes the compare
+  // status from the current base (c...b = behind) and passes --old c.
+  const pr = bump(t, forward);
+  const current = "c".repeat(40);
+  const { code, out } = run(pr, { old: current, "compare-status": "behind" });
+  assert.equal(code, 1, out);
+  assert.match(out, /\(e\) the compare status is "behind"/);
+});
+
+test("--old: a forward bump from the pin the base holds now may merge, and the message names that pin", t => {
+  const pr = bump(t, forward);
+  const { code, out } = run(pr, { old: "c".repeat(40), "compare-status": "ahead" });
+  assert.equal(code, 0, out);
+  assert.match(out, /moved \.agents\/conventions cccccccccccc → bbbbbbbbbbbb/);
+});
+
+test("--old equal to the new pin means the base already has it, and must not merge", t => {
+  const pr = bump(t, forward);
+  const { code, out } = run(pr, { old: NEW, "compare-status": "ahead" });
+  assert.equal(code, 1, out);
+  assert.match(out, /already holds/);
+});
+
+test("a malformed --old is a refusal", t => {
+  const pr = bump(t, forward);
+  const { code, out } = run(pr, { old: "main" });
+  assert.equal(code, 1, out);
+  assert.match(out, /--old must be a 40-character/);
+});
+
 test("a path that is not a gitlink must not merge", t => {
   // The mount replaced by vendored files: a directory in both trees.
   const repo = ownedDir(t, "pin-bump-guard");
@@ -177,24 +209,41 @@ test("the dependabot entry follows the conventions mount only, with the rule pre
   assert.equal(entry["commit-message"].prefix, "chore(rules)");
 });
 
-test("the autobump workflow runs for the bot only and takes its guard from the release tip", () => {
+test("the autobump workflow can be a required check: it runs on every PR, switches auto-merge off first, fails on a no", () => {
   const text = template("conventions-autobump.yml");
   const doc = parse(text);
-  assert.deepEqual(doc.on.pull_request.types, ["opened", "synchronize", "reopened"]);
+  assert.deepEqual(doc.on.pull_request.types, ["opened", "synchronize", "reopened", "edited"]);
   assert.deepEqual(doc.permissions, { contents: "write", "pull-requests": "write" });
   const job = doc.jobs.autobump;
-  assert.equal(job.if, "github.event.pull_request.user.login == 'dependabot[bot]'", "keyed on the PR author, so a person's push re-runs the guard");
-  const checkout = job.steps.find(s => s.uses?.startsWith("actions/checkout"));
+  assert.equal(job.if, undefined, "a job-level if would make the required check missing on a person's PR");
+
+  const [who, ...rest] = job.steps;
+  assert.match(who.run, /\$AUTHOR" != "dependabot\[bot\]"/);
+  assert.match(who.run, /not a Dependabot PR — nothing to decide/);
+  assert.match(who.run, /exit 0/);
+  const disable = who.run.indexOf('gh pr merge --disable-auto "$PR_URL" || true');
+  assert.ok(disable > who.run.indexOf("exit 0"), "the bot path switches auto-merge off");
+  assert.ok(rest.every(s => s.if === "steps.who.outputs.bot == 'true'"), "every later step waits for the author check");
+
+  const checkout = rest.find(s => s.uses?.startsWith("actions/checkout"));
   assert.equal(checkout.with["fetch-depth"], 0);
   assert.equal(checkout.with.submodules, false);
-  const script = job.steps.map(s => s.run ?? "").join("\n");
+
+  const script = rest.map(s => s.run ?? "").join("\n");
+  assert.match(script, /set -euo pipefail/);
+  assert.match(script, /git fetch -q origin "\$BASE_REF"/);
+  assert.match(script, /OLD=\$\(git rev-parse "origin\/\$BASE_REF:\$MOUNT"\)/, "the pin the base holds NOW");
+  assert.match(script, /--old "\$OLD"/);
   assert.match(script, /raw\.githubusercontent\.com\/\$CONVENTIONS\/\$TIP\/tools\/pin-bump-guard\.mjs/);
   assert.doesNotMatch(script, /githubusercontent\.com\/[^\n]*\$NEW\//, "never from the PR's own gitlink");
   assert.match(script, /ls-remote .*refs\/heads\/release/);
   assert.match(script, /compare\/\$OLD\.\.\.\$NEW/);
-  assert.match(script, /gh pr merge --auto --squash "\$PR_URL"/);
-  assert.match(script, /gh pr merge --disable-auto "\$PR_URL"/, "a guard that says no turns auto-merge off again");
-  assert.ok(script.indexOf("node \"$RUNNER_TEMP/guard.mjs\"") < script.indexOf("gh pr merge"), "merge only after the guard");
+  const guard = script.indexOf('node "$RUNNER_TEMP/guard.mjs"');
+  const merge = script.indexOf('gh pr merge --auto --squash "$PR_URL"');
+  const no = script.indexOf("exit 1", merge);
+  assert.ok(guard > 0 && merge > guard, "merge only after the guard");
+  assert.ok(no > merge && script.slice(merge, no).includes("else"), "a guard no ends in exit 1");
+  assert.ok(text.includes("(a) branch protection requires THIS check"), "the header tells the consumer what to require");
 });
 
 test("the scheduled workflow runs pin-check strictly, weekly and on demand", () => {
