@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * The structural guard of `common/test-leftovers.md` §7: red on every way a test can create something it will
+ * The structural guard of `common/test-leftovers-detail.md` §7: red on every way a test can create something it will
  * not remove, outside the one helper (`tools/lib/owned.mjs`), and red when it scanned nothing.
  *
  * What it refuses, as classes of the rule's §7 table:
@@ -193,7 +193,7 @@ export const CURES = Object.freeze({
   "docker-run": "Add --rm, or the complete carve-out: a testsToDelete-<owner>-<repo>-<what>-<id> name, a remover step on every path after the diagnostics — common/test-leftovers-detail.md §5, §7 (docker-run).",
   "docker-name": "Give the container, volume, network, compose project or test-built image one of the three spellings of testsToDelete-<owner>-<repo>-<what>-<id> — common/test-leftovers-detail.md §1, §7 (docker-name).",
   "legacy-name": "Build every name with the owner segment: testsToDelete-<owner>-<repo>-<what>-<id> from ownedName()/the helper of this repository — common/test-leftovers-detail.md §1, §7 (legacy-name).",
-  "owner-blind": "Match the caller's owner after the prefix (^testsToDelete-<owner>-<repo>-), or delete the sweep and use the shipped janitor; this class takes no exemption — common/test-leftovers-detail.md §7 (owner-blind), the barrier.",
+  "owner-blind": "Match the caller's owner after the prefix (^testsToDelete-<owner>-<repo>-), or delete the sweep and use the shipped janitor; this class takes no exemption — common/test-leftovers-detail.md §7 (owner-blind) and § Never (no producer emits the owner form while such a sweeper is enabled).",
   "shared-store": "Isolate the store per run, add `testsToDelete-exempt: shared-store — <reason with lock: …>`, or — for a DROP DATABASE, DROP SCHEMA or FLUSHDB of a database inside a container the run owns — `testsToDelete-exempt: container-scoped — <what> lives and dies with <fixture or job>` (common/test-leftovers-exemptions.md) — common/test-leftovers-detail.md §6, §7 (shared-store).",
   "ryuk-off": "Leave Testcontainers' reaper on; this class takes no exemption — common/test-leftovers-detail.md §5, §7 (ryuk-off).",
   unreadable: "Make the package.json valid JSON whose `scripts` is an object of strings (or remove the field): the guard reads no other shape, and never skips one — see the header of tools/leftovers-check.mjs (`--profile node`) and the guard's row in research/module_tools.md. For a source file: the folded reading (tools/lib/leftovers-fold.mjs) stops at a folded line of 256 KiB (split the line), reads no file that ends inside a block comment (close the comment) or inside a template, at any depth (a backtick the reader did not recognise, in JSX text or in a regex, opens one: write it as \\x60, or move the regex, so that the reader sees the template close), and reports a throw of the folding reader; the finding takes no exemption and the raw readings were not skipped.",

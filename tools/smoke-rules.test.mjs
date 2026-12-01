@@ -622,7 +622,7 @@ test("the inspect smoke asks for one `read --only <id>` per selected rule, never
 // ---- --task and --only of the inspect smoke (coai policy auto follow-up 1, 2026-11-19) ----
 // A consumer whose required rules are selected for `implement` (the coai rules in the coai repository) could not show
 // them read: the smoke asked for `--task inspect` only. And `--task implement` there selects 33 rules, one of them
-// (common.test-leftovers-detail, 32,126 B) larger than what Claude keeps of one output, so a full read never completes:
+// (at the time, common.test-leftovers-detail, 32,126 B) larger than what Claude keeps of one output, so a full read never completes:
 // `--only <id>` narrows what the smoke expects and asks for.
 const promptOf=options=>inspectPrompt(["src/sample.ts"],{resolver:"/r/tools/rules.mjs",root:"/w",...options});
 test("inspectPrompt with a task carries it in both commands, never --task inspect",()=>{
