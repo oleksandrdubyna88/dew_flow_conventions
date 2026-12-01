@@ -1,7 +1,7 @@
 ---
 id: "common.coai-caller-model"
 load: "conditional"
-tasks: ["plan","implement","docs","policy","test","git","pr","release","deploy","dependencies"]
+tasks: ["plan","implement","pr"]
 ---
 <!-- coai-caller v2 -->
 ## Say which model you are when you open the review gate

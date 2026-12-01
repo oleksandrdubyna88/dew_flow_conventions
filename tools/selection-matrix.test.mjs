@@ -1,4 +1,4 @@
-// The selection baseline (E1.S2): research/selection-matrix.json records the exact ids each of 165 representative scopes
+// The selection baseline (E1.S2): research/selection-matrix.json records the exact ids each of 210 representative scopes
 // selects, the 22 single-read pins and the gate records. tools/selection-matrix.mjs generates it; these tests make a hand
 // edit, or a selector change nobody regenerated for, a red suite. They are the control that `path_tasks` and the
 // later epics' new rules cannot drop a rule from a scope silently (plan sections 4.1, 4.3, 5; D12).
@@ -45,11 +45,11 @@ test("the committed selection matrix is exactly what the tool renders from the r
   assert.equal(committedLf(), render(loadCatalog(sourceRoot)), "run `node tools/selection-matrix.mjs --write` and read the diff");
 });
 
-test("the matrix holds 165 scopes once each, sorted unique ids, the 22 pins and a reason for every other single-read scope", () => {
+test("the matrix holds 210 scopes once each, sorted unique ids, the 22 pins and a reason for every other single-read scope", () => {
   const file = parsed();
   assert.equal(SCOPES.length, FILE_SETS.length * TASKS_PINNED.length);
   assert.deepEqual(file.scopes.map(scope => scope.name), SCOPES.map(scope => scope.name), "every scope once, in the tool's order");
-  assert.equal(new Set(file.scopes.map(scope => scope.name)).size, 165);
+  assert.equal(new Set(file.scopes.map(scope => scope.name)).size, 210);
   for (const scope of file.scopes) {
     assert.deepEqual(scope.ids, [...new Set(scope.ids)].sort(), `${scope.name}: ids sorted and unique`);
     assert.ok(scope.ids.length > 0, `${scope.name}: a scope that selects nothing records nothing — the always core is always there`);
@@ -143,7 +143,7 @@ test("the tool prints the bytes table and refuses an unknown argument with usage
   const bytes = tool("--bytes");
   assert.equal(bytes.status, 0, bytes.stderr);
   assert.equal(bytes.stdout, `${bytesTable(loadCatalog(sourceRoot))}\n`);
-  assert.match(bytes.stdout, /^\| Files \| inspect \| ui \| gpu \| storage \| implement \| test \| audit \| logging \| dependencies \| pr \| policy \|$/m);
+  assert.match(bytes.stdout, /^\| Files \| inspect \| ui \| gpu \| storage \| implement \| test \| audit \| logging \| dependencies \| pr \| policy \| plan \| docs \| release \|$/m);
   assert.match(bytes.stdout, /^\| \(no file\) \| [\d,]+ \|/m);
   const usage = tool("--nope");
   assert.equal(usage.status, 2);

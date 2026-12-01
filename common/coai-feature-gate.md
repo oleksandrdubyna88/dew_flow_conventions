@@ -1,7 +1,7 @@
 ---
 id: "common.coai-feature-gate"
 load: "conditional"
-tasks: ["plan","implement","docs","policy","test","git","pr","release","deploy","dependencies"]
+tasks: ["release"]
 ---
 <!-- coai-feature v5 -->
 ## Reviewing the whole FEATURE before release (ConnectOtherAIs)

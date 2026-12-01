@@ -1,7 +1,7 @@
 ---
 id: "common.coai-consultant"
 load: "conditional"
-tasks: ["plan","implement","docs","policy","test","git","pr","release","deploy","dependencies"]
+tasks: ["implement","test"]
 ---
 <!-- coai-consultant v4 -->
 ## When you are stuck, ask another vendor (ConnectOtherAIs)
