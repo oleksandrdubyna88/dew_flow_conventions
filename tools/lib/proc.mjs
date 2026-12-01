@@ -35,7 +35,7 @@ export function killTree(child) {
  *
  * `timedOut` is reported separately from the exit code because they are different facts: a command
  * killed at its ceiling has whatever exit code the kill produced, and reading that as the command's
- * own verdict is the "a timeout is not a cancellation" trap in reliability.md.
+ * own verdict is the "a timeout is not a cancellation" trap in csharp/doctrine.md § 8.
  */
 export function run(command, args, { cwd, env, timeoutMs = 60_000, shell = false, stdout,
   maxOutputBytes = 4 * 1024 * 1024, containTree = false, signal } = {}) {

@@ -85,20 +85,6 @@
       ]
     },
     {
-      "id": "common.generated-code-tests",
-      "source": "common/generated-code-tests.md",
-      "bodySha256": "2b3ae1a3e445d8485a86cc000a1d76ca251acf1014901117b400f6f5d28ce279",
-      "sections": [
-        "# Code you GENERATE is executed by the test, never string-matched (MANDATORY)",
-        "## 1. If the artefact is executable, the test EXECUTES it",
-        "### Bounded, because \"execute the artefact\" is not safe advice everywhere",
-        "## 2. A pattern matched against a WHOLE composite passes on the wrong occurrence",
-        "## 3. The harness is code under test, and a permissive fake turns a suite green",
-        "## Never",
-        "## Definition of Done"
-      ]
-    },
-    {
       "id": "common.git-workflow",
       "source": "common/git-workflow.md",
       "bodySha256": "2b05d6e2f2fee095275d42804e1236280131f8b86cf24a2ad0e2d06a2f40598e",
@@ -127,19 +113,14 @@
     {
       "id": "common.http-contracts",
       "source": "common/http-contracts.md",
-      "bodySha256": "9af76b97014e66ef0369a11a78525bbaacf216a30c774b31719218faf01d4c13",
+      "bodySha256": "b790d2ab224f72c27c1f830105798e76841d1932ae37be7e7eaca32d0f499ab1",
       "sections": [
         "# HTTP contracts — an `.http` file per route group, run before every release (MANDATORY)",
         "## Where the files live",
         "## What every endpoint gets",
-        "### Only what can reasonably be provoked over the wire",
-        "### `# @prod` — the tag that means \"safe against something live\"",
-        "## The trigger — forward first, backfill second",
-        "## Not every API is an HTTP API",
+        "## When",
         "## Running them",
-        "### What the coverage check does NOT claim",
-        "## Never",
-        "## Definition of Done"
+        "## Never"
       ]
     },
     {
@@ -181,17 +162,9 @@
     {
       "id": "common.measurement",
       "source": "common/measurement.md",
-      "bodySha256": "3ab3fd85c7658c26fbea3949a0229d5fae62aed99fb128cec94b0a37724ba214",
+      "bodySha256": "2812b6caa81f5eaf48df718d889a4212b1951e367a0f142a64390ae1db0ea15b",
       "sections": [
-        "# Measurement — a number you did not set up is a number about something else",
-        "## 1. Pin everything you are NOT varying, then prove the arm actually differed (MANDATORY)",
-        "## 2. Validate an automatic metric against a hand-read sample BEFORE reporting its numbers (MANDATORY)",
-        "## 3. A conclusion may not be wider than the conditions measured (MANDATORY)",
-        "## 4. Record the prediction BEFORE the run, and report observed-against-predicted (MANDATORY)",
-        "## 5. A claim about code is settled by opening the file, never by remembering it (MANDATORY)",
-        "## 6. A results document names its subject by sha, and its harness by path",
-        "## Never",
-        "## Definition of Done"
+        "# Measurement — a number you did not set up is a number about something else"
       ]
     },
     {
@@ -268,7 +241,7 @@
     {
       "id": "common.reliability",
       "source": "common/reliability.md",
-      "bodySha256": "2cd8495c6ade17c9f42085cf2b58203311f81dce481050ed43ffd1876ad60ed2",
+      "bodySha256": "371f1f2d119fa8c9ecef1d70a28b7d6d2886d2d4d1f9c20ff33223d1f0dadde2",
       "sections": [
         "# Reliability — a process that must run 24/7 (MANDATORY)",
         "## Every wait has a ceiling",
@@ -311,13 +284,9 @@
     {
       "id": "common.scenario-tests",
       "source": "common/scenario-tests.md",
-      "bodySha256": "16f3c9718bf28c220235854a30bf7855c1d0e24be03946ec425c1977f69e15db",
+      "bodySha256": "2ee81723d5379a71acbeb2d43386ad7d39f9c0c0e269614aa008819c5e18cdb6",
       "sections": [
         "# Scenario tests — every repository has a harness of its own, and every flow is in it (MANDATORY)",
-        "## Why this is mandatory",
-        "## The rule",
-        "## What this does not replace",
-        "## Adoption",
         "## Never",
         "## Definition of Done"
       ]
@@ -410,30 +379,36 @@
     {
       "id": "common.testing",
       "source": "common/testing.md",
-      "bodySha256": "67e577b595211944427f3de6129604798186bb0751c032fcb5de9b730253f10b",
+      "bodySha256": "79bfe1adf4b657fe2455670732e436f5f1aa642de1c68271d86b91869168e60b",
       "sections": [
         "# Testing",
-        "## Running tests — executables only, never `dotnet test` (MANDATORY)",
+        "## Every bug fix starts with a RED test (MANDATORY)",
         "## Every feature ships with tests, in the same task",
-        "## A green suite is not evidence about a contract with TWO IMPLEMENTATIONS (MANDATORY)",
+        "## Name the guarantee",
         "## A fixture the code REJECTS proves nothing — and it proves it in green (MANDATORY)",
+        "## A test can only inspect what is PRESENT",
+        "## A green suite is not evidence about a contract with TWO IMPLEMENTATIONS (MANDATORY)",
         "## Asserting that you SENT a protective option is not testing that it protects",
         "## A test that repeats a list the code also holds will not notice the third entry",
         "## A structural test that matches nothing passes forever",
-        "## A test can only inspect what is PRESENT",
         "## A test must leave a shared store as it found it",
         "## Passes alone, fails in the suite — that is a SHARED-STATE defect, never a flake (MANDATORY)",
-        "## A green suite proves only the BINARIES you ran — check they are the ones you built",
-        "## A green suite proves only the configuration you ran",
+        "## A green suite proves only the BINARIES and the configuration you ran",
         "## A test that reads the clock expires, and it expires green",
         "## A check that only runs during a release has never run",
         "## Starting is not working — a delivery check must USE the capability",
-        "## A runner bounds what a test file may start, and a shim never resolves to itself",
-        "## Every bug fix starts with a RED test (MANDATORY)",
-        "## Name the guarantee, and give a refuted approach a shape",
+        "## Code you GENERATE is executed by the test, never string-matched (MANDATORY)",
         "## Architecture is a test, not a review comment",
-        "## Scope",
         "## Definition of Done"
+      ]
+    },
+    {
+      "id": "common.test-runner-bounds",
+      "source": "common/test-runner-bounds.md",
+      "bodySha256": "b8625ec8c9676ad80cc8a6264710dbfff6dd890e62742fafaae3b970c462b4ba",
+      "sections": [
+        "# Test runners and shims",
+        "## A runner bounds what a test file may start, and a shim never resolves to itself"
       ]
     },
     {
@@ -447,7 +422,7 @@
     {
       "id": "csharp.doctrine",
       "source": "csharp/doctrine.md",
-      "bodySha256": "219163b27fa900e0861454fa23f57e088d44d63a40962559de3ebc2873793e27",
+      "bodySha256": "616c58b06d28c60ade0e6b7b5c9542e191f44c3e8480bf10b91ad53248418342",
       "sections": [
         "# C# doctrine",
         "## 1. Language & runtime",
@@ -456,15 +431,17 @@
         "## 4. No null in business logic",
         "## 5. Expected failures are values, not exceptions",
         "## 6. Pure functions, small methods",
-        "## 7. Immutability in contracts"
+        "## 7. Immutability in contracts",
+        "## 8. Hosts, cancellation and timeouts"
       ]
     },
     {
       "id": "csharp.dotnet-build",
       "source": "csharp/dotnet-build.md",
-      "bodySha256": "3e6d2230b0e1b367aee20a9bbeff70bfeba6265409a2f764d43f962c1747d747",
+      "bodySha256": "44aa4a161cf74c637093a44db44d590616541f6450d15a133fdbf06e8f1ab5b0",
       "sections": [
-        "# `dotnet build` — bound the worker pool, because several sessions build at once"
+        "# `dotnet build` — bound the worker pool, because several sessions build at once",
+        "## 5. Tests run as executables, never with `dotnet test` (MANDATORY)"
       ]
     },
     {

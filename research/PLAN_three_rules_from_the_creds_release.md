@@ -10,7 +10,7 @@
 > new SECTIONS inside `reliability.md` and `testing.md`. Both of those files are frozen by the migration
 > evidence in `shared-rules-migration-map.json`, so they became two new rule files instead:
 > [../common/platform-limits.md](../common/platform-limits.md) and
-> [../common/generated-code-tests.md](../common/generated-code-tests.md).
+> [../common/testing.md](../common/testing.md) (§ Code you GENERATE; it was `generated-code-tests.md`).
 >
 > **What else shipped differently from this text.** Two coai rounds and CodeRabbit moved four things the
 > plan had wrong or too loose, and each correction is worth more than the original wording:

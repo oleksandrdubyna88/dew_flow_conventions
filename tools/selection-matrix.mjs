@@ -45,8 +45,7 @@ const PINNED = {
 
 // Bytes of the scopes that were over one read when they were first recorded: 18 at the baseline (E1, after the whitespace
 // splits) and 12 more with the file sets App.sln, api/a.http and common/testing.md, added so that every rule is recorded.
-// The values are the bytes when first recorded EXCEPT the four api/a.http ones, which follow common/testing.md (the rule
-// reaches that scope as dependency:common.http-contracts; re-measured 2026-11-05 for F27).
+// The values are the bytes when first recorded: history, not today's sums (`--bytes` prints those).
 const OVER = {
   inspect: { "src/x.cs + ui/a.ts": 34703, "package.json": 35409, "src/main.rs": 40743, "App.sln": 40676, "api/a.http": 63442, "common/testing.md": 33846 },
   ui: { "package.json": 37622, "src/main.rs": 42956, "App.sln": 42889, "api/a.http": 65655, "common/testing.md": 36059 },
@@ -118,6 +117,8 @@ export const GATES = Object.freeze({
   ...Object.fromEntries([
     gate("common.logging-serilog", ["implement", "audit"], "Logging code is written or audited; reading Program.cs to inspect it needs no logging contract.", "src/Program.cs", "inspect"),
     gate("common.dependencies", ["implement"], "A package manifest is edited while implementing; reading one needs no dependency policy.", "package.json", "inspect"),
+    gate("common.test-runner-bounds", ["implement", "test"], "A test runner or a shim on PATH is written or run; reading one needs no runner contract.", "tools/run-tests.mjs", "inspect"),
+    gate("common.http-contracts", ["implement", "audit"], "An endpoint or its .http file is written or audited; reading one needs no HTTP contract.", "api/a.http", "inspect"),
   ]),
 });
 

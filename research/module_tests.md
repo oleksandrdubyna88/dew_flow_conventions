@@ -947,6 +947,10 @@ part of what gets hashed.
 
 ## The audit ledger (`tools/audit-ledger.test.mjs`)
 
+**Now (cleanup plan P7).** `common/reliability.md` no longer carries the audit's sentences or points at the ledger. The
+ledger stays as a record. `tools/audit-ledger.test.mjs` keeps three cases (the ids R-01 to R-23, the fields of each
+entry, no address in the rule) and no longer pins a sentence of the rule.
+
 `common/reliability.md` was 29 of the 68 references left in the corpus, and the only rule BUILT out of
 citations: written from a four-repository audit on 2026-08-16, with a header instructing the reader to
 cite `repo · path:line` for every finding. Anonymising the body and leaving that header would have
@@ -1200,6 +1204,10 @@ cases compare the rule's example with the lib, not the rule's prose with the lib
 wrongly passes them.
 
 ## The process bound and the shim (`tools/testing-rule.test.mjs`, 2026-11-05)
+
+**Now (cleanup plan P7).** The section lives in `common/test-runner-bounds.md`, which has no RED-test section and no
+Definition of Done. `tools/testing-rule.test.mjs` keeps four structural cases (three numbered items, no number as law, the
+limits paragraph, no address) and no phrase pins; the text below is the record of the first form.
 
 F27 adds one section to `common/testing.md` (*A runner bounds what a test file may start, and a shim never resolves to
 itself*) and one Definition of Done line. The freeze proves that body CHANGED; **`tools/testing-rule.test.mjs`** (pure, 8
