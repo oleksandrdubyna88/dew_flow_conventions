@@ -224,11 +224,17 @@ test('19. the marker appears in the deny reason and nowhere else', () => {
 
 test('20. the texts are bounded, one line, and derived from the one digest', () => {
   assert.ok(Buffer.byteLength(DENY_TEXT, 'utf8') <= 600);
-  assert.ok(Buffer.byteLength(TEACH_TEXT, 'utf8') <= 300);
-  for (const text of [DENY_TEXT, TEACH_TEXT]) {
-    assert.ok(!/[\r\n]/.test(text));
-    assert.ok(text.includes(roleLine(ROLE_DIGEST)));
+  assert.ok(Buffer.byteLength(TEACH_TEXT, 'utf8') <= 340);
+  for (const text of [DENY_TEXT, TEACH_TEXT]) assert.ok(!/[\r\n]/.test(text));
+  assert.ok(DENY_TEXT.includes(roleLine(ROLE_DIGEST)));
+  assert.ok(TEACH_TEXT.includes(roleLine(ROLE_DIGEST, true)));
+  for (const { role, model, agentType } of ROLE_DIGEST) {
+    assert.ok(TEACH_TEXT.includes(role.toLowerCase()), role);
+    assert.ok(TEACH_TEXT.includes(model), model);
+    if (agentType) assert.ok(TEACH_TEXT.includes(`${role.toLowerCase()} (${agentType})`), `${role} (${agentType})`);
   }
+  assert.ok(TEACH_TEXT.includes('⌈1.5·N⌉, N = the count given (2→3)'));
+  for (const token of ['model: "sonnet"', '"opus" (Plan judge)', '"fable" (plan → epics']) assert.ok(DENY_TEXT.includes(token), token);
   const line = roleLine(ROLE_DIGEST);
   for (const { role, model } of ROLE_DIGEST) {
     assert.ok(line.includes(role.toLowerCase()), role);
@@ -391,6 +397,15 @@ test('33. parseRoleTable finds the table by its Model header and reads it plainl
   assert.throws(() => parseRoleTable('| Role | Model |\n|---|---|\n| lonely |\n'), /fewer than two cells/);
 });
 
+test('33b. an "Agent type" column is read, a dash means none, and the digest must agree with it', () => {
+  const rows = parseRoleTable('| Role | Model | Agent type |\n|---|---|---|\n| Scout | sonnet | Explore |\n| Small edit | sonnet | — |\n');
+  assert.deepEqual(rows, [{ role: 'scout', model: 'sonnet', agentType: 'explore' }, { role: 'small edit', model: 'sonnet', agentType: '' }]);
+  assert.deepEqual(digestMismatches([{ role: 'Scout', model: 'sonnet', agentType: 'Explore' }, { role: 'Small edit', model: 'sonnet', agentType: '' }], rows), []);
+  assert.deepEqual(digestMismatches([{ role: 'Scout', model: 'sonnet', agentType: 'Plan' }, { role: 'Small edit', model: 'sonnet' }], rows), ['"scout": rule says agent type "explore", hook says "plan"']);
+  assert.deepEqual(digestMismatches([{ role: 'Scout', model: 'sonnet' }, { role: 'Small edit', model: 'sonnet' }], rows), ['"scout": rule says agent type "explore", hook says none']);
+  assert.throws(() => parseRoleTable('| Role | Model | Agent type |\n|---|---|---|\n| Scout | sonnet |\n'), /fewer than three cells/);
+});
+
 test('34. digestMismatches names each kind of difference', () => {
   const rule = [{ role: 'a', model: 'sonnet' }, { role: 'b', model: 'opus' }, { role: 'c', model: 'gpt' }];
   const hook = [{ role: 'A ', model: 'sonnet' }, { role: 'b', model: 'fable' }, { role: 'd', model: 'opus' }];
@@ -415,8 +430,8 @@ test('35. a launch WITH an effort key is judged exactly like one without: teach,
   }
 });
 
-test('42. the guard is version 3, and a session self-install upgrades an installed version 1 to it', t => {
-  assert.equal(GUARD_VERSION, 3);
+test('42. the guard is version 4, and a session self-install upgrades an installed version 1 to it', t => {
+  assert.equal(GUARD_VERSION, 4);
   const root = ownedDir(t, 'guard-effort');
   const home = path.join(root, 'home');
   const paths = targets(home);
@@ -427,7 +442,7 @@ test('42. the guard is version 3, and a session self-install upgrades an install
   fs.copyFileSync(HOOK, source);
   const result = ensureUserGuard({ home, source, env: { SUBAGENT_MODEL_GUARD: '' } });
   assert.equal(result.action, 'upgraded');
-  assert.match(result.line, /version 1 → 3/);
+  assert.match(result.line, /version 1 → 4/);
   assert.deepEqual(fs.readFileSync(paths.hook), fs.readFileSync(HOOK));
   assert.equal(ensureUserGuard({ home, source, env: { SUBAGENT_MODEL_GUARD: '' } }).action, 'none');
 });

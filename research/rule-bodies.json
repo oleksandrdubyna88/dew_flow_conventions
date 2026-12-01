@@ -244,7 +244,7 @@
     {
       "id": "common.plan-change-control",
       "source": "common/plan-change-control.md",
-      "bodySha256": "14411f3ca10c70e3046d1d16093dd866a116e346e32734cdfba72d46bdb8deb1",
+      "bodySha256": "11ae75a5bdc26d8fd6cae56ced4db01859d7598986477c1ce993f902bab1740f",
       "sections": [
         "# A plan changed twice after its approval stops for a whole re-review (MANDATORY)",
         "## Why — measured",
@@ -261,7 +261,7 @@
     {
       "id": "common.planning-docs",
       "source": "common/planning-docs.md",
-      "bodySha256": "ec10cdc22191141813268a7b2e11e3b5d022b6a45a92fcb71c11234c1532b1fa",
+      "bodySha256": "b0fe06cb849c1110ae7738f9a927044809ecb2b4221473acf6fad59e92da5a7a",
       "sections": [
         "# Planning Docs — `todo/` is open work, `research/` is documentation",
         "## Creating a plan",
@@ -409,21 +409,11 @@
     {
       "id": "common.subagent-models",
       "source": "common/subagent-models.md",
-      "bodySha256": "d794636d32fb4bf18de13c9fb58f8c27c144b9ea7c6791f340cb9ad789a8bdf9",
+      "bodySha256": "8ae5025e8febcbe838beb32f19f8e414c6e0e34f2b5be6242f1766bfe348c808",
       "sections": [
-        "# A subagent's model follows its role (MANDATORY)",
-        "## The role table",
-        "## The pipeline — who acts at each step",
-        "## Scout or judge — the assigned output decides",
-        "## Scouts",
-        "## Coders",
-        "## Two definitions",
-        "## Name the model on every launch, as an alias",
-        "## Effort — one level, high, for every model",
-        "## The guard",
-        "## Fable unavailable → Opus; Haiku is not used",
-        "## Never",
-        "## Definition of Done"
+        "# A subagent's type and model follow its role (MANDATORY)",
+        "## Rules",
+        "## The guard"
       ]
     },
     {

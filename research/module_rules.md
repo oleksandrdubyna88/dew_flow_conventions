@@ -53,18 +53,20 @@ also has a filesystem-root guard. The CLI regression was observed timing out bef
 
 ## The subagent-model rule and the guard that enforces it (2026-10-13)
 
-`common/subagent-models.md` (10 440 B) maps a subagent's role to a model alias: scouts and coders `sonnet`, judges
-`opus`, the epic split, security judgements and cornerstone specs `fable`. Its `tasks` name fourteen tasks and
-deliberately omit `inspect`, `ui`, `gpu` and `storage`, whose single-read scopes it would push past 32 768 B;
+`common/subagent-models.md` (2 551 B) maps a subagent's role to an agent type and a model alias: scouts are `Explore`
+on `sonnet`, coders `general-purpose` on `sonnet`, judges `Plan` on `opus`, the epic split and security judgements
+`Plan` on `fable`. Its `tasks` name fourteen tasks and omit `inspect`, `ui`, `gpu` and `storage`;
 `tools/rules.test.mjs` enumerates `TASKS` and pins both halves of that split, so a new task must be placed by a person.
 `common/planning-docs.md` carries the epics-and-stories layout the rule's pipeline refers to.
 
 Where the rule is not loaded, the guard carries it. `settings/hooks/subagent-model.mjs` is a `PreToolUse` hook on
 `Agent|Task`: a launch whose `model` is exactly `sonnet`, `opus` or `fable` gets a one-line role digest as
 `additionalContext` and no permission decision; anything else in a well-formed call is denied with a fixed reason that
-opens with `subagent-models.md:` and carries the table, and the guard does not judge `effort` (measured 2026-10-14: hooks never see the Agent tool's per-launch `effort`; the child's effort comes from the settings); a malformed payload, a throw or a stalled stdin fails open.
+opens with `subagent-models.md:` and carries the table, and the guard does not judge `effort` (hooks never see the Agent tool's per-launch `effort`; the child's effort comes from the settings); a malformed payload, a throw or a stalled stdin fails open.
 `SUBAGENT_MODEL_GUARD=off` silences it for harnesses that measure models. Its `ROLE_DIGEST` is its only copy of the
-table, compared with the rule's own table by `tools/lib/role-table.mjs` in the test suite.
+table (role, model, agent type), compared with the rule's own table by `tools/lib/role-table.mjs` in the test suite.
+`GUARD_VERSION` is 4; a project on an older release never downgrades a newer installed copy
+(`tools/ensure-user-guard.test.mjs` runs a v4 and a v3 project over one home).
 
 The guard reaches a session three ways: `settings/settings.json` wires it for consumers (`adapter-check` demands the
 copy), this repository hosts it on itself in `.claude/`, and `tools/install-user-hook.mjs` (`--install`, `--uninstall`,
