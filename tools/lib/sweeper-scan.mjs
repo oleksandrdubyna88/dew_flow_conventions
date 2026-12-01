@@ -1,4 +1,4 @@
-// The sweeper classifier of `common/test-leftovers.md` §7 (class `owner-blind`) and of the barrier: "is this line a
+// The sweeper classifier of `common/test-leftovers-detail.md` §7 (class `owner-blind`) and of its § Never line on owner-blind sweepers: "is this line a
 // pattern that sweeps the prefix, and does it say WHOSE leftovers it means?"
 //
 // ONE implementation. The structural guard (`tools/leftovers-check.mjs`), the machine scan (`tools/sweeper-scan.mjs`) and

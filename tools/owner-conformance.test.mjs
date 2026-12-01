@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * One table of owner vectors, run against BOTH implementations of `common/test-leftovers.md` §3.
+ * One table of owner vectors, run against BOTH implementations of `common/test-leftovers-detail.md` §3.
  *
  * The rule's owner grammar and liveness procedure are written twice: `owner_ok()` / `liveness()` in `tools/janitor.sh`
  * (the host-wide janitor) and `parseOwner` / `ownerState` in `tools/lib/owned.mjs` (the Node sweep). Nothing but a

@@ -71,11 +71,12 @@ promote it in that task:
 $EDITOR todo/PLAN_x.md         # status, deviations, links written for the destination
 $EDITOR <inbound referrers>    # case 3 links, todo/README.md, research/README.md
 git mv todo/PLAN_x.md research/PLAN_x.md
-git add todo/PLAN_x.md research/PLAN_x.md <the rest>   # git mv staged the old content
+git add research/PLAN_x.md <the rest>   # git mv staged the deletion and the old content
 git diff --staged --stat       # only your files
 git commit
 ```
 
+   (In a shared tree, stage by hunk: [git-workflow.md](git-workflow.md).)
 5. Run `node .agents/conventions/tools/plan-lifecycle.mjs`. It finds a missing status line, a
    finished plan in `todo/`, an unstarted plan in `research/`, a broken link between the folders, a
    `todo/README.md` table that differs from its folder, and a promoted plan that `research/README.md`

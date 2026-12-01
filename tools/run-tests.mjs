@@ -9,7 +9,7 @@
  * `min(8, CPUs - 1)`, which is node's own default wherever that is already at most 8.</p>
  *
  * <p>Before the suite starts, `runWithSweep` collects what a KILLED earlier run could not clean up
- * (`lib/leftovers-sweep.mjs`, rule §4 of `common/test-leftovers.md`). It reports on one line and never changes the
+ * (`lib/leftovers-sweep.mjs`, rule §4 of `common/test-leftovers-detail.md`). It reports on one line and never changes the
  * exit code: the suite's own is the only verdict.</p>
  *
  * <p>Two roots, never one. `REPO_ROOT` is this checkout and nothing else — it never follows the environment, so

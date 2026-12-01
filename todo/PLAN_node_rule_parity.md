@@ -356,6 +356,8 @@ asserts that every inventory entry has exactly one matrix row and every matrix r
 requirement added to the inventory without a row — or a row without a requirement — fails the suite. The two files are
 the machine-readable form of § 3; the prose table is the human one, and the test is what keeps them one.
 
+> Retired 2026-12-01 by todo/PLAN_conventions_cleanup.md (P4): rule text is cut, not moved verbatim.
+
 **How E1 exits green before any destination exists** (re-review, § 15): a matrix row or an inventory entry whose
 destination is not yet written has `status: "planned"` and names its owning epic (`epic: "E4"`); a move entry in
 `research/moved-blocks.json` whose destination does not yet exist is `planned` too. **E1 validates `planned` items

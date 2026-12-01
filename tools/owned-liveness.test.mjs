@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * The liveness answer of `lib/owned.mjs` (rule §3 of `common/test-leftovers.md`): `processProbe` and `ownerState`.
+ * The liveness answer of `lib/owned.mjs` (rule §3 of `common/test-leftovers-detail.md`): `processProbe` and `ownerState`.
  *
  * Only "no process has that pid" may make an owner `gone`, and `gone` is what authorises a deletion. So:
  *   - a pid that is not a positive safe integer (0, a negative, a fraction, NaN, a number past 2^53, a string) is

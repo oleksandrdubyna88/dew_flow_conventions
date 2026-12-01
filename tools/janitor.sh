@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# janitor.sh — the host-wide leftover janitor of common/test-leftovers.md (§ The janitor). Its contract — the invocation, the
-# output lines, the exit codes and what every copy must keep — is common/test-leftovers-janitor.md; this header is a summary.
+# janitor.sh — the host-wide leftover janitor of common/test-leftovers-detail.md (§ The janitor). Its contract — the invocation, the
+# output lines, the exit codes and what every copy must keep — is this header, printed by `--help`; the rule that says when and how to run it
+# is common/test-leftovers-janitor.md.
 #
 # Everything a test run creates outside its process is named `testsToDelete-<owner>-<repo>-<what>-<id>` (rule §1) and claimed by
 # its run with the owner record `<owner>:<host>@<os>:<pid>[:<start>[:<ns>]]` (rule §3). This script inventories what those runs
@@ -68,6 +69,43 @@
 #         JANITOR_TEST_PAUSE_FILE (wait, after the decisions and before the first removal, until that path exists) are
 #         test seams only: honoured, and announced once each on stderr when set.
 #
+# Running it. From the mount: `bash .agents/conventions/tools/janitor.sh` or `bash .claude/rules/shared/tools/janitor.sh` (or this file in the
+# rule repository), from inside the repository whose worktrees and branches are swept; `--dry-run` first. `bash tools/janitor.sh --help`
+# prints this header. On Windows only from Git for Windows' bash, from the side that owns the resources: never a Git-for-Windows bash
+# launched through WSL interop (it inherits WSL_DISTRO_NAME and reads every Windows claim as foreign). The Windows dependencies are that
+# bash with `sha256sum`, `tasklist`, `stat` and `find`; liveness is one `tasklist` snapshot per run (the PID column only); the entry's
+# owner test is `stat %u` of the entry itself (never through a link) against bash's own UID, `-O` only for a clone and a `.git` file; the
+# temp root is TMPDIR; `w<digits>` is the sha256 of the lower-cased account name. Support is proven by the end-to-end check
+# `tools/janitor.test.mjs` S4-28 (an owned dead leftover deleted, a live one and a foreign one kept; it runs only on a Windows machine).
+#
+# Output. Everything a person reads goes to stderr, through one cleaner that turns every byte outside printable ASCII into `?`:
+#   janitor: looking for testsToDelete resources…           the capture starts
+#   janitor: removed <kind> <name>                           one per REAL removal, the name quoted with %q
+#   skipped: <kind> <name> — <reason>                        a resource of the caller's scope it would not remove (live owner, foreign
+#                                                            host, unreadable owner, a lock that names nobody, a pid it cannot judge, an
+#                                                            identity that changed after the capture, a failed removal); sets exit 3
+#   foreign: <kind> <name> — owner <o>                       another owner's name, record or label, or an entry another user owns
+#   legacy: <kind> <name> — remove with: <exact command>     a name from before the owner segment; listed, never touched
+#   unmarked: <kind> <name>                                  no record, or a prefixed branch no removed worktree takes along
+#   notice: …                                                a target that vanished after the capture, a registered worktree whose folder
+#                                                            is gone (kept, never pruned), the worktree the janitor runs from when its name
+#                                                            is not this user's, a docker id that is not lower-case hex, a label that could
+#                                                            not be read, a quarantine left by an earlier killed run
+#   would run: <command>                                     under --dry-run, on STDOUT, with the exit code the real run would give
+# Exit codes. 0 nothing in the caller's scope was skipped. 3 something was (named on stderr). 1 a listing failed, a refused
+# JANITOR_MIN_AGE_MINUTES, or a lock that is not a regular file in the swept clone: nothing was removed. 2 usage, a TESTSTODELETE_OWNER
+# that is not of the owner grammar, a user id that is not a number of at most 10 digits, or a Windows account whose token cannot be
+# derived: nothing listed. foreign:, legacy:, unmarked: and notice: lines never change the code. A stopped Docker daemon is a failure.
+#
+# What a copy must keep: the five promises above (one capture; scope selects, liveness authorises, uncertainty preserves; exact removal by
+# identity; honest exit; no option names an owner) and every rule of "Strangers" below. A wrapper starts this file; nothing re-implements
+# it, and no copy drops a part of it. Age selects, never authorises. A worktree is judged by its lock, read through its `.git` file once
+# (the captured clone path is what every later step uses); the lock is a claim: the caller's own regular file, 513 bytes read, at most 512.
+# Reads of a claim go through `timeout` where it exists. The swept clone must be the caller's and closed to group and world
+# (`-group-or-world-writable`). A restore of a quarantine is a notice only on Windows. A container or network goes by its captured id; a
+# volume only after a re-inspect; `docker ps --filter name=` (a substring match) is never used. The clone the janitor runs from and the main
+# checkout are never candidates, nor is any folder holding either.
+#
 # Strangers. Any local user can create `testsToDelete-…` entries in a shared temp root: folders, files, FIFOs, symlinks and
 # crafted `.git` files. Such an entry can make the janitor WAIT, never delete the wrong thing, and the waits are closed:
 #   - an entry whose name carries another owner is never read or opened: it is a `foreign:` line.
@@ -113,6 +151,7 @@ usage() { echo "usage: bash tools/janitor.sh [--dry-run] [--token <t>]   (<t>: 2
 DRY=0; TOKEN=""; HAVE_TOKEN=0
 while [ $# -gt 0 ]; do
   case "$1" in
+    --help|-h) sed -n '2,/^set -euo pipefail$/p' "${BASH_SOURCE[0]}" | sed '$d' | sed 's/^# \{0,1\}//'; exit 0;;
     --dry-run) DRY=1; shift;;
     --token) [ $# -ge 2 ] || usage; TOKEN="$2"; HAVE_TOKEN=1; shift 2;;
     *) usage;;
