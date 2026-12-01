@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // selection-matrix.mjs — the selection baseline of todo/PLAN_node_rule_parity.md (sections 4.1, 4.3, 5; D12).
 //
-// `research/selection-matrix.json` records the exact ids each of 210 representative scopes selects (15 file sets x 14 tasks),
+// `research/selection-matrix.json` records the exact ids each of 238 representative scopes selects (17 file sets x 14 tasks),
 // the single-read pins (the scopes that must fit one 32 KiB read) and the gate records. The rule-body freeze hashes a rule's
 // body after its front matter, so an edit to `paths`, `tasks` or `path_tasks` — which changes what every consumer's agents
 // receive — passes it. This file is what notices: tools/selection-matrix.test.mjs fails on a hand edit and on a selector
@@ -25,6 +25,7 @@ export const FILE_SETS = Object.freeze([
   [], ["src/x.cs"], ["src/x.csproj"], ["Directory.Build.props"], ["ui/a.ts"], ["src/a.mjs"],
   ["src/x.cs", "ui/a.ts"], ["package.json"], ["tsconfig.json"], [".npmrc"], ["src/webview/page.ts"], ["src/main.rs"],
   ["App.sln"], ["api/a.http"], ["common/testing.md"], ["tools/janitor.sh", "tools/run-tests.mjs", "research/RESULTS_x.md"],
+  ["src/Program.cs"],
 ].map(files => Object.freeze(files)));
 
 export const TASKS_PINNED = Object.freeze(["inspect", "ui", "gpu", "storage", "implement", "test", "audit", "logging", "dependencies", "pr", "policy", "plan", "docs", "release"]);
@@ -52,12 +53,14 @@ const OVER = {
   gpu: { "src/x.csproj": 35375, "ui/a.ts": 33563, "src/x.cs + ui/a.ts": 38176, "package.json": 38882, "src/webview/page.ts": 33563, "src/main.rs": 44216, "App.sln": 44149, "api/a.http": 66915, "common/testing.md": 37319 },
   storage: { "src/x.cs": 34019, "src/x.csproj": 37101, "ui/a.ts": 35289, "src/x.cs + ui/a.ts": 39902, "package.json": 40608, "src/webview/page.ts": 35289, "src/main.rs": 45942, "App.sln": 45875, "api/a.http": 68641, "common/testing.md": 39045 },
 };
-const UI_LANGUAGE = { "src/x.cs": null, "src/x.csproj": 34115, "ui/a.ts": null, "src/a.mjs": null, "src/x.cs + ui/a.ts": 36916, "src/webview/page.ts": null };
+const UI_LANGUAGE = { "src/x.cs": null, "src/x.csproj": 34115, "ui/a.ts": null, "src/a.mjs": null, "src/x.cs + ui/a.ts": 36916, "src/webview/page.ts": null, "src/Program.cs": null };
 const D5 = "D5: ui with a language file is off the single-read list (plan section 5)";
 const SPLIT = {
   gpu: { "src/a.mjs": "fits today (27,680 B); a split read after E3 (about 33,839 B), 32,380 B or less after E4; unpinned by the plan (section 5)" },
   storage: { "src/a.mjs": "fits today (29,406 B); about 35,565 B after E3 and about 33,300 B after E6 — over one read, unpinned (plan section 5)" },
 };
+// src/Program.cs repeats the src/x.cs read and exists to record the logging gate's path; it is not one of the 22 pins.
+const PROGRAM_CS = "fits one read, but it is not one of the 22 pins: the file set records the path of common.logging-serilog (P8)";
 // The file set added by the cleanup plan (todo/PLAN_conventions_cleanup.md, P6): it fits one read in the four single-read tasks,
 // but the 22 pins are fixed, so these four scopes are recorded off the list with that reason.
 const LATE_SET = "tools/janitor.sh + tools/run-tests.mjs + research/RESULTS_x.md";
@@ -77,12 +80,14 @@ export const ONE_READ = Object.freeze(Object.fromEntries(SINGLE_READ_TASKS.flatM
     const over = UI_LANGUAGE[key];
     return [name, Object.freeze({ oneRead: false, why: over ? `${D5}; over one read today: ${bytes(over)} B` : D5 })];
   }
+  if (key === "src/Program.cs") return [name, Object.freeze({ oneRead: false, why: PROGRAM_CS })];
   if (SPLIT[task]?.[key]) return [name, Object.freeze({ oneRead: false, why: SPLIT[task][key] })];
   if (OVER[task]?.[key]) return [name, Object.freeze({ oneRead: false, why: `over one read today: ${bytes(OVER[task][key])} B` })];
   throw new Error(`selection-matrix: no pin or reason for ${name}`);
 }))));
 
-// Gate records, written by the epic that lands the rule (todo/PLAN_node_rule_parity.md section 4.4).
+// Gate records, written by the epic that lands the rule (todo/PLAN_node_rule_parity.md section 4.4). "E6" is the parity
+// schema's epic slot (E2..E6), reused by the conventions cleanup (P6, P8): the schema has no other epic name to give.
 // The three path-selected rules of the test-leftovers set share one gate: their paths select only in a scope that also names a
 // task that writes, tests, audits, ships or reviews code or rules (cleanup plan P6).
 const leftoversGate = () => ({
@@ -95,10 +100,25 @@ const leftoversGate = () => ({
     { tasks: ["implement"], files: ["src/x.cs"], selected: false },
   ],
 });
+// The two core rules the conventions cleanup (P8) path-selects are DECLARED too: the `tasks:` line names a topic task and the
+// gate names the work that edits the file.
+const gate = (id, pathTasks, reason, file, outside) => [id, {
+  declared: { path_tasks: pathTasks, reason },
+  epic: "E6",
+  cases: [
+    { tasks: [pathTasks[0]], files: [file], selected: true },
+    { tasks: [outside], files: [file], selected: false },
+    { tasks: [pathTasks[0]], files: ["README.md"], selected: false },
+  ],
+}];
 export const GATES = Object.freeze({
   "common.test-leftovers-baseline": Object.freeze(leftoversGate()),
   "common.test-leftovers-detail": Object.freeze(leftoversGate()),
   "common.test-leftovers-exemptions": Object.freeze(leftoversGate()),
+  ...Object.fromEntries([
+    gate("common.logging-serilog", ["implement", "audit"], "Logging code is written or audited; reading Program.cs to inspect it needs no logging contract.", "src/Program.cs", "inspect"),
+    gate("common.dependencies", ["implement"], "A package manifest is edited while implementing; reading one needs no dependency policy.", "package.json", "inspect"),
+  ]),
 });
 
 const NOTE = "The exact ids each representative scope selects, the single-read pins and the gate records "

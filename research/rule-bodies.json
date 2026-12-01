@@ -70,7 +70,7 @@
     {
       "id": "common.development-workflow",
       "source": "common/development-workflow.md",
-      "bodySha256": "6b87fe0d26138376eaa35c61b38d4701de7c3d145313fb40d39b022d1676cd88",
+      "bodySha256": "18ef9dfceb60628d9ae2a077740421f23baa8cec02422dc4dc93a383e984867f",
       "sections": [
         "# Development workflow",
         "## Two-sided changes"
@@ -79,10 +79,9 @@
     {
       "id": "common.durable-status",
       "source": "common/durable-status.md",
-      "bodySha256": "ed2d7d72351142db129bb3c89d3689e0e6b6f027aa9d103654299a2d036794ad",
+      "bodySha256": "e71d9462a924862f5da8ad655776d95dc48c279fcea30cabfe7701ce47b8de87",
       "sections": [
-        "# Durable status for status-changing actions (MANDATORY)",
-        "## Rules"
+        "# Durable status for actions that change state (MANDATORY)"
       ]
     },
     {
@@ -115,17 +114,14 @@
       ]
     },
     {
-      "id": "common.gpu-lease",
-      "source": "common/gpu-lease.md",
-      "bodySha256": "bce83fd6a83184a62a1fa875177c075ec037490cf961551e58d7fa93842ccc9f",
+      "id": "common.dependencies",
+      "source": "common/dependencies.md",
+      "bodySha256": "978e673ce4641e792d56120bc99bf7734edc610ceb49eeaf66466588918fb248",
       "sections": [
-        "# Take the card before you use it (MANDATORY for GPU work)",
-        "## The rule",
-        "## What counts as GPU work",
-        "## Waiting is the point",
-        "## Never",
-        "## Definition of Done",
-        "## Where it lives"
+        "# Dependencies — none if possible, licence first (MANDATORY)",
+        "## Licence first",
+        "## Publisher and freshness",
+        "## Monthly bump"
       ]
     },
     {
@@ -157,33 +153,27 @@
     {
       "id": "common.local-cpu-budget",
       "source": "common/local-cpu-budget.md",
-      "bodySha256": "4c0fdbe216f720f76225df0109eb56b3435d181ca0f2c16bc7944efc908ac4cf",
+      "bodySha256": "882e0468a54fecaa0089de74a646f0cc4e6f3bea5463e943dd18f27e993b2275",
       "sections": [
-        "# Local test and build runs — at most 8 workers, at lowered CPU priority (MANDATORY)",
-        "## 1. At most 8 workers per local run (MANDATORY)",
-        "## 2. At lowered CPU priority (MANDATORY)",
-        "## 3. CI is exempt",
-        "## Never",
-        "## Definition of Done"
+        "# Local runs — at most 8 workers, lowered priority, one GPU job (MANDATORY)",
+        "## 1. At most 8 workers per local run",
+        "## 2. Lowered CPU priority",
+        "## 3. One GPU job at a time",
+        "## 4. CI is exempt",
+        "## Never"
       ]
     },
     {
       "id": "common.logging-serilog",
       "source": "common/logging-serilog.md",
-      "bodySha256": "578bcc14fa681d5c4913b2e23c1268bc39316fd67bc187f38448b5c1a11c505c",
+      "bodySha256": "4a997a419495b8705bc65276a1aaac6f37cdf8cdc536464a9ce9f68730907aad",
       "sections": [
-        "# Logging — Serilog, coloured to the console, and on disk per run (MANDATORY)",
-        "## The rule",
-        "### Path shape",
-        "### Colour: Serilog's console theme does NOT work here — measured",
-        "### stdio hosts write console logs to STDERR",
-        "### What every line carries",
-        "### Levels come from configuration, never from call sites",
-        "### A CLI verb that builds a service container is a host",
-        "### Retention — `logs/` must not grow forever",
-        "### Failures during startup must still be logged",
-        "## The shape (C#)",
-        "## Rust",
+        "# Logging — coloured console and one file per run (MANDATORY)",
+        "## File",
+        "## Console",
+        "## Levels",
+        "## Hosts",
+        "## Retention",
         "## Never",
         "## Definition of Done"
       ]
@@ -217,14 +207,15 @@
     {
       "id": "common.release-deploy",
       "source": "common/release-deploy.md",
-      "bodySha256": "7988018f6a47df9d3c8c711a249d9d531d711de33a20fabb825c52290e297caf",
+      "bodySha256": "cae09ba26ee49a42002effa90c6ad914a727ad52bf61ca5cce2eda3c52db9c17",
       "sections": [
         "# Release and deploy (MANDATORY)",
         "## Verify the artefact, not the source",
         "## Releases for several platforms",
         "## Rollback",
         "## Self-hosted pruning",
-        "## Post-deploy checks"
+        "## Post-deploy checks",
+        "## Every shipped platform is tested on each pull request (MANDATORY)"
       ]
     },
     {
@@ -241,15 +232,10 @@
     {
       "id": "common.platform-limits",
       "source": "common/platform-limits.md",
-      "bodySha256": "9cef63d08dbfc15853a12baa571bf31b1e10de8f6148bd82a1eaf3fbac3622e0",
+      "bodySha256": "1207c2e385a054c7396d783775c13952bb8f5b42b645417d2180534975a0e600",
       "sections": [
-        "# Platforms — the limits they impose, and the proof you ship for them (MANDATORY)",
-        "## 1. A platform limit is the KERNEL's number, in the KERNEL's unit — and one adapter owns it",
-        "### Testing it — an all-ASCII fixture cannot fail",
-        "## 2. A platform that is only BUILT during a release is an untested platform",
-        "### The only sanctioned narrowing is a written mapping",
-        "## Never",
-        "## Definition of Done"
+        "# Operating-system limits — probe, count bytes, one constant (MANDATORY)",
+        "## Tests"
       ]
     },
     {
@@ -286,15 +272,10 @@
     {
       "id": "common.reuse-first",
       "source": "common/reuse-first.md",
-      "bodySha256": "13cc7614c855e1dce5872f48b9b5aafdb55b6d9e1a8c03f54a340501673b0733",
+      "bodySha256": "a3386d936ba3c8ddbe97d63ffe6d6d4e10e1a573909d78e040d995918c4e06ea",
       "sections": [
-        "# Reuse First — look before you build (MANDATORY)",
-        "## The three questions, in order",
-        "### 1. Can it be reused as it is?",
-        "### 2. If it cannot be reused as it is — can it be MADE reusable?",
-        "### 3. What is the STYLE of the neighbouring code?",
-        "## Never",
-        "## Definition of Done"
+        "# Reuse first — look before you build (MANDATORY)",
+        "## Never"
       ]
     },
     {
@@ -313,7 +294,7 @@
     {
       "id": "common.scenario-tests",
       "source": "common/scenario-tests.md",
-      "bodySha256": "621f4554fa4a198b76cf0c8630872c906b25bf822a667e75b8c2bacc47e1d0ff",
+      "bodySha256": "16f3c9718bf28c220235854a30bf7855c1d0e24be03946ec425c1977f69e15db",
       "sections": [
         "# Scenario tests — every repository has a harness of its own, and every flow is in it (MANDATORY)",
         "## Why this is mandatory",
@@ -441,27 +422,21 @@
     {
       "id": "common.utc-timestamps",
       "source": "common/utc-timestamps.md",
-      "bodySha256": "c305216f455e9b04336cf1373fdf89a41985fc88ad38f7a5b65515cf3de1921c",
+      "bodySha256": "4f1fea65b7b73be13666400ff28d6e27605260a5d4c0ffc29ff9896a047e3729",
       "sections": [
-        "# UTC in the database, local time only on the frontend (MANDATORY)",
-        "## The rule",
-        "## Detecting the damage",
-        "## Rust",
-        "## Never",
-        "## Definition of Done"
+        "# UTC in storage, local time only where a person reads it (MANDATORY)"
       ]
     },
     {
       "id": "csharp.doctrine",
       "source": "csharp/doctrine.md",
-      "bodySha256": "1968e69b28248daa23fcd7b1f1307df2097b81ed9c6091518864e3d9c07d7e7a",
+      "bodySha256": "219163b27fa900e0861454fa23f57e088d44d63a40962559de3ebc2873793e27",
       "sections": [
-        "# C# doctrine — the family's code rules",
+        "# C# doctrine",
         "## 1. Language & runtime",
         "## 2. Records for data, classes for services",
         "## 3. No primitive obsession",
         "## 4. No null in business logic",
-        "### 4a. A DTO field the client omitted is NULL, whatever its initializer says (MANDATORY)",
         "## 5. Expected failures are values, not exceptions",
         "## 6. Pure functions, small methods",
         "## 7. Immutability in contracts"
@@ -470,43 +445,31 @@
     {
       "id": "csharp.dotnet-build",
       "source": "csharp/dotnet-build.md",
-      "bodySha256": "c9dd2558427c5c018f7963599386caea24fd991405e45c737332e54762f5a1f5",
+      "bodySha256": "3e6d2230b0e1b367aee20a9bbeff70bfeba6265409a2f764d43f962c1747d747",
       "sections": [
-        "# `dotnet build` — bound the worker pool, because several sessions build at once",
-        "## 1. Every .NET repository carries `Directory.Build.rsp` at its root (MANDATORY)",
-        "## 2. Every MSBuild-driven command carries `-m:N` (MANDATORY)",
-        "### What enforces it, and where it does not reach",
-        "## 3. CI overrides on the command line — never `-noautorsp` (MANDATORY)",
-        "## 4. Know the floor",
-        "## Never",
-        "## Definition of Done"
+        "# `dotnet build` — bound the worker pool, because several sessions build at once"
       ]
     },
     {
       "id": "csharp.nuget-packages",
       "source": "csharp/nuget-packages.md",
-      "bodySha256": "38dde186378cef42bc04f0aae0b8d184b68aedb01674523419cc3d9923b5f0e5",
+      "bodySha256": "5559ebe3e5abe5262616eaa3e8f6afa45cbeb8f7b5146d872ef2997deb7c79b8",
       "sections": [
-        "# NuGet packages — approval, freshness, licence",
-        "## Before adding any package",
-        "## Licence before version (MANDATORY)",
-        "## Bumping",
-        "## Prefer nothing",
-        "## Definition of Done"
+        "# NuGet packages — the C# specifics (MANDATORY)"
       ]
     },
     {
       "id": "rust.doctrine",
       "source": "rust/doctrine.md",
-      "bodySha256": "55da0d1916c8b9e1cf808d00eecd0bde74e601f4a56988cc368dec7f6380e9e8",
+      "bodySha256": "1733385fc6154fb80260cad4ce81ccc5926619283d5a820d37fee551b2b3229f",
       "sections": [
-        "# Rust doctrine — the family's code rules",
-        "## 1. Toolchain & flavors",
+        "# Rust doctrine",
+        "## 1. Toolchain and features",
         "## 2. Expected failures are values",
-        "## 3. `unwrap`/`expect` — the invariant is written beside it",
+        "## 3. `expect` states its invariant",
         "## 4. The reactor never blocks",
-        "## 5. Locks refuse, recover, and log",
-        "## 6. RAII for invariants that span phases",
+        "## 5. Locks refuse, recover and log",
+        "## 6. RAII for invariants across phases",
         "## 7. Layout and tests",
         "## 8. Comments carry the why",
         "## 9. Logging and numbers"
@@ -515,14 +478,13 @@
     {
       "id": "typescript.doctrine",
       "source": "typescript/doctrine.md",
-      "bodySha256": "527f77f0cf0486055d1558eaec7dab8fbcc6d9c8bee4ee13f4dbdd16066fc4d4",
+      "bodySha256": "b8762b7ebac456767d956436277c50f25fe5a621be77fac86203630f6b6b76b7",
       "sections": [
-        "# TypeScript — the four traps that have actually cost us",
-        "## 1. Never interpolate into a `<script>` element with `JSON.stringify` (MANDATORY)",
+        "# TypeScript doctrine",
+        "## 1. No `JSON.stringify` output inside a `<script>` element (MANDATORY)",
         "## 2. A backtick inside a template literal ends it — including inside a comment",
-        "## 3. An `as` cast is a promise to maintain a shape by hand — and it comes due silently",
-        "## 4. `tsc` emits despite errors — so a green suite can be green against stale output",
-        "## Definition of Done"
+        "## 3. An `as` cast turns off type checks",
+        "## 4. `tsc` emits despite errors — so a green suite can be green against stale output"
       ]
     }
   ]

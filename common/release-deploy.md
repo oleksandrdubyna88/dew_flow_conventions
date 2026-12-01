@@ -2,7 +2,7 @@
 id: "common.release-deploy"
 load: "conditional"
 tasks: ["release","deploy","dependencies"]
-paths: ["POST_DEPLOY.md","**/deploy/**"]
+paths: ["POST_DEPLOY.md","**/deploy/**",".github/workflows/**"]
 depends: ["common.development-workflow"]
 ---
 # Release and deploy (MANDATORY)
@@ -85,3 +85,11 @@ what you saw run, so a moving value is correct here) and a table
   with `--target <value>` it runs the items after a deploy.
 - Never mark an item verified that you did not watch run. Never send a mutating request to a live
   target. Never report a deploy as done with the file unrun.
+
+## Every shipped platform is tested on each pull request (MANDATORY)
+
+A platform that is built only in the release workflow is untested. Each binary-and-platform pair you ship runs its tests in pull-request CI.
+
+- The only allowed narrowing is a written mapping, in the workflow file next to the matrix, from each shipped binary-and-platform pair to the components tested for it. Leave a component out only if it cannot affect that binary.
+- A path filter covers every path that can affect the binary, shared code included. If it cannot, run the job with no filter.
+- Read the runner price for your own account: public repositories get macOS runners free.

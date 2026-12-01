@@ -13,7 +13,7 @@ asking in writing to be moved and another had two promoted plans absent from its
 | [`tools/promote-release.mjs`](../tools/promote-release.mjs) | The `release` ref moves only to a commit that is on `main` and whose `ci` run finished green — an absent or unfinished run is a refusal, never a pass | `node tools/promote-release.mjs <sha> [--dry-run]` (this repository only) |
 | [`tools/ownership-check.mjs`](../tools/ownership-check.mjs) | [`common/rule-ownership.md`](../common/rule-ownership.md) — no shared rule names a product, unless the name IS the instruction and says so in an `owns:` marker | `node tools/ownership-check.mjs [--warn]` (this repository only; **armed** — there is no baseline, so any undeclared product reference fails) |
 | [`tools/rule-bodies.mjs`](../tools/rule-bodies.mjs) | The other half of the body freeze — it records the body of the rules you NAME, so an edit nobody named stays a red suite | `node tools/rule-bodies.mjs` to verify, `node tools/rule-bodies.mjs --update <id>…` to record (this repository only) |
-| [`tools/selection-matrix.mjs`](../tools/selection-matrix.mjs) | The other half of what `rule-bodies.mjs` cannot see — which rules each of 165 representative scopes selects, the 22 single-read pins and the gate records: a `paths`, `tasks` or `path_tasks` edit passes the body freeze and changes what every consumer receives | `node tools/selection-matrix.mjs` to verify, `--write` to regenerate, `--bytes` for the size table (this repository only) |
+| [`tools/selection-matrix.mjs`](../tools/selection-matrix.mjs) | The other half of what `rule-bodies.mjs` cannot see — which rules each of 238 representative scopes selects, the 22 single-read pins and the gate records: a `paths`, `tasks` or `path_tasks` edit passes the body freeze and changes what every consumer receives | `node tools/selection-matrix.mjs` to verify, `--write` to regenerate, `--bytes` for the size table (this repository only) |
 | [`tools/release-distance.mjs`](../tools/release-distance.mjs) | The compensating detector: `release` is still being moved, and has not quietly stopped while every pin-check stays green | `node tools/release-distance.mjs [--warn]` (this repository only, weekly) |
 | [`tools/adapter-check.mjs`](../tools/adapter-check.mjs) | Every adapter hook `settings/` publishes is copied, wired on its own event and matcher, and byte-identical | `node .agents/conventions/tools/adapter-check.mjs` |
 | [`tools/build-flags-check.mjs`](../tools/build-flags-check.mjs) | [`csharp/dotnet-build.md`](../csharp/dotnet-build.md) — the root `Directory.Build.rsp` exists, says `-nr:false`, and no workflow suppresses it | `node .agents/conventions/tools/build-flags-check.mjs` |
@@ -40,7 +40,7 @@ is exactly what a line-anchored scan silently loses, and the JUnit reader is ass
 unreadable report INVALID rather than empty-and-green.
 
 **One implementation, not one per repository.** A copy each would mean the same rule in two languages —
-one of the four consumers is Rust — and `common/logging-serilog.md` already documents what that costs.
+one of the four consumers is Rust — and two copies drift.
 These checks read markdown rather than code, so nothing about them needs to be written twice. Node is on
 every GitHub runner, so a Rust repository pays no toolchain for it.
 
