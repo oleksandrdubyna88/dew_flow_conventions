@@ -1,7 +1,7 @@
 # PLAN — conventions cleanup: only rules, fewer tokens, less ceremony
 
-> Status: **plan only, nothing implemented yet, 2026-12-01.** Scope: all rule bodies, the subagent guard, the record
-> tools and tests that pin rule prose, this repo's README/PROJECT/module docs; then one promotion and ten bumps.
+> Status: **P1–P8 merged 2026-12-01 (#199 P1, #200 P2, #201 P3, #202 P4, #203 P6, #204 P5, #205 P8, #206 P7); P9 in review;
+> P10 waits for the owner's go.** Scope: all rule bodies, the subagent guard, the record tools and tests that pin rule prose.
 
 ## 1. Goal
 

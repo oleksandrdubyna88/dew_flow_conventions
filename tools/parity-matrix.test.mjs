@@ -276,14 +276,13 @@ export async function parityFindings({ inventory, matrix, catalog, sectionsById,
 // ---- helpers for the cases ---------------------------------------------------------------------------------------------
 
 const clone = value => structuredClone(value);
-const realSections = () => new Map(read("research/rule-bodies.json").rules.map(rule => [rule.id, rule.sections]));
 const sectionsFromCatalog = catalog => new Map(catalog.map(rule => [rule.id, sectionsOf(bodyOf(rule.text))]));
 const selectorsFor = (catalog, ids) => ids.map(id => {
   const rule = catalog.find(candidate => candidate.id === id);
   return { id, paths: [...rule.paths], path_tasks: [...rule.pathTasks], tasks: [...rule.tasks] };
 });
 const realCatalog = loadCatalog(sourceRoot);
-const realWorld = () => ({ inventory: read("research/parity-inventory.json"), matrix: read("research/parity-matrix.json"), catalog: realCatalog, sectionsById: realSections(), landedEpics: LANDED_EPICS, root: sourceRoot });
+const realWorld = () => ({ inventory: read("research/parity-inventory.json"), matrix: read("research/parity-matrix.json"), catalog: realCatalog, sectionsById: sectionsFromCatalog(realCatalog), landedEpics: LANDED_EPICS, root: sourceRoot });
 const rowOf = (world, id) => world.matrix.rows.find(row => row.inventory === id);
 const entryOf = (world, id) => world.inventory.entries.find(entry => entry.id === id);
 const named = (findings, ...patterns) => patterns.every(pattern => findings.some(finding => pattern.test(finding)));
@@ -480,7 +479,7 @@ test("mood follows the (MANDATORY) mark of the heading or of any heading above i
   const build = (mustMood, shouldMood) => ({
     inventory: { entries: ["P90", "P91"].map(id => ({ id, topic: `topic ${id}`, side: "csharp", status: "counterpart" })) },
     matrix: { rows: [row("P90", MUST_SECTION, mustMood, "common.reliability"), row("P91", SHOULD_SECTION, shouldMood, "common.testing")] },
-    catalog, sectionsById: realSections(), landedEpics: [], root: sourceRoot,
+    catalog, sectionsById: sectionsFromCatalog(realCatalog), landedEpics: [], root: sourceRoot,
   });
   assert.deepEqual(await parityFindings(build("MUST", "SHOULD")), [], "the heading inherits its MANDATORY from the H1 above it; the other has none");
   const flippedMust = await parityFindings(build("SHOULD", "SHOULD"));

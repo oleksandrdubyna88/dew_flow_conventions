@@ -254,8 +254,8 @@ and no record is written there.
 
 ## The selection baseline
 
-`path_tasks`, a new `paths` glob or a rule's `tasks` line changes what every consumer's agents receive, and the rule-body
-freeze (`research/rule-bodies.json`) cannot see it: it hashes a body after the front matter (D12 of
+`path_tasks`, a new `paths` glob or a rule's `tasks` line changes what every consumer's agents receive, and no body
+byte moves with it: a body is read after the front matter (D12 of
 `todo/PLAN_node_rule_parity.md`). `research/selection-matrix.json` is the control. `tools/selection-matrix.mjs` generates
 it and `tools/selection-matrix.test.mjs` compares it, so a hand edit and a selector change nobody regenerated for are both
 a red suite. It records, for 238 representative scopes (17 file sets x 14 tasks: `inspect`, `ui`, `gpu`, `storage`,
@@ -320,6 +320,15 @@ unpinned JavaScript scopes are split reads in the interim and improve at E4 (`gp
 32,380 B or less after E4; `storage --file src/a.mjs` about 35,565 B after E3 and about 33,300 B after E6).
 
 The caps above are enforced by `CAPS` in `tools/rules.test.mjs`, which a test compares with this section.
+
+- **Task budgets** (`TASK_BUDGETS` in `tools/rules.test.mjs`, in KiB like the 9 KiB SessionStart hook test): what a session
+  pays before it names a file, summed over `selectRules` for the task with no file. `implement` at most 76,800 B (75 KiB),
+  `test` at most 66,560 B (65 KiB), `plan` at most 71,680 B (70 KiB), `pr` at most 56,320 B (55 KiB), `policy` at most
+  102,400 B (100 KiB). A test compares this line with the constant; `node tools/selection-matrix.mjs --bytes` prints the sums.
+- **No history in a rule body** (`historyFindings` in `tools/rules.test.mjs`, D1): outside code spans and fences, a rule
+  body holds no ISO date (`2026-08-16`, also inside a timestamp or a file name) and no `Measured on`, `Measured here`,
+  `Measured twice`, `Measured N times` or `Measured <digit>`. The six `common/coai-*.md` snippets are exempt by name: they
+  stay byte-equal to the coai snippet. The story of a rule goes to the PR body or `research/`.
 
 ## Gate declarations — the schema
 
