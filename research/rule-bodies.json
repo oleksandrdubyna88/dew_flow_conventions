@@ -244,7 +244,7 @@
     {
       "id": "common.plan-change-control",
       "source": "common/plan-change-control.md",
-      "bodySha256": "14411f3ca10c70e3046d1d16093dd866a116e346e32734cdfba72d46bdb8deb1",
+      "bodySha256": "11ae75a5bdc26d8fd6cae56ced4db01859d7598986477c1ce993f902bab1740f",
       "sections": [
         "# A plan changed twice after its approval stops for a whole re-review (MANDATORY)",
         "## Why — measured",
@@ -409,10 +409,9 @@
     {
       "id": "common.subagent-models",
       "source": "common/subagent-models.md",
-      "bodySha256": "bc104aeb766be1270c0c9ec53c5e7564bc2d5727d91f217c20aa71fea603308d",
+      "bodySha256": "8ae5025e8febcbe838beb32f19f8e414c6e0e34f2b5be6242f1766bfe348c808",
       "sections": [
-        "# A subagent's agent type and model follow its role (MANDATORY)",
-        "## The role table",
+        "# A subagent's type and model follow its role (MANDATORY)",
         "## Rules",
         "## The guard"
       ]

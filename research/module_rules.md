@@ -53,10 +53,10 @@ also has a filesystem-root guard. The CLI regression was observed timing out bef
 
 ## The subagent-model rule and the guard that enforces it (2026-10-13)
 
-`common/subagent-models.md` (3 024 B) maps a subagent's role to an agent type and a model alias: scouts are `Explore`
+`common/subagent-models.md` (2 551 B) maps a subagent's role to an agent type and a model alias: scouts are `Explore`
 on `sonnet`, coders `general-purpose` on `sonnet`, judges `Plan` on `opus`, the epic split and security judgements
-`Plan` on `fable`. Its `tasks` are `plan`, `implement`, `test`, `audit` and `policy`;
-`tools/rules.test.mjs` enumerates `TASKS` and pins the selection for every task, so a new task must be placed by a person.
+`Plan` on `fable`. Its `tasks` name fourteen tasks and omit `inspect`, `ui`, `gpu` and `storage`;
+`tools/rules.test.mjs` enumerates `TASKS` and pins both halves of that split, so a new task must be placed by a person.
 `common/planning-docs.md` carries the epics-and-stories layout the rule's pipeline refers to.
 
 Where the rule is not loaded, the guard carries it. `settings/hooks/subagent-model.mjs` is a `PreToolUse` hook on

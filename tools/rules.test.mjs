@@ -200,17 +200,17 @@ test("the build-flags policy selects on solutions and the response file, and now
   for(const file of ["src/Thing.cs","src/Thing.csproj","src/thing.ts","src/main.rs"])assert.ok(!selects(file),file);
 });
 
-// The subagent-models rule is scoped by `tasks` alone, to the five tasks that launch subagents. The lists are
-// literal so that adding a task to TASKS forces a person to place it on one side.
+// The subagent-models rule is scoped by `tasks` alone: the fourteen of SPLIT_READ_TASKS. The lists are literal so
+// that adding a task to TASKS forces a person to place it on one side.
 const SPLIT_READ_TASKS=["audit","plan","implement","docs","policy","test","git","pr","release","deploy","dependencies","http","benchmark","logging"];
 const SINGLE_READ_TASKS=["inspect","ui","gpu","storage"];
-const SUBAGENT_TASKS=["plan","implement","test","audit","policy"];
 
-test("the subagent-models rule is selected for its five tasks and for none of the other thirteen",()=>{
+test("the subagent-models rule is selected for the fourteen split-read tasks and for none of the four single-read ones",()=>{
   const catalog=loadCatalog(sourceRoot);
   assert.deepEqual([...SPLIT_READ_TASKS,...SINGLE_READ_TASKS].sort(),Object.keys(TASKS).sort(),"a task was added to TASKS without being placed on one side of the split");
   const selects=task=>selectRules(catalog,[task],[]).some(rule=>rule.id==="common.subagent-models");
-  for(const task of Object.keys(TASKS))assert.equal(selects(task),SUBAGENT_TASKS.includes(task),`${task}: common.subagent-models selection`);
+  for(const task of SPLIT_READ_TASKS)assert.ok(selects(task),`${task} must select common.subagent-models`);
+  for(const task of SINGLE_READ_TASKS)assert.ok(!selects(task),`${task} must not select common.subagent-models`);
 });
 
 // The plan-change-control rule is scoped like subagent-models — tasks alone, the same fourteen — and has no `paths`:

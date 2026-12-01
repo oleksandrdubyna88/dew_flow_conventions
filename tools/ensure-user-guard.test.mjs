@@ -511,6 +511,8 @@ test('a v3 project starting after a v4 project leaves the installed v4 guard alo
 
   for (const hook of [paths.hook, v3Source]) {
     const out = launchVerdict(hook, home);
-    assert.notEqual(out?.hookSpecificOutput?.permissionDecision, 'deny', hook);
+    assert.equal(typeof out?.hookSpecificOutput?.additionalContext, 'string', hook);
+    assert.notEqual(out.hookSpecificOutput.additionalContext, '', hook);
+    assert.equal(out.hookSpecificOutput.permissionDecision, undefined, hook);
   }
 });

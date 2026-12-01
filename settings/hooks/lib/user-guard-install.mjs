@@ -36,7 +36,7 @@ const BACKUP_TAG = 'settings.json.bak-subagent-model-';
  */
 export const RELEASED_GUARD = Object.freeze({
   version: 4,
-  sha256: '2b775a0772d7c482846c5ca94ab4071d8079298c9d63edec1084bcdebfa680c3',
+  sha256: '193f97395e358661d6fc0454dfec6e424e99099c1cd3074fb0e971a5821d9d13',
 });
 
 /** The digest of a guard's text with CRLF folded to LF, so a checkout that converts line endings still matches. */

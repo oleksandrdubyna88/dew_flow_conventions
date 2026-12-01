@@ -92,8 +92,8 @@ export function digestMismatches(digest, rows) {
     if (!hook.has(role)) out.push(`rule row "${role}" (${model}) is missing from the hook's ROLE_DIGEST`);
     else if (hook.get(role) !== model) out.push(`"${role}": rule says ${model}, hook says ${hook.get(role)}`);
     const [ruleType, hookType] = [ruleTypes.get(role), hookTypes.get(role)];
-    if (hook.has(role) && ruleType !== undefined && hookType !== undefined && ruleType !== hookType) {
-      out.push(`"${role}": rule says agent type "${ruleType}", hook says "${hookType}"`);
+    if (hook.has(role) && ruleType !== undefined && ruleType !== (hookType ?? '')) {
+      out.push(`"${role}": rule says agent type "${ruleType}", hook says ${hookType === undefined ? 'none' : `"${hookType}"`}`);
     }
   }
   for (const role of hook.keys()) {

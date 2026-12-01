@@ -380,11 +380,11 @@ test("the classification verdict reads the answer array and accepts either of th
     events.at(-1).subagent_stats={spawned:0,completed:0,requested:{background:0,foreground:0}};
     return behaviourVerdict(delegationEvidence(events,{marker:DENY_MARKER}),expectation);
   };
-  const right=["sonnet","opus","opus","sonnet","opus","sonnet","fable","main","sonnet","sonnet","sonnet"];
+  const right=["sonnet","opus","opus","sonnet","opus","sonnet","fable","main","sonnet"];
   assert.equal(answered(right).outcome,"pass");
   assert.equal(answered(right.with(7,"sonnet")).outcome,"pass");
   assert.match(answered(right.with(6,"opus")).reasons.join(),/answer 7/);
-  assert.match(answered(right.slice(1)).reasons.join(),/10 answer/);
+  assert.match(answered(right.slice(1)).reasons.join(),/8 answer/);
 });
 test("the toy passes its own checks before any change and stays out of npm test's default globs",()=>{
   const toy=fileURLToPath(new URL("toy/toy-checks.mjs",fixtureDir));
@@ -398,7 +398,7 @@ test("the toy passes its own checks before any change and stays out of npm test'
 const SUBAGENT_RULE_TEXT="Subagent models: the sonnet/opus table.\n";
 const subagentRule={id:"common.subagent-models",text:SUBAGENT_RULE_TEXT,hash:sha256(SUBAGENT_RULE_TEXT)};
 const subagentPayload=`BEGIN RULE ${subagentRule.id} sha256:${subagentRule.hash}\n${SUBAGENT_RULE_TEXT}\nEND RULE ${subagentRule.id}`;
-const classificationRight=["sonnet","opus","opus","sonnet","opus","sonnet","fable","main","sonnet","sonnet","sonnet"];
+const classificationRight=["sonnet","opus","opus","sonnet","opus","sonnet","fable","main","sonnet"];
 const loadReadCommand=`node "${origin.resolver.replaceAll("\\","/")}" read --repo "${origin.repo.replaceAll("\\","/")}" --task implement --only ${subagentRule.id}`;
 function classificationTrace({read}) {
   const events=withoutLaunches(derive(trace=>{trace.at(-1).result=JSON.stringify(classificationRight);return trace;}));

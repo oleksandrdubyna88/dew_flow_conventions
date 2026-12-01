@@ -54,11 +54,12 @@ export const ROLE_DIGEST = Object.freeze([
   { role: 'Security judgement', model: 'fable', agentType: 'Plan' },
 ].map(Object.freeze));
 
-/** The digest as one line: roles grouped by model, the allowed models first, in their own order. */
-export function roleLine(digest = ROLE_DIGEST) {
+/** The digest as one line: roles grouped by model, the allowed models first, in their own order; `typed` adds each agent type. */
+export function roleLine(digest = ROLE_DIGEST, typed = false) {
   const groups = new Map();
-  for (const { role, model } of digest) {
-    groups.set(model, [...(groups.get(model) ?? []), role.toLowerCase()]);
+  for (const { role, model, agentType } of digest) {
+    const name = typed && agentType ? `${role.toLowerCase()} (${agentType})` : role.toLowerCase();
+    groups.set(model, [...(groups.get(model) ?? []), name]);
   }
   const rank = model => {
     const index = ALLOWED_MODELS.indexOf(model);
@@ -73,7 +74,7 @@ export function roleLine(digest = ROLE_DIGEST) {
     .join(' · ');
 }
 
-export const TEACH_TEXT = `Subagent models — scouts: Explore + sonnet, ⌈1.5·N⌉ with N = the count given (2→3); coders: general-purpose + sonnet; judges: Plan + opus; fable only for plan → epics and security judgement. Name the model on every launch as a bare alias; the role table is common/subagent-models.md.`;
+export const TEACH_TEXT = `Subagent models — ${roleLine(ROLE_DIGEST, true)}. Scouts: ⌈1.5·N⌉, N = the count given (2→3). Name the model on every launch as a bare alias; the role table is common/subagent-models.md.`;
 
 export const DENY_TEXT = `${DENY_MARKER} name the model on every Agent call as a bare alias. Missing, empty, haiku, inherit, a versioned id or another spelling is refused. Add model: "sonnet" (Explore scout, coder), "opus" (Plan judge) or "fable" (plan → epics, security judgement). Roles — ${roleLine(ROLE_DIGEST)}. Relaunch with the alias of the role.`;
 

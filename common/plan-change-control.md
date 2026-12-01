@@ -134,7 +134,7 @@ is never written**: it is the entries of the current epoch.
    compatible: kept; pushed, unmerged: revert commits or a fix forward, never a history rewrite; local, never pushed:
    may be dropped.
 7. **Re-split** when the epics changed: Fable, after the question consultants; Opus rewrites changed stories documents
-   when they start; the cornerstone ledger is recounted.
+   when they start.
 8. **Re-review**, then **resume**: epoch k+1's line, `open`; epoch k becomes `closed`. If scope, the Definition of Done,
    the merge conditions or the release got smaller, the record says `Narrowed: yes`, the owner approves first and the
    epoch line says `by owner`. Under policy `auto` the re-review's round — the plan round, or the interim document round

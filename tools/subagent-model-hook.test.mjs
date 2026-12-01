@@ -224,10 +224,16 @@ test('19. the marker appears in the deny reason and nowhere else', () => {
 
 test('20. the texts are bounded, one line, and derived from the one digest', () => {
   assert.ok(Buffer.byteLength(DENY_TEXT, 'utf8') <= 600);
-  assert.ok(Buffer.byteLength(TEACH_TEXT, 'utf8') <= 300);
+  assert.ok(Buffer.byteLength(TEACH_TEXT, 'utf8') <= 340);
   for (const text of [DENY_TEXT, TEACH_TEXT]) assert.ok(!/[\r\n]/.test(text));
   assert.ok(DENY_TEXT.includes(roleLine(ROLE_DIGEST)));
-  for (const token of ['Explore + sonnet', 'general-purpose + sonnet', 'Plan + opus', 'fable']) assert.ok(TEACH_TEXT.includes(token), token);
+  assert.ok(TEACH_TEXT.includes(roleLine(ROLE_DIGEST, true)));
+  for (const { role, model, agentType } of ROLE_DIGEST) {
+    assert.ok(TEACH_TEXT.includes(role.toLowerCase()), role);
+    assert.ok(TEACH_TEXT.includes(model), model);
+    if (agentType) assert.ok(TEACH_TEXT.includes(`${role.toLowerCase()} (${agentType})`), `${role} (${agentType})`);
+  }
+  assert.ok(TEACH_TEXT.includes('⌈1.5·N⌉, N = the count given (2→3)'));
   for (const token of ['model: "sonnet"', '"opus" (Plan judge)', '"fable" (plan → epics']) assert.ok(DENY_TEXT.includes(token), token);
   const line = roleLine(ROLE_DIGEST);
   for (const { role, model } of ROLE_DIGEST) {
@@ -396,6 +402,7 @@ test('33b. an "Agent type" column is read, a dash means none, and the digest mus
   assert.deepEqual(rows, [{ role: 'scout', model: 'sonnet', agentType: 'explore' }, { role: 'small edit', model: 'sonnet', agentType: '' }]);
   assert.deepEqual(digestMismatches([{ role: 'Scout', model: 'sonnet', agentType: 'Explore' }, { role: 'Small edit', model: 'sonnet', agentType: '' }], rows), []);
   assert.deepEqual(digestMismatches([{ role: 'Scout', model: 'sonnet', agentType: 'Plan' }, { role: 'Small edit', model: 'sonnet' }], rows), ['"scout": rule says agent type "explore", hook says "plan"']);
+  assert.deepEqual(digestMismatches([{ role: 'Scout', model: 'sonnet' }, { role: 'Small edit', model: 'sonnet' }], rows), ['"scout": rule says agent type "explore", hook says none']);
   assert.throws(() => parseRoleTable('| Role | Model | Agent type |\n|---|---|---|\n| Scout | sonnet |\n'), /fewer than three cells/);
 });
 
