@@ -12,7 +12,7 @@
 
 - 1.1 · 2026-11-18 · reviewer · dod — the post-deploy native-agent smoke (item 3) is run, no longer recordable as not run
 
-  Before 1.1, no entries. Finding 2 of the approving round (the promotion waits for a release in flight) was accepted in that round, before the approval. The judge's findings of the same day are folded into this plan and its rule text in the commit that records the approval; each is wording, a repaired accuracy, or a fix that only satisfies the plan as written ([common/plan-change-control.md](../common/plan-change-control.md) § *What counts as a change*, "not a change"). The one added sentence, in the feature rule, exists because that file would otherwise contradict itself under `auto`.
+  Before 1.1, no entries. Finding 2 of the approving round (the promotion waits for a release in flight) was accepted in that round, before the approval. The judge's findings of the same day are folded into this plan and its rule text in the commit that records the approval; each is wording, a repaired accuracy, or a fix that only satisfies the plan as written (`common/plan-change-control.md` (retired 2026-12-01) § *What counts as a change*, "not a change"). The one added sentence, in the feature rule, exists because that file would otherwise contradict itself under `auto`.
 
 ## Goal
 
