@@ -109,3 +109,56 @@ test("a stopped plan with a plain status is clean", t => {
   const found = lifecycle(estate(t, { "todo/PLAN_x.md": plan(STOPPED), "todo/PLAN_y.md": plan(IN_PROGRESS) }));
   assert.equal(found.status, 0, found.stdout + found.stderr);
 });
+
+// ---- the other diagnostics still fire after the ledger check went ----
+
+const IMPLEMENTED = "> Status: **IMPLEMENTED, 2026-10-28.** All of it shipped.";
+const PLAN_ONLY = "> Status: **plan only, nothing implemented yet, 2026-10-28.** Scope: x.";
+
+test("a clean estate is clean: an open plan in todo/, a promoted plan in research/, both indexed", t => {
+  const found = lifecycle(estate(t, { "todo/PLAN_a.md": plan(IN_PROGRESS), "research/PLAN_b.md": plan(IMPLEMENTED) }));
+  assert.equal(found.status, 0, found.stdout + found.stderr);
+  assert.match(found.stdout, /clean/);
+});
+
+test("a plan with no status line is a `status` finding", t => {
+  const found = lifecycle(estate(t, { "todo/PLAN_a.md": "# PLAN — a\n\nBody.\n" }));
+  assert.equal(found.status, 1, found.stdout + found.stderr);
+  assert.match(found.stderr, /^  status    todo\/PLAN_a\.md — no status line/m);
+});
+
+test("a plan in todo/ whose status says IMPLEMENTED is a `misfiled` finding", t => {
+  const found = lifecycle(estate(t, { "todo/PLAN_a.md": plan(IMPLEMENTED) }));
+  assert.equal(found.status, 1, found.stdout + found.stderr);
+  assert.match(found.stderr, /^  misfiled  todo\/PLAN_a\.md — .*belongs in research\//m);
+});
+
+test("an unstarted plan in research/ is a `misfiled` finding", t => {
+  const found = lifecycle(estate(t, { "research/PLAN_a.md": plan(PLAN_ONLY) }));
+  assert.equal(found.status, 1, found.stdout + found.stderr);
+  assert.match(found.stderr, /^  misfiled  research\/PLAN_a\.md — unstarted; it belongs in todo\//m);
+});
+
+test("a broken relative link between todo/ and research/ is a `link` finding", t => {
+  const linking = `${plan(IN_PROGRESS)}\nSee [the old one](../research/PLAN_gone.md).\n`;
+  const found = lifecycle(estate(t, { "todo/PLAN_a.md": linking }));
+  assert.equal(found.status, 1, found.stdout + found.stderr);
+  assert.match(found.stderr, /^  link      todo\/PLAN_a\.md -> \.\.\/research\/PLAN_gone\.md/m);
+});
+
+test("a todo/README.md table that differs from its folder is an `index` finding, both ways", t => {
+  const root = estate(t, { "todo/PLAN_a.md": plan(IN_PROGRESS), "todo/PLAN_b.md": plan(IN_PROGRESS) });
+  fs.writeFileSync(path.join(root, "todo/README.md"), `# todo\n\n## Currently open\n\n| Plan | What |\n|---|---|\n${row("PLAN_a.md")}\n${row("PLAN_ghost.md")}\n`);
+  const found = lifecycle(root);
+  assert.equal(found.status, 1, found.stdout + found.stderr);
+  assert.match(found.stderr, /^  index     todo\/README\.md omits PLAN_b\.md/m);
+  assert.match(found.stderr, /^  index     todo\/README\.md still lists PLAN_ghost\.md, which is not in the folder/m);
+});
+
+test("a promoted plan that research/README.md does not mention is an `index` finding", t => {
+  const root = estate(t, { "research/PLAN_b.md": plan(IMPLEMENTED) });
+  fs.writeFileSync(path.join(root, "research/README.md"), "# research\n");
+  const found = lifecycle(root);
+  assert.equal(found.status, 1, found.stdout + found.stderr);
+  assert.match(found.stderr, /^  index     research\/README\.md never mentions PLAN_b\.md/m);
+});

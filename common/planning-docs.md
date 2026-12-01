@@ -26,7 +26,7 @@ A plan holds the goal or symptom before any solution, verified `file:line` refer
 order, a test plan and a Definition of Done. Its row in `todo/README.md` is committed together with
 the plan.
 
-**Changes after approval.** After approval, write each change to scope, order or decisions as one line in the plan's `## Changes` list (an existing `## Plan changes` ledger counts as that list), so a later session can count them. At the second line, stop and re-review the whole plan — and ask the owner if the plan got smaller — before more work. A stories document writes its changes in the parent's list.
+**Changes after approval.** After approval, write each change to scope, order or decisions as one line in the plan's `## Changes` list (an existing `## Plan changes` ledger counts as that list), so a later session can count them. At the second line, stop and re-review the whole plan — and ask the owner if the plan got smaller — before more work. A stories document writes its changes in the parent's list. A finished re-review adds the line `- re-reviewed <YYYY-MM-DD>` to the list; count only the changes after the last such line.
 
 A plan stays at 15 KB or less; its status line at most two lines; its `todo/README.md` row one line.
 
