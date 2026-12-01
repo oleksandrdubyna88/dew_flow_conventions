@@ -1,7 +1,7 @@
 ---
 id: "common.one-road-in"
 load: "conditional"
-tasks: ["implement","test","audit","pr"]
+tasks: ["plan","implement","test","audit","pr","release","deploy"]
 ---
 # One road in, and observed working (MANDATORY)
 

@@ -75,7 +75,7 @@
     {
       "id": "common.coding-style",
       "source": "common/coding-style.md",
-      "bodySha256": "102271550c3ee0d28e873003fc03878755f3afef386364ea74929c2c13ed2d17",
+      "bodySha256": "3a9f6a7ddb20404a3347bf8ba43f4bafd6ac454414871edf02d0c543b3b6ecdc",
       "sections": [
         "# Coding style"
       ]
@@ -121,7 +121,7 @@
     {
       "id": "common.git-workflow",
       "source": "common/git-workflow.md",
-      "bodySha256": "98305377f465e2c61731af0e80cf36ed355bab409a1c1219f7d034b987548861",
+      "bodySha256": "0ff470de99885edd79abfed3888e0aa8f9ae129d8977cb1bd20bc430e5908710",
       "sections": [
         "# Git Workflow",
         "## Commit your OWN work, and only after it is verified (MANDATORY)",
@@ -178,7 +178,7 @@
     {
       "id": "common.knowledge-base",
       "source": "common/knowledge-base.md",
-      "bodySha256": "ba015ec609220ff581b9379436f7b290d4b58493f6b188e48c4b6e647f81354b",
+      "bodySha256": "0c14a8c97e1f1f79d878a231bd9ec14a235cac3d411e00e88ebcb77b84d8da1c",
       "sections": [
         "# Knowledge base — `research/` describes the system as it is (MANDATORY)"
       ]
@@ -362,7 +362,7 @@
     {
       "id": "common.rule-ownership",
       "source": "common/rule-ownership.md",
-      "bodySha256": "5dc1b8e57218e30b9df1c023a586537b3a24b4bde8bd1ae1ea9fa4a5067a2759",
+      "bodySha256": "5cbed9873e6555befc457920b855bfce9bfd17246d2339234bc677d2c8ae2058",
       "sections": [
         "# A shared rule names no product (MANDATORY)",
         "## The test, and it takes one second",
@@ -415,7 +415,7 @@
     {
       "id": "common.task-lifecycle",
       "source": "common/task-lifecycle.md",
-      "bodySha256": "452872ff6188d6d2a94bccde434c84f7cb02d33a7474960badf410422b71895f",
+      "bodySha256": "1fba8b956abb74527719538a1e1000f35f27db06a973af409ee690fcfa44ca42",
       "sections": [
         "# A task is a worktree, a branch, a pull request and a delivery (MANDATORY)",
         "## 1. One task, one worktree, one branch",

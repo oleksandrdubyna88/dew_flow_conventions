@@ -13,6 +13,7 @@ load: "always"
   [reliability.md](reliability.md). UI text is friendly; server logs carry the detail.
 - **Input.** Validate at the system boundary, before use. Never trust external data (API responses, user
   input, files). An unknown name fails and lists the legal values — no silent fallback.
+- **Readable and cohesive.** Clear names; high cohesion, low coupling; fail fast with a clear message.
 - **No hardcoded values.** Use constants or configuration.
 - **User-facing text is English**: CLI output, API messages, UI, commit messages, documentation.
 - **Absent is not zero.** A value that could not be measured shows as `—` and carries a "known" flag; a total

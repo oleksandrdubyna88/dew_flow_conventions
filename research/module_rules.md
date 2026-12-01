@@ -324,6 +324,15 @@ each held under it.
 | E5, E6 | the gated mechanics rules (`lifecycle`, `logging`, `testing`, `definition-of-done`) | measured and recorded, no single-read cap | split reads only |
 | E3 to E6 | the core | at most 15,355 B | every scope: the core is in all of them |
 
+**After E3, before E4 — the interim budget.** E3 adds prose and selectors before E4 moves the trap sections out, so the 22
+pins are held against that catalog too (E2 assumed merged, the core unchanged until E5, `utc-timestamps.md` unchanged until
+E6). In the order of the pin list, in bytes: `inspect` 24,207 · 28,840 · about 29,840 · 30,366 · 27,507 · at most 27,507 ·
+about 25,207 · 30,366 · 30,366; `ui` 26,420 · 29,720 · at most 29,720 · about 27,420; `gpu` 27,680 · 32,313 · 30,980 · at
+most 30,980 · about 28,680; `storage` 29,406 · at most 32,706 · at most 32,706 · about 30,406. The `storage` pins leave 62 B of
+headroom until E6 moves about 1,100 B out of `utc-timestamps.md`; that is why the `.npmrc` rule is capped at 3,300 B. The
+unpinned JavaScript scopes are split reads in the interim and improve at E4 (`gpu --file src/a.mjs` about 33,839 B after E3,
+32,380 B or less after E4; `storage --file src/a.mjs` about 35,565 B after E3 and about 33,300 B after E6).
+
 The caps above are enforced by `CAPS` in `tools/rules.test.mjs`, which a test compares with this section.
 
 ## Gate declarations — the schema
@@ -348,6 +357,12 @@ requirement or an applicability the plan changed on purpose). `provenanceFinding
 reason, and `caseFindings` holds the cases to the definition in the previous sections: at least one case that selects the
 rule, for a gated rule a negative with a matching file and every task outside the gate and a negative with a task inside the
 gate and no matching file, for an ungated mirror a negative with no matching file.
+
+The plan already approves five declarations, each written by the epic named, and nothing else is declared: the two
+`definition-of-done` files and the two `boundaries` files (E4 and E4/E6 — the plan's section 4.4), and
+`typescript/testing.md` (E4, ledger entry 3.1). The new mechanics files are declared by the epics that create them:
+`typescript/lifecycle.md` by E5, `typescript/logging.md` and `typescript/utc-timestamps.md` by E6. Every other gated file
+mirrors the `tasks:` line of the rule its requirement came from.
 
 ## The parity matrix
 

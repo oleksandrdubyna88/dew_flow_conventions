@@ -12,6 +12,7 @@ load: "always"
 - **Session start:** read `research/architecture.md` and the relevant module doc before you change anything.
 - **When a change alters behaviour, an interface, an entity or a dependency:** in the same task, update the module
   doc (and `architecture.md` when modules or repositories interact differently) and its Mermaid diagrams, which
-  must render; then run the plan completion check of [planning-docs.md](planning-docs.md).
+  must render.
+- **After every change:** run the plan completion check of [planning-docs.md](planning-docs.md).
 - **Before you answer:** check that the code and the diagrams agree, and fix a mismatch first.
 - **When you shorten any text** (a rule, a note, a changelog line), keep its qualifiers: [rule-ownership.md](rule-ownership.md) § Shortening a rule.

@@ -13,16 +13,20 @@ procedure: its rules govern, not those of the repository the session opened in.
 
 ## Editing discipline (MANDATORY)
 
-- Edit shared rules here only. A consumer never copies one; its own rules go in `.agents/rules` as `local.*`.
+- Edit shared rules here only. A consumer never copies one; its own rules go in `.agents/rules` as `local.*`. Runtime
+  settings stay in their host configuration; never copy a policy body into both hosts' trees.
 - `main` is closed here and in every consumer that protects it: branch + PR, rebase or squash. Verify reviewer
   comments, then fix or answer them before the merge ([pull-requests.md](common/pull-requests.md)).
 - Automated reports (CodeRabbit, SonarCloud, Dependabot, secret and code scanning) go to zero: verify, fix, or
   answer with a reason ([automated-checks.md](common/automated-checks.md)).
 - The rule-change author owns the rollout. `release` is the approved pin: a commit on `main` reaches nobody until
-  it is promoted, then each consumer gets a bump PR with validation and rollback recorded.
+  it is promoted, then each consumer gets a bump PR with validation and rollback recorded; urgent fixes use the same
+  explicit pin update.
 - Promote with `gh workflow run promote-release.yml --ref main -f "sha=$SHA" -f reason="…"`: a 40-character sha on
   `main` with a green `ci`; dispatch against `main`; `reason` is required (422 without it).
-- Rollback is a forward release: revert on `main`, promote the revert. Never rewind `release`.
+- Rollback is a forward release: revert on `main`, promote the revert. Never rewind `release`. `release` is protected
+  against rewind and delete, but a hand-push of a CI-green, never-merged sha is still possible;
+  `tools/release-distance.mjs` fails weekly past 40 commits or 30 days.
 - `pin-check` reads the pin from HEAD, so commit the bump before you run it. It fails while a pin is not at the tip
   of the ref it tracks (`submodule.<name>.branch`); `LOCAL OVERRIDE` is cured by
   `git config --unset submodule.<name>.branch`.
@@ -53,3 +57,7 @@ A new repository joins with one `git submodule add` ([ROLLOUT.md](ROLLOUT.md)).
 - `load-instructions.mjs` runs the resolver `read --task inspect` at session start; without the submodule it reports
   loading INCOMPLETE and exits 0. The real task still needs its own `explain` and `read`.
 - `build-flags.mjs` refuses a `dotnet build` that does not bound its MSBuild workers.
+- Preserve existing settings during migration; copying permissions into Codex TOML does not give the same controls;
+  never overwrite user, global or managed settings.
+- An unmigrated consumer still uses its committed `CLAUDE.md` and `.claude/rules/` tree: read those until its
+  migration lands, and do not run neutral-layout commands there.

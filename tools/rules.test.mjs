@@ -675,7 +675,9 @@ test("the SessionStart hook's success output in this repository is at most 9 KiB
   const home=ownedDir(t,"session-start-home");
   const result=spawnSync(process.execPath,[path.join(sourceRoot,"settings/hooks/load-instructions.mjs")],{
     cwd:sourceRoot,input:"{}",encoding:"utf8",timeout:60000,
-    env:{...process.env,HOME:home,USERPROFILE:home,CLAUDE_PROJECT_DIR:sourceRoot,AGENT_MODELS_MOD:"off"}});
+    env:{...process.env,HOME:home,USERPROFILE:home,CLAUDE_PROJECT_DIR:sourceRoot,AGENT_MODELS_MOD:"off",
+      // a temp HOME has no safe.directory: a checkout owned by another user must not read as INCOMPLETE
+      GIT_CONFIG_COUNT:"1",GIT_CONFIG_KEY_0:"safe.directory",GIT_CONFIG_VALUE_0:"*"}});
   assert.equal(result.status,0,result.stderr);
   assert.doesNotMatch(result.stdout,/INCOMPLETE/);
   const bytes=Buffer.byteLength(result.stdout,"utf8");

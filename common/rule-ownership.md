@@ -127,7 +127,8 @@ form is nearly always a product reference and the indefinite form is always gene
 
 ## Shortening a rule
 
-A summary drops the caveat first, and the short form then reads as permission.
+When any text is restated shorter (a rule, a note, a changelog line, a docblock, a `research/` update), the caveat
+goes first, and the short form then reads as permission.
 
 - Keep the qualifier over the example.
 - Name no version, sha, count or path that moves; point at the command that gives the current value.

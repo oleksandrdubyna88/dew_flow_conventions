@@ -20,7 +20,7 @@ someone else's half-finished change and burying it in a message about yours.
 repository it was OPENED in, and commits are made to the repository the files live in — which in
 this family is routinely a different one. If this file is not in your context, read it from the tree
 you are about to commit to (`.agents/conventions/common/git-workflow.md`) before staging anything.
-See [the README](../README.md) — *Which rules a session actually has*.
+See [ENTRY.md](../ENTRY.md).
 
 **Two obligations, and they are not negotiable separately.**
 
