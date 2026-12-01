@@ -35,8 +35,8 @@ const BACKUP_TAG = 'settings.json.bak-subagent-model-';
  * is no sandbox: a repository with hostile hooks already runs code in its own sessions.
  */
 export const RELEASED_GUARD = Object.freeze({
-  version: 3,
-  sha256: '13e13d5f6df35f4a18e8b3098afd4a80dc9308f82f8d734f23ccb943538aef12',
+  version: 4,
+  sha256: '2b775a0772d7c482846c5ca94ab4071d8079298c9d63edec1084bcdebfa680c3',
 });
 
 /** The digest of a guard's text with CRLF folded to LF, so a checkout that converts line endings still matches. */

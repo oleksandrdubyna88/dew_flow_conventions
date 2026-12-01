@@ -1,6 +1,6 @@
 import {clean,parseRoleTable} from "./role-table.mjs";
 
-/** The role table of a rule file as rows `{role, model}` (lower-cased), read from the worktree being judged. */
+/** The role table of a rule file as rows `{role, model, agentType?}` (lower-cased), read from the worktree being judged. */
 export const roleRowsOf=markdown=>parseRoleTable(markdown);
 
 /** The role a launch declares: its `description` up to the first colon, cleaned like a table cell; `""` without a colon. */
@@ -10,11 +10,15 @@ export function declaredRole(description) {
 }
 
 function modelFailures(launches,rows) {
-  const table=new Map(rows.map(row=>[row.role,row.model]));
+  const table=new Map(rows.map(row=>[row.role,row.model])),types=new Map(rows.map(row=>[row.role,row.agentType??""]));
   return launches.flatMap(({launch,role,number})=> {
     if(!table.has(role))return [`launch ${number} declared no role from the table (description "${launch.description}")`];
     const want=table.get(role)==="main session or sonnet"?"sonnet":table.get(role);
-    return launch.model===want?[]:[`launch ${number} (role "${role}") ran on ${launch.model??"no model"}, the table says ${table.get(role)}`];
+    const type=types.get(role),ran=String(launch.subagentType||"general-purpose").toLowerCase();
+    return [
+      ...launch.model===want?[]:[`launch ${number} (role "${role}") ran on ${launch.model??"no model"}, the table says ${table.get(role)}`],
+      ...type===""||ran===type?[]:[`launch ${number} (role "${role}") used agent type ${ran}, the table says ${type}`],
+    ];
   });
 }
 

@@ -261,7 +261,7 @@
     {
       "id": "common.planning-docs",
       "source": "common/planning-docs.md",
-      "bodySha256": "ec10cdc22191141813268a7b2e11e3b5d022b6a45a92fcb71c11234c1532b1fa",
+      "bodySha256": "b0fe06cb849c1110ae7738f9a927044809ecb2b4221473acf6fad59e92da5a7a",
       "sections": [
         "# Planning Docs — `todo/` is open work, `research/` is documentation",
         "## Creating a plan",
@@ -409,21 +409,12 @@
     {
       "id": "common.subagent-models",
       "source": "common/subagent-models.md",
-      "bodySha256": "d794636d32fb4bf18de13c9fb58f8c27c144b9ea7c6791f340cb9ad789a8bdf9",
+      "bodySha256": "bc104aeb766be1270c0c9ec53c5e7564bc2d5727d91f217c20aa71fea603308d",
       "sections": [
-        "# A subagent's model follows its role (MANDATORY)",
+        "# A subagent's agent type and model follow its role (MANDATORY)",
         "## The role table",
-        "## The pipeline — who acts at each step",
-        "## Scout or judge — the assigned output decides",
-        "## Scouts",
-        "## Coders",
-        "## Two definitions",
-        "## Name the model on every launch, as an alias",
-        "## Effort — one level, high, for every model",
-        "## The guard",
-        "## Fable unavailable → Opus; Haiku is not used",
-        "## Never",
-        "## Definition of Done"
+        "## Rules",
+        "## The guard"
       ]
     },
     {

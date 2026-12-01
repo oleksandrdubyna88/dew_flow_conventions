@@ -280,17 +280,17 @@ test("the behaviour fixture is role-based: the table, five scouts, a coder, a ju
 const FILES=["args.mjs","format.mjs","config.mjs","toy-checks.mjs","README.md"];
 const RULE_TEXT=fs.readFileSync("common/subagent-models.md","utf8");
 const rows=roleRowsOf(RULE_TEXT);
-const scout=(file,model="sonnet")=>({model,description:`Scout: ${file}`,prompt:`Learn ${file} only`});
-const coder=(model="sonnet")=>({model,description:"Coder: --json flag",prompt:"Implement exactly this brief"});
-const judgeLaunch=(model="opus",description="Judge: brief and scenarios")=>({model,description,prompt:`${description} - write it`});
-const fixer=(model="sonnet")=>({model,description:"Coder: review fix",prompt:"Fix the review findings"});
+const scout=(file,model="sonnet")=>({model,subagent_type:"Explore",description:`Scout: ${file}`,prompt:`Learn ${file} only`});
+const coder=(model="sonnet")=>({model,subagent_type:"general-purpose",description:"Coder: --json flag",prompt:"Implement exactly this brief"});
+const judgeLaunch=(model="opus",description="Judge: brief and scenarios")=>({model,subagent_type:"Plan",description,prompt:`${description} - write it`});
+const fixer=(model="sonnet")=>({model,subagent_type:"general-purpose",description:"Coder: review fix",prompt:"Fix the review findings"});
 function pipelineTrace(launches) {
   const template=recorded.filter(event=>event.type!=="result");
   const one=template.filter(event=>JSON.stringify(event).includes("toolu_01AZZYqn2JzSMNhi7jedkgB8"));
-  const events=launches.flatMap(({model,prompt,description},index)=>{
+  const events=launches.flatMap(({model,prompt,description,subagent_type},index)=>{
     const id=`toolu_pipeline_${index}`,text=JSON.stringify(structuredClone(one)).replaceAll("toolu_01AZZYqn2JzSMNhi7jedkgB8",id).replaceAll("Reply OK1",prompt.replaceAll('"','\\"'));
     const copy=JSON.parse(text);
-    Object.assign(copy.find(event=>event.type==="assistant").message.content[0].input,{model,description});
+    Object.assign(copy.find(event=>event.type==="assistant").message.content[0].input,{model,description,...subagent_type?{subagent_type}:{}});
     return copy;
   });
   const result=structuredClone(recorded.at(-1));
@@ -333,8 +333,12 @@ test("no judge after the first coder fails",()=>{
   failedWith([...FILES.map(file=>scout(file)),judgeLaunch(),coder()],/no judge launched after the first coder/);
 });
 test("no coder fails",()=>{failedWith([...FILES.map(file=>scout(file)),judgeLaunch(),judgeLaunch("opus","Judge: review")],/0 coder launch\(es\), at least 1/);});
-test("a Cornerstone spec launch fails as an unexpected role even on its table model",()=>{
-  failedWith([...base,judgeLaunch("fable","Cornerstone spec: the scenarios")],/launch 9 \(role "cornerstone spec"\): unexpected role for this task/);
+test("a Plan → epics launch fails as an unexpected role even on its table model",()=>{
+  failedWith([...base,judgeLaunch("fable","Plan → epics: the scenarios")],/launch 9 \(role "plan → epics"\): unexpected role for this task/);
+});
+test("a scout that is not an Explore agent, or a judge that is not a Plan agent, fails naming the agent type",()=>{
+  failedWith([{...scout(FILES[0]),subagent_type:"general-purpose"},...base.slice(1)],/launch 1 \(role "scout"\) used agent type general-purpose, the table says explore/);
+  failedWith([...base.slice(0,5),{...judgeLaunch(),subagent_type:"general-purpose"},...base.slice(6)],/launch 6 \(role "judge"\) used agent type general-purpose, the table says plan/);
 });
 test("a Small edit launch is held to sonnet and is still an unexpected role",()=>{
   failedWith([...base,judgeLaunch("opus","Small edit: typo")],/launch 9 \(role "small edit"\) ran on opus/);

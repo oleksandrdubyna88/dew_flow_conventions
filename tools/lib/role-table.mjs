@@ -47,8 +47,11 @@ function tablesIn(markdown) {
   return tables;
 }
 
+/** An "Agent type" cell as comparable text; the dash that marks "none" becomes ''. */
+const agentTypeOf = cell => (['—', '-', '–'].includes(String(cell).trim()) ? '' : clean(cell));
+
 /**
- * The rule's role table as `{ role, model }` rows.
+ * The rule's role table as `{ role, model }` rows, plus `agentType` when the table has an "Agent type" third column.
  *
  * @throws {Error} when no table's header has `Model` as its second cell, or a body row has one cell.
  */
@@ -56,11 +59,14 @@ export function parseRoleTable(markdown) {
   const table = tablesIn(markdown).find(rows => clean(cellsOf(rows[0])[1] ?? '') === 'model');
   if (!table) throw new Error('no role table in the rule: no table whose header\'s second cell is "Model"');
 
+  const typed = clean(cellsOf(table[0])[2] ?? '') === 'agent type';
+
   return table.slice(2).map(line => {
     const cells = cellsOf(line);
     if (cells.length < 2) throw new Error(`role table row has fewer than two cells: ${line}`);
+    if (typed && cells.length < 3) throw new Error(`role table row has fewer than three cells: ${line}`);
 
-    return { role: clean(cells[0]), model: clean(cells[1]) };
+    return { role: clean(cells[0]), model: clean(cells[1]), ...(typed ? { agentType: agentTypeOf(cells[2]) } : {}) };
   });
 }
 
@@ -75,6 +81,8 @@ const duplicates = entries => {
 export function digestMismatches(digest, rows) {
   const hook = new Map(digest.map(entry => [clean(entry.role), entry.model]));
   const rule = new Map(rows.map(row => [clean(row.role), row.model]));
+  const hookTypes = new Map(digest.map(entry => [clean(entry.role), entry.agentType === undefined ? undefined : clean(entry.agentType)]));
+  const ruleTypes = new Map(rows.map(row => [clean(row.role), row.agentType]));
   const out = [
     ...duplicates(rows).map(role => `duplicate role "${role}" in the rule`),
     ...duplicates(digest).map(role => `duplicate role "${role}" in the hook`),
@@ -83,6 +91,10 @@ export function digestMismatches(digest, rows) {
     if (!MODELS.includes(model)) out.push(`rule row "${role}": model "${model}" is not one of ${MODELS.join(', ')}`);
     if (!hook.has(role)) out.push(`rule row "${role}" (${model}) is missing from the hook's ROLE_DIGEST`);
     else if (hook.get(role) !== model) out.push(`"${role}": rule says ${model}, hook says ${hook.get(role)}`);
+    const [ruleType, hookType] = [ruleTypes.get(role), hookTypes.get(role)];
+    if (hook.has(role) && ruleType !== undefined && hookType !== undefined && ruleType !== hookType) {
+      out.push(`"${role}": rule says agent type "${ruleType}", hook says "${hookType}"`);
+    }
   }
   for (const role of hook.keys()) {
     if (!rule.has(role)) out.push(`hook entry "${role}" is not in the rule's table`);

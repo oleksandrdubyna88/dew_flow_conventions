@@ -466,3 +466,51 @@ test('a version-only difference says so, instead of two equal digests', t => {
   const r = ensureUserGuard({ home: s.home, source: s.source, env: {}, released: { ...RELEASED_GUARD, version: RELEASED_GUARD.version + 1 } });
   assert.match(r.line, new RegExp(`version ${RELEASED_GUARD.version}, released version ${RELEASED_GUARD.version + 1}`));
 });
+
+// ---- two repositories on different releases share one home: a v3 project never downgrades a v4 install ----
+const GUARD_V3 = path.join(path.dirname(fileURLToPath(import.meta.url)), 'fixtures', 'guard-v3', 'subagent-model.mjs');
+const EXPLORE_LAUNCH = JSON.stringify({ tool_name: 'Agent', tool_input: { subagent_type: 'Explore', model: 'sonnet', prompt: 'x' } });
+
+/** The verdict a hook file gives for one launch: its parsed output, `null` for silence. */
+function launchVerdict(hookFile, home) {
+  const run = spawnSync(process.execPath, [hookFile], {
+    encoding: 'utf8', input: EXPLORE_LAUNCH,
+    env: { ...process.env, HOME: home, USERPROFILE: home, SUBAGENT_MODEL_GUARD: '' },
+  });
+  assert.equal(run.status, 0, run.stderr);
+
+  return run.stdout.trim() === '' ? null : JSON.parse(run.stdout);
+}
+
+test('a v3 project starting after a v4 project leaves the installed v4 guard alone, and both hooks allow a named launch', t => {
+  const root = ownedDir(t, 'guard-v3-v4');
+  const home = path.join(root, 'home');
+  fs.mkdirSync(home);
+  const projectSource = name => {
+    const source = path.join(root, name, '.claude', 'hooks', 'subagent-model.mjs');
+    fs.mkdirSync(path.dirname(source), { recursive: true });
+
+    return source;
+  };
+  const v4Source = projectSource('project-v4');
+  fs.copyFileSync(REAL_GUARD, v4Source);
+  const v3Source = projectSource('project-v3');
+  fs.copyFileSync(GUARD_V3, v3Source);
+  assert.equal(guardVersion(fs.readFileSync(v3Source, 'utf8')), 3);
+  const v3Released = { version: 3, sha256: guardDigest(fs.readFileSync(v3Source, 'utf8')) };
+  const paths = targets(home);
+
+  const first = ensureUserGuard({ home, source: v4Source, env: {} });
+  assert.equal(first.action, 'installed', first.line);
+  assert.equal(guardVersion(fs.readFileSync(paths.hook, 'utf8')), RELEASED_GUARD.version);
+  const installed = fs.readFileSync(paths.hook);
+
+  const second = ensureUserGuard({ home, source: v3Source, env: {}, released: v3Released });
+  assert.equal(second.action, 'newer', second.line);
+  assert.deepEqual(fs.readFileSync(paths.hook), installed);
+
+  for (const hook of [paths.hook, v3Source]) {
+    const out = launchVerdict(hook, home);
+    assert.notEqual(out?.hookSpecificOutput?.permissionDecision, 'deny', hook);
+  }
+});
