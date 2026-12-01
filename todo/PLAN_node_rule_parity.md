@@ -12,7 +12,7 @@
 > new `tools/strictness-check.mjs` with a TypeScript and a .NET half), the documents that describe them, one `release`
 > promotion and the bump pull requests of the consumers. It changes no consumer's code. The `## Plan changes` ledger
 > opened at the plan round of 2026-10-31, whose verdict was `proceed`
-> ([plan-change-control.md](../common/plan-change-control.md); the round is recorded in § 13); the PR #94 review of the
+> (`plan-change-control.md` (retired 2026-12-01); the round is recorded in § 13); the PR #94 review of the
 > same day is entries 1.1–1.5 and the stop (§ 14); the re-review's revision of the whole plan — the epoch 2 baseline,
 > consult `58f05c75` — is § 15, its review round (the interim path, `mcp__coai__review_document`, verdict `proceed`,
 > six findings accepted as baseline) is § 16; epoch 2 closed at its second change (§ 17); epoch 3 closed at its second
@@ -1131,7 +1131,7 @@ with no entry — the findings are the baseline).
 ## 14. PR #94 review (CodeRabbit, 2026-10-31) — six comments, the decisions, and the stop
 
 The plan was pushed as `d986710` and opened as PR #94; CodeRabbit left six comments, all valid, accepted the same day.
-Under [plan-change-control.md](../common/plan-change-control.md) a review finding accepted after approval that changes
+Under `plan-change-control.md` (retired 2026-12-01) a review finding accepted after approval that changes
 a planned step counts on the day it is accepted, independent causes count one each even in one review round, and the
 second stops the plan. Five of the six change a contract, an approach, a story or the scope; one repairs a range. So the
 ledger carries entries 1.1–1.5, the state is `stopped`, and the status paragraph says so. All six edits are applied in
@@ -1172,7 +1172,7 @@ ledger entries**. Nothing is cut; every change below adds an obligation, which i
 ## 16. Epoch 2 review round (2026-10-31, the interim path) — six findings, the baseline, and the resume
 
 `mcp__coai__review_document` over `e055974` with the plan as `documentPath` (the interim path of
-[plan-change-control.md](../common/plan-change-control.md) § *Reviewing the revised plan*): verdict **`proceed`**, six
+`plan-change-control.md` (retired 2026-12-01) § *Reviewing the revised plan*): verdict **`proceed`**, six
 findings, all accepted and applied as the re-review baseline — not entries. Step 8 of the full stop then resumed the
 plan: epoch 1 `closed`, epoch 2 `open` at 0 changes, `Narrowed: no` judged against the gate-approved baseline
 `ac798a0` with its in-round findings `d986710`.
