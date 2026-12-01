@@ -1,0 +1,16 @@
+# Copy into the consumer's .github/dependabot.yml: merge the `updates:` entry below into the file's own list
+# (keep one `version: 2`). Dependabot's `gitsubmodule` ecosystem follows the `branch = release` line in
+# .gitmodules, so it opens a bump PR each time a person promotes a new `release`. The PR is merged by
+# conventions-autobump.yml when its guard passes and the consumer's own checks are green.
+version: 2
+updates:
+  - package-ecosystem: gitsubmodule
+    directory: "/"
+    schedule:
+      interval: daily
+    # Only the conventions mount. A code submodule keeps its own, deliberate bump.
+    allow:
+      - dependency-name: ".agents/conventions"
+    # Keeps the PR title valid for a conventional-commit check.
+    commit-message:
+      prefix: "chore(rules)"

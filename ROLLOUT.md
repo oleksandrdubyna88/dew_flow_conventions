@@ -162,3 +162,23 @@ the tool cannot rewrite are listed with their owner changes). A code-pin change 
 of a migration — it needs its own justification, its own build and its own pull request. A loader refusing a
 consumer's legacy mount triggers triage, not an automatic migration. The pinned-by rule in the README governs pin
 bumps, not migration order (the shared-rules plan, re-review of 2026-11-09).
+
+## Automatic pin updates
+
+Dependabot opens the bump PR; a workflow merges it when a guard and the consumer's own CI agree. A consumer adds
+this once, from [tools/templates/](tools/templates/):
+
+1. `conventions-dependabot.yml` — merge its `updates:` entry into `.github/dependabot.yml`. The `gitsubmodule`
+   ecosystem follows `branch = release` in `.gitmodules`, daily, for `.agents/conventions` only.
+2. `conventions-autobump.yml` — copy to `.github/workflows/`. For the bot's PR it runs
+   [tools/pin-bump-guard.mjs](tools/pin-bump-guard.mjs) and then `gh pr merge --auto --squash`. The guard allows only:
+   author `dependabot[bot]`; a diff of exactly the mount; a gitlink on both sides; the new pin equal to the current
+   `release` tip; a forward move. The workflow fetches the guard from the `release` tip, never from the PR's own pin.
+3. `conventions-pin-schedule.yml` — copy to `.github/workflows/`. A weekly (and manual) strict `pin-check`.
+4. Ordinary PR CI runs `node .agents/conventions/tools/pin-check.mjs --warn`: a lagging pin is reported, and only the
+   scheduled run fails on it.
+5. Repository settings: "Allow auto-merge" on, and branch protection requires the consumer's own checks. Auto-merge
+   waits for them, so a red CI never merges.
+
+A person is still needed when a bump's CI is red — for example a hook copy that `adapter-check` finds out of date, or
+a test that reads rule text. The rule author fixes that bump PR; the guard never merges around a red check.

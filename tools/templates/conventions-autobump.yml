@@ -1,0 +1,58 @@
+# Copy to the consumer's .github/workflows/conventions-autobump.yml.
+#
+# Turns on auto-merge for Dependabot's conventions bump PR, and only when the guard passes. Auto-merge itself
+# waits for the consumer's REQUIRED checks, so a red CI never merges: the repository setting "Allow auto-merge"
+# must be on, and branch protection must require the consumer's own checks.
+#
+# The guard (tools/pin-bump-guard.mjs) allows: author dependabot[bot]; a diff of exactly the mount; a gitlink
+# in both trees; the new gitlink equal to the conventions `release` tip; a forward move. It never reads the
+# network, so this workflow passes the facts in.
+name: conventions-autobump
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  autobump:
+    if: github.actor == 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          submodules: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Decide and enable auto-merge
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_URL: ${{ github.event.pull_request.html_url }}
+          AUTHOR: ${{ github.event.pull_request.user.login }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          MOUNT: .agents/conventions
+          CONVENTIONS: oleksandrdubyna88/dew_flow_conventions
+        run: |
+          set -euo pipefail
+          # The merge base, so a base branch that moved on does not look like part of the PR's diff.
+          BASE=$(git merge-base "$BASE_SHA" "$HEAD_SHA")
+          OLD=$(git rev-parse "$BASE:$MOUNT")
+          NEW=$(git rev-parse "$HEAD_SHA:$MOUNT")
+          TIP=$(git ls-remote "https://github.com/$CONVENTIONS.git" refs/heads/release | cut -f1)
+          # Forward, side branch or rewind: GitHub's own answer for old...new in the public conventions repository.
+          STATUS=$(gh api "repos/$CONVENTIONS/compare/$OLD...$NEW" --jq .status)
+          # The guard comes from the release tip, NEVER from the PR's new gitlink: a crafted sha could serve a
+          # guard that always says OK. `release` is a protected ref, and the guard also requires NEW == TIP.
+          [[ "$TIP" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::cannot read the release tip"; exit 1; }
+          curl -fsSL "https://raw.githubusercontent.com/$CONVENTIONS/$TIP/tools/pin-bump-guard.mjs" -o "$RUNNER_TEMP/guard.mjs"
+          if node "$RUNNER_TEMP/guard.mjs" --author "$AUTHOR" --base "$BASE" --head "$HEAD_SHA" \
+               --path "$MOUNT" --release-tip "$TIP" --compare-status "$STATUS"; then
+            gh pr merge --auto --squash "$PR_URL"
+          else
+            echo "::notice::guard said no; this bump needs a person"
+          fi

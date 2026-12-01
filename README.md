@@ -20,8 +20,8 @@ procedure: its rules govern, not those of the repository the session opened in.
 - Automated reports (CodeRabbit, SonarCloud, Dependabot, secret and code scanning) go to zero: verify, fix, or
   answer with a reason ([pull-requests.md](common/pull-requests.md) § *Automated reports go to zero*).
 - The rule-change author owns the rollout. `release` is the approved pin: a commit on `main` reaches nobody until
-  it is promoted, then each consumer gets a bump PR with validation and rollback recorded; urgent fixes use the same
-  explicit pin update.
+  it is promoted. Promotion reaches consumers through Dependabot bump PRs that auto-merge on green; a red one is the
+  rule author's to fix ([ROLLOUT.md](ROLLOUT.md) § Automatic pin updates). Urgent fixes use the same pin update.
 - Promote with `gh workflow run promote-release.yml --ref main -f "sha=$SHA" -f reason="…"`: a 40-character sha on
   `main` with a green `ci`; dispatch against `main`; `reason` is required (422 without it).
 - Rollback is a forward release: revert on `main`, promote the revert. Never rewind `release`. `release` is protected
