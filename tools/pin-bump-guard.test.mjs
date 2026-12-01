@@ -256,3 +256,12 @@ test("the scheduled workflow runs pin-check strictly, weekly and on demand", () 
   assert.ok(runs.includes("node .agents/conventions/tools/pin-check.mjs"));
   assert.ok(!runs.some(r => r.includes("--warn")));
 });
+
+test("a --path that is not a plain relative path is refused before git sees it", () => {
+  for (const bad of ["-c", "../x", "/abs", "a/../b"]) {
+    const r = spawnSync(process.execPath, [tool, "--author", "dependabot[bot]", "--base", "a".repeat(40), "--head", "b".repeat(40),
+      "--release-tip", "c".repeat(40), "--compare-status", "ahead", `--path=${bad}`], { encoding: "utf8" });
+    assert.equal(r.status, 1, bad);
+    assert.match(r.stderr, /--path must be a plain relative path/, bad);
+  }
+});

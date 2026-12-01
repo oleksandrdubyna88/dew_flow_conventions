@@ -111,12 +111,19 @@ function main(argv) {
 
   const missing = ["author", "base", "head", "release-tip", "compare-status"].filter(k => !values[k]);
   if (missing.length > 0) {
-    console.error(`pin-bump-guard: NOT OK — missing ${missing.map(k => `--${k}`).join(", ")}; the workflow must pass every fact.`);
+    const flags = missing.map(k => "--" + k).join(", ");
+    console.error(`pin-bump-guard: NOT OK — missing ${flags}; the workflow must pass every fact.`);
     return 1;
   }
   const bad = ["base", "head", "release-tip", "old"].filter(k => values[k] !== undefined && !SHA.test(values[k]));
   if (bad.length > 0) {
-    console.error(`pin-bump-guard: NOT OK — ${bad.map(k => `--${k}`).join(", ")} must be a 40-character lowercase sha.`);
+    const flags = bad.map(k => "--" + k).join(", ");
+    console.error(`pin-bump-guard: NOT OK — ${flags} must be a 40-character lowercase sha.`);
+    return 1;
+  }
+  // The mount path reaches git only after `--`, and must be a plain relative path: no option, no `..`, no absolute path.
+  if (!/^[A-Za-z0-9_.][A-Za-z0-9_./-]*$/.test(values.path) || values.path.split("/").includes("..")) {
+    console.error("pin-bump-guard: NOT OK — --path must be a plain relative path inside the repository.");
     return 1;
   }
 
