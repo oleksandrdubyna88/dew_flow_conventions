@@ -125,8 +125,7 @@ for a remote forward the server's copies govern and the client's are ignored. A 
 So: for a delegated option, either **observe the effect** (on a real counterpart, once, and record the
 measurement beside the code) or **describe the code as sending a request** rather than as providing a
 protection. Ask what would look different if the option did nothing — if the answer is "nothing", the
-test is about your intentions. See [security.md](security.md) — *A measure you have not OBSERVED
-working is a comment*.
+test is about your intentions. See [one-road-in.md](one-road-in.md) — *A delegated control is a request until observed*.
 
 ## A test that repeats a list the code also holds will not notice the third entry
 
@@ -152,8 +151,8 @@ everything else instead of being softened for all of them because of one.
 
 > For a defect that is a CLASS rather than an instance — an escaper skipped at some of its sites, a
 > path built unsafely in more places than anyone remembered — the enumeration comes BEFORE the fix,
-> and the scan it produces stays behind as a test. That rule and its counted evidence live in
-> [security.md](security.md) — *A measure applied at SOME of its sites*.
+> and the scan it produces stays behind as a test. That rule lives in
+> [one-road-in.md](one-road-in.md).
 
 ## A structural test that matches nothing passes forever
 

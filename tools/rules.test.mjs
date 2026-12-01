@@ -668,3 +668,18 @@ syncBuiltinESMExports();
   assert.doesNotMatch(result.stdout+result.stderr,/EPERM/);
   assert.equal(result.status,0,result.stdout+result.stderr);
 });
+
+// What a session starts with is paid for in every session: the success output of the SessionStart hook in this repository
+// stays under 9 KiB and never says loading was incomplete.
+test("the SessionStart hook's success output in this repository is at most 9 KiB and not INCOMPLETE",t=>{
+  const home=ownedDir(t,"session-start-home");
+  const result=spawnSync(process.execPath,[path.join(sourceRoot,"settings/hooks/load-instructions.mjs")],{
+    cwd:sourceRoot,input:"{}",encoding:"utf8",timeout:60000,
+    env:{...process.env,HOME:home,USERPROFILE:home,CLAUDE_PROJECT_DIR:sourceRoot,AGENT_MODELS_MOD:"off",
+      // a temp HOME has no safe.directory: a checkout owned by another user must not read as INCOMPLETE
+      GIT_CONFIG_COUNT:"1",GIT_CONFIG_KEY_0:"safe.directory",GIT_CONFIG_VALUE_0:"*"}});
+  assert.equal(result.status,0,result.stderr);
+  assert.doesNotMatch(result.stdout,/INCOMPLETE/);
+  const bytes=Buffer.byteLength(result.stdout,"utf8");
+  assert.ok(bytes<=9*1024,`the session start output is ${bytes} B; the allowance is ${9*1024} B`);
+});

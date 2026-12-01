@@ -14,8 +14,8 @@ paths: ["common/*.md","csharp/*.md","rust/*.md","typescript/*.md"]
 > one daemon; a citation went stale the first time somebody renamed the class it pointed at; and four
 > hand-maintained copies of the same list of repositories sat in four different files.
 >
-> This extends [knowledge-base.md](knowledge-base.md) § *Shortening a rule drops the caveat*, whose
-> last bullet already says it: **name no version, sha, count or path that moves**. A repository name
+> This extends § *Shortening a rule* below, which
+> already says it: **name no version, sha, count or path that moves**. A repository name
 > moves exactly the way a sha does — repositories are renamed, split, archived and added — so a rule
 > that names one is a rule somebody must edit when something it does not govern changes.
 
@@ -51,9 +51,8 @@ code. What goes: the repository, the path, the line. The date is what keeps the 
 [reliability.md](reliability.md) says the same for its own citations: they are evidence **as of a
 date**, never live pointers, and "correcting" one into today's code is not an improvement.
 
-This is already the house style where it was got right. [task-lifecycle.md](task-lifecycle.md) lists
-four incidents from a single day and names no repository; [reuse-first.md](reuse-first.md) records a
-process launcher that nearly got a third copy without saying whose. Both read as instructions rather
+This is already the house style where it was got right. [reuse-first.md](reuse-first.md) records a
+process launcher that nearly got a third copy without saying whose. It reads as an instruction rather
 than as somebody else's changelog.
 
 ## Where product-specific material goes instead
@@ -125,6 +124,18 @@ of [`tools/ownership-check.mjs`](../tools/ownership-check.mjs) — a `dew_flow_*
 behind `the`, `its` or `our`. The determiner is the signal: measured over this corpus, the definite
 form is nearly always a product reference and the indefinite form is always generic, which is why
 *"a sidecar process"* is legal prose and *"the sidecar"* is a finding.
+
+## Shortening a rule
+
+When any text is restated shorter (a rule, a note, a changelog line, a docblock, a `research/` update), the caveat
+goes first, and the short form then reads as permission.
+
+- Keep the qualifier over the example.
+- Name no version, sha, count or path that moves; point at the command that gives the current value.
+- Read the short form as someone who never saw the long one. If they can follow it into the failure
+  the original prevented, it is wrong.
+- Deleting a note as "redundant with the rule" is a claim to check: confirm the rule carries every
+  caveat the note did.
 
 ## Never
 
