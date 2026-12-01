@@ -7,8 +7,8 @@ depends: ["common.reuse-first"]
 # Development workflow
 
 1. **Research and reuse first.** Look in this repository ([reuse-first.md](reuse-first.md)), then
-   GitHub code search (`gh search code`), vendor docs and package registries (NuGet:
-   [../csharp/nuget-packages.md](../csharp/nuget-packages.md)). Prefer a proven approach to new code.
+   GitHub code search (`gh search code`), vendor docs and package registries. Prefer a proven approach to new code. A new or bumped
+   dependency needs its licence and publisher checked first ([dependencies.md](dependencies.md)).
 2. **Plan** non-trivial work in `todo/` ([planning-docs.md](planning-docs.md)).
 3. **TDD:** a failing test first, then the code, then refactor ([testing.md](testing.md)).
 4. **Review:** re-read the full diff before you commit. Fix correctness and security first, then

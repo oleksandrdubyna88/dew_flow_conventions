@@ -40,7 +40,7 @@ is exactly what a line-anchored scan silently loses, and the JUnit reader is ass
 unreadable report INVALID rather than empty-and-green.
 
 **One implementation, not one per repository.** A copy each would mean the same rule in two languages —
-one of the four consumers is Rust — and `common/logging-serilog.md` already documents what that costs.
+one of the four consumers is Rust — and two copies drift.
 These checks read markdown rather than code, so nothing about them needs to be written twice. Node is on
 every GitHub runner, so a Rust repository pays no toolchain for it.
 

@@ -10,7 +10,7 @@
  *
  * ONE implementation for the whole family, living beside the rule it enforces. The alternative was a copy
  * per repository — and one of the four is Rust, so that would have meant the same rule in two languages,
- * which is the drift `common/logging-serilog.md` already documents the cost of. This check reads MARKDOWN,
+ * which is how two copies drift. This check reads MARKDOWN,
  * not code, so nothing about it needs to be written twice.
  *
  * Run from a repository root:

@@ -122,9 +122,8 @@ that goes red on the day it lands teaches people to switch it off.
 ## Never
 
 - Never call a suite a scenario harness when it replaces the subject with a double. It tests the double.
-- Never write the harness in a second language because it is quicker to script — that is the drift
-  [logging-serilog.md](logging-serilog.md) already documents the cost of, in a place where a compile error
-  is the only warning you get.
+- Never write the harness in a second language because it is quicker to script — that is how two copies
+  drift, in a place where a compile error is the only warning you get.
 - Never keep a harness, a fixture or a run command outside git.
 - Never let `research/module_tests.md` claim coverage the catalogue cannot point at — an entry marked
   covered names its test, or it is not covered.

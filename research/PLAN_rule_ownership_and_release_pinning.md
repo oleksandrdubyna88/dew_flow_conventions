@@ -99,7 +99,7 @@ Two files have gone further and are single-product manuals mounted in six reposi
 - [`common/coai-review-gate.md`](../common/coai-review-gate.md) — 91 lines of one product's MCP API
   (`mcp__coai__open`, the verdict machine, the panel switches). Its `tasks` list is the broadest here,
   so it loads for nearly every task in all six repositories.
-- [`common/gpu-lease.md`](../common/gpu-lease.md) — one repository's daemon, its script path, its
+- `common/gpu-lease.md` (retired; no lease daemon) — one repository's daemon, its script path, its
   `POST /api/gpu/lease` endpoint, its exit code 75.
 
 And in three places the product name **is** the instruction, so deleting it leaves the rule unusable

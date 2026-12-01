@@ -150,9 +150,11 @@ test("the tool prints the bytes table and refuses an unknown argument with usage
   assert.match(usage.stderr, /usage/i);
 });
 
-test("the selection matrix carries no gate declaration at E1", () => {
-  assert.deepEqual(parsed().gates, {});
-  assert.deepEqual(GATES, {});
+test("the selection matrix records the five gates of the path-selected core rules", () => {
+  const ids = ["common.dependencies", "common.durable-status", "common.logging-serilog", "common.platform-limits", "common.utc-timestamps"];
+  assert.deepEqual(Object.keys(parsed().gates).sort(), ids);
+  assert.deepEqual(Object.keys(GATES).sort(), ids);
+  assert.deepEqual(parsed().gates, JSON.parse(JSON.stringify(GATES)));
 });
 
 test("every gate record of the tool passes the provenance and the case checks on the real catalog", () => {
