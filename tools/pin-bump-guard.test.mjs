@@ -199,7 +199,7 @@ test("the guard runs as one downloaded file, away from tools/lib", t => {
 
 const template = name => fs.readFileSync(path.join(here, "templates", name), "utf8");
 
-test("the dependabot entry follows the conventions mount only, with the rule prefix", () => {
+test("the dependabot entry follows the conventions mount only, with the rule prefix and no cooldown", () => {
   const doc = parse(template("conventions-dependabot.yml"));
   const [entry] = doc.updates;
   assert.equal(entry["package-ecosystem"], "gitsubmodule");
@@ -207,6 +207,7 @@ test("the dependabot entry follows the conventions mount only, with the rule pre
   assert.equal(entry.schedule.interval, "daily");
   assert.deepEqual(entry.allow, [{ "dependency-name": ".agents/conventions" }]);
   assert.equal(entry["commit-message"].prefix, "chore(rules)");
+  assert.deepEqual(entry.cooldown.exclude, [".agents/conventions"], "the mount skips Dependabot's default cooldown");
 });
 
 test("the scheduled workflow runs pin-check strictly, weekly and on demand", () => {
