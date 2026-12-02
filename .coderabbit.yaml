@@ -23,7 +23,7 @@ reviews:
       instructions: |
         These are rules loaded into agent sessions across the dew_flow family. They hold rules only.
         Review for: a rule that contradicts another rule; dated incidents, measurements, migration notes
-        or other history in a rule body (todo/PLAN_conventions_cleanup.md D1 — flag it); a rule that
+        or other history in a rule body (research/PLAN_conventions_cleanup.md D1 — flag it); a rule that
         names a file, flag or tool that does not exist in the family; a requirement removed without being
         listed as dropped or moved in the PR description. A rule change is not complete without the
         consumer pin bumps (README.md, Editing discipline); say so if the PR description does not
