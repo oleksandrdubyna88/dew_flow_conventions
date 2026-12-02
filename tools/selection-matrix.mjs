@@ -60,7 +60,7 @@ const SPLIT = {
 };
 // src/Program.cs repeats the src/x.cs read and exists to record the logging gate's path; it is not one of the 22 pins.
 const PROGRAM_CS = "fits one read, but it is not one of the 22 pins: the file set records the path of common.logging-serilog (P8)";
-// The file set added by the cleanup plan (todo/PLAN_conventions_cleanup.md, P6): it fits one read in the four single-read tasks,
+// The file set added by the cleanup plan (research/PLAN_conventions_cleanup.md, P6): it fits one read in the four single-read tasks,
 // but the 22 pins are fixed, so these four scopes are recorded off the list with that reason.
 const LATE_SET = "tools/janitor.sh + tools/run-tests.mjs + research/RESULTS_x.md";
 const LATE_NOTE = "a file set added after the 22 pins were fixed, so unpinned (cleanup plan P6)";

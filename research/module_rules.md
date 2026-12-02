@@ -209,7 +209,7 @@ is shared with the host. `CLAUDE_CONFIG_DIR` is not read: the step writes under 
 
 ## Plan change control (ledger rule and check retired)
 
-Retired 2026-12-01 by `todo/PLAN_conventions_cleanup.md` P5 (owner decision Q3). `common/plan-change-control.md`,
+Retired 2026-12-01 by `research/PLAN_conventions_cleanup.md` P5 (owner decision Q3). `common/plan-change-control.md`,
 `tools/lib/plan-ledger.mjs` and the `changes` class of `tools/plan-lifecycle.mjs` are gone. The control is two sentences
 in `common/planning-docs.md` § *A plan*: each change after approval is one line in the plan's `## Changes` list, and the
 second line stops the plan for a whole re-review. `STOP_PHRASE` (`stopped for re-review`) stays in `plan-lifecycle.mjs`

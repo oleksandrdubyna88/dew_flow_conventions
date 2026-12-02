@@ -1,7 +1,7 @@
 # PLAN — conventions cleanup: only rules, fewer tokens, less ceremony
 
-> Status: **P1–P8 merged 2026-12-01 (#199 P1, #200 P2, #201 P3, #202 P4, #203 P6, #204 P5, #205 P8, #206 P7); P9 in review;
-> P10 waits for the owner's go.** Scope: all rule bodies, the subagent guard, the record tools and tests that pin rule prose.
+> Status: **IMPLEMENTED, 2026-12-02.** P1–P9 merged (#199–#207), P10 promoted twice (`a7a08b5`, `198fc67`) and
+> bumped in all ten consumers with automatic Dependabot pin updates installed; deviations and follow-ups at the end.
 
 ## 1. Goal
 
@@ -198,3 +198,33 @@ The options as asked:
 - Q3 plan change control (ledger + checker, 13 KB in 14 tasks) — drop to one sentence / keep.
 - Q4 the 50-line small-edit bound — "one file, small" / keep exact.
 - Q5 the release (P10) — go now / after review.
+
+## Deviations
+
+- P10 became P10a (pin-bump guard, `pin-check --warn`, templates; #209), P10c (the autobump decision as a reusable
+  workflow called `@release`, consumers keep a stub; #210) and P10b (the bumps). The first template judged every
+  Dependabot PR as a conventions bump — found in the first consumer bump (mcp), fixed before any repo required it.
+- Budgets are KiB, as the session-start hook test already read "KB"; `implement` is 75,966 B against 76,800 B.
+- The bounded smoke run of § 7 (`tools/smoke-rules.mjs` with one Explore scout, one Plan judge, one coder) was NOT run:
+  it is a paid run and is left for the owner (follow-ups). Evidence in its place: the session that did this work launched
+  Explore scouts on Sonnet, Plan judges on Opus and general-purpose coders on Sonnet per the new table, and the judges
+  read the rule files their briefs named.
+- The automation was checked live: a non-conventions Dependabot PR passed `autobump / decide` with "not a conventions
+  bump" (mcp #90). The first real conventions bump PR is the end-to-end check of auto-merge (token rights on a Dependabot
+  `pull_request` run are documented, not yet observed).
+- Measured result: `implement` 322.7 → 76.0 KB, `test` 315.3 → 57.4 KB, `plan` 164.9 → 49.3 KB, `pr` 189.8 → 40.9 KB,
+  `policy` 287.0 → 36.7 KB, session start 25.6 → 8.7 KB; coai's reviewer rule tier 65,336 → 24,486 characters.
+
+## Follow-ups for the owner
+
+| Item | Where | What is needed |
+|---|---|---|
+| Required `autobump / decide` and "Allow auto-merge" | mods, wsl_care (rulesets) | a ruleset edit — owner's go (rulesets need it) |
+| No branch protection, so no auto-merge | vscode_kit, r9700, rag_qln (private, free plan) | protection (rag_qln needs Pro or public) or keep merging Dependabot's conventions PRs by hand |
+| A release that changes a hook | every consumer | Dependabot moves only the pin; `adapter-check` goes red until someone copies `settings/hooks/` — a hook-sync design (e.g. settings pointing at the mount) is open |
+| Stale code pins | rag_qln (`external/dew_flow_mcp`, `external/dew_flow_benchmark`) | a code-pin bump with its build; the weekly strict pin-check fails until then |
+| coai v1 tool names in the six coai rule bodies | coai repo (Q1-C) | coai updates its snippet text |
+| Old open Dependabot PRs in the protected repos | mcp, sidecar, benchmark, creds, coai | they get the new required check on their next rebase |
+| `RuleFiles.DefaultBudgetBytes` = 93,301 | coai | may be lowered now that the tier is 24,486 characters |
+| The bounded behaviour smoke run of § 7 | this repo | `node tools/smoke-rules.mjs` with an Explore scout, a Plan judge and a coder — a paid run, owner's go |
+| Timing tests 22b/22c of `raw-temp-baseline.test.mjs` | this repo | fail under heavy machine load; pass alone |

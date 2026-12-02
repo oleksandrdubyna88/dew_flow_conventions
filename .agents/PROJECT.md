@@ -12,4 +12,4 @@ submodule; consumers must use a clean pinned submodule. Editing discipline, cons
 - Shared rules are advisory; runtime permissions and host instructions keep their priority. Validate behaviour in
   a bounded smoke run, never from loader output.
 - Do not fold the unrelated product-audit backlog into a rule-delivery change.
-- Active work: `todo/PLAN_conventions_cleanup.md`.
+- Open work: `todo/README.md`. The last cleanup and its follow-ups: `research/PLAN_conventions_cleanup.md`.

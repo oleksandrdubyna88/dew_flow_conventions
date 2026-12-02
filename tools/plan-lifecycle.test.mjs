@@ -5,7 +5,7 @@
  * forgets, because the parent already has its row.
  *
  * The second half proves that a plan stopped for a re-review is not reported as finished. The change-ledger check
- * retired 2026-12-01 (todo/PLAN_conventions_cleanup.md P5); the stop phrase stays for `isFullyDone`.
+ * retired 2026-12-01 (research/PLAN_conventions_cleanup.md P5); the stop phrase stays for `isFullyDone`.
  */
 
 import { test } from "node:test";

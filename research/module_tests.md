@@ -1124,7 +1124,7 @@ taught to ignore is a hole with a comment over it.
 
 ## The change ledger and its rule (retired)
 
-Retired 2026-12-01 by `todo/PLAN_conventions_cleanup.md` P5. `tools/plan-ledger.test.mjs` and
+Retired 2026-12-01 by `research/PLAN_conventions_cleanup.md` P5. `tools/plan-ledger.test.mjs` and
 `tools/plan-change-rule.test.mjs` are deleted, the three plan-change selection cases of `tools/rules.test.mjs` are
 removed, and `tools/plan-lifecycle.test.mjs` keeps only the index case and the stop-phrase cases (a stopped plan is not
 reported as finished; the phrase lifts the totality verdict only; it counts only in the status block's first paragraph).
