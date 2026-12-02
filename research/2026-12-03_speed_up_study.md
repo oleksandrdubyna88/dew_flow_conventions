@@ -41,8 +41,9 @@ changes, why quality holds, and what to measure. The owner picks what to start.
 - The slow jobs are single serial jobs: connect_other_ais "Windows · mcp" (about 39–43 m) and "macOS · mcp ·
   server · bench" (about 33–40 m); amd_r9700 "tests · static · leftovers · plans" (about 31–34 m); creds
   "extension · typecheck · test · package" (about 22–24 m).
-- With a 30-minute run, every extra push costs about 30 minutes. In connect_other_ais and creds, 30 % of PRs had
-  a failed run and the median PR has 6–9 commits.
+- With a 30-minute run, every extra push costs about 30 minutes. In connect_other_ais and creds, up to 31 % and up
+  to 35 % of PRs had a failed run (31 of 100, 30 of 86; upper bounds, as above), and the median PR has 6–9
+  commits.
 - Review rework is heavy only where CodeRabbit comments (conventions, connect_other_ais, creds).
 - The long p90 tails (5.5 days, 18 hours) are not explained by the wait after CI: the idle time after the last CI
   run has a p90 of only 19–38 minutes. So the days went before or between CI runs (open work, many pushes, or a
@@ -60,9 +61,12 @@ From [PLAN_conventions_cleanup.md](PLAN_conventions_cleanup.md) § Evidence (45 
 
 ### 2.3 Rollout of a convention change
 
-Manual promotion came 2 m to 1 h 46 m after the merge. The consumer bump PRs then came 4–6 hours later (daily
-Dependabot run), and each merged 3 m to 1 h after it opened. The 3-day Dependabot cooldown is already fixed
-(#212).
+Manual promotion came 2 m to 1 h 46 m after the merge. The consumer bump PRs then came with the daily Dependabot
+run, and each merged 3 m to 1 h after it opened. Full interval from the merge on main to a merged consumer pin,
+for the consumers measured: 198fc67 — 3 h 57 m (mods) and about 5 h 45 m (wsl_care, vscode_kit, amd_r9700);
+40fe0c8 — 2 h 05 m (benchmark), 5 h 08 m (mods), 7 h 08 m (amd_r9700). The other seven consumers had no merged
+40fe0c8 pin about 17 hours after the merge (their daily runs had not come yet, and the GitHub Actions outage of
+2026-12-02 fell in that time). The 3-day Dependabot cooldown is already fixed (#212).
 
 ## 3. The mandatory steps that cost the most
 
@@ -127,7 +131,7 @@ Each proposal keeps every check that finds real defects. It removes waiting, dup
 | P6 | **Standing owner rules for mechanical items:** verified bot pin-bump and lockfile PRs are outside the 3-PR cap (at most one per consumer); the agent may resolve threads on its own PR after it answered them, and delete its own merged branches | branch protection and required CI still decide the merge; the cap still limits human work in flight | owner exceptions per week; pin lag; merge time of human PRs |
 | P7 | **Flaky jobs get an owner and a deadline:** the job stays required while its root cause is fixed. Until then one re-run per PR is allowed and logged (job, PR, date); a second red blocks the merge. A job leaves the required set only when another required check covers the same behaviour, and the owner agrees — never a silent re-run | no defect-finding job stops gating without a replacement | flaky re-runs per week; time from first flake to root-cause fix |
 | P8 | **Fewer duplicate steps:** the plan-state check only in CI (drop the other two triggers); test evidence written once in the PR text, with the summary linking to it | the same check and the same evidence remain | ceremony share of tool time (baseline 10.5 % / 17.4 %) |
-| P9 | **Batched promotion** with one representative consumer check before the promotion, instead of promoting every green commit | keeps the release boundary. The representative check is an early warning only; every consumer is still protected by its own required CI on its bump PR, which must be green before that consumer takes the pin, so an incompatibility unique to another consumer stops at that consumer | merge-to-consumer-pin time (baseline 4–6 h); consumer bump PRs that go red after a promotion |
+| P9 | **Batched promotion** with one representative consumer check before the promotion, instead of promoting every green commit | keeps the release boundary. The representative check is an early warning only; every consumer is still protected by its own required CI on its bump PR, which must be green before that consumer takes the pin, so an incompatibility unique to another consumer stops at that consumer | merge-to-consumer-pin time (baseline in § 2.3: 2–7 h for the consumers measured, more than 17 h for the rest); consumer bump PRs that go red after a promotion |
 
 **Not proposed, because they lower quality:** slow OS jobs only on main or only on a label; an automatic pass at
 round three; promotion of every green commit; dropping the own-reviewer layer for every change.
