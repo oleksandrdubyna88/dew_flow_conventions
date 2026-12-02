@@ -170,7 +170,7 @@ this once, from [tools/templates/](tools/templates/):
 
 1. `conventions-dependabot.yml` — merge its `updates:` entry into `.github/dependabot.yml`. The `gitsubmodule`
    ecosystem follows `branch = release` in `.gitmodules`, daily, for `.agents/conventions` only. Its `cooldown`
-   `exclude` keeps the mount out of Dependabot's default 3-day wait, so the bump PR comes the same day.
+   `exclude` keeps the mount out of Dependabot's default 3-day wait, so the bump PR comes with the next daily run.
 2. `conventions-autobump.yml` — copy once to `.github/workflows/`. It is a stub: one job `autobump` that calls the
    reusable workflow [.github/workflows/conventions-autobump.yml](.github/workflows/conventions-autobump.yml) of this
    repository at `@release`. The logic therefore follows `release`, and a fix reaches every consumer with the next
