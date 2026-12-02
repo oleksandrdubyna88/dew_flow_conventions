@@ -205,9 +205,13 @@ The options as asked:
   workflow called `@release`, consumers keep a stub; #210) and P10b (the bumps). The first template judged every
   Dependabot PR as a conventions bump — found in the first consumer bump (mcp), fixed before any repo required it.
 - Budgets are KiB, as the session-start hook test already read "KB"; `implement` is 75,966 B against 76,800 B.
-- The behaviour smoke run of § 7 was not run as a paid agent run; checked live instead: a non-conventions Dependabot PR
-  passed `autobump / decide` with "not a conventions bump" (mcp #90). The first real conventions bump PR is the
-  end-to-end check of auto-merge (token rights on a Dependabot `pull_request` run are documented, not yet observed).
+- The bounded smoke run of § 7 (`tools/smoke-rules.mjs` with one Explore scout, one Plan judge, one coder) was NOT run:
+  it is a paid run and is left for the owner (follow-ups). Evidence in its place: the session that did this work launched
+  Explore scouts on Sonnet, Plan judges on Opus and general-purpose coders on Sonnet per the new table, and the judges
+  read the rule files their briefs named.
+- The automation was checked live: a non-conventions Dependabot PR passed `autobump / decide` with "not a conventions
+  bump" (mcp #90). The first real conventions bump PR is the end-to-end check of auto-merge (token rights on a Dependabot
+  `pull_request` run are documented, not yet observed).
 - Measured result: `implement` 322.7 → 76.0 KB, `test` 315.3 → 57.4 KB, `plan` 164.9 → 49.3 KB, `pr` 189.8 → 40.9 KB,
   `policy` 287.0 → 36.7 KB, session start 25.6 → 8.7 KB; coai's reviewer rule tier 65,336 → 24,486 characters.
 
@@ -222,4 +226,5 @@ The options as asked:
 | coai v1 tool names in the six coai rule bodies | coai repo (Q1-C) | coai updates its snippet text |
 | Old open Dependabot PRs in the protected repos | mcp, sidecar, benchmark, creds, coai | they get the new required check on their next rebase |
 | `RuleFiles.DefaultBudgetBytes` = 93,301 | coai | may be lowered now that the tier is 24,486 characters |
+| The bounded behaviour smoke run of § 7 | this repo | `node tools/smoke-rules.mjs` with an Explore scout, a Plan judge and a coder — a paid run, owner's go |
 | Timing tests 22b/22c of `raw-temp-baseline.test.mjs` | this repo | fail under heavy machine load; pass alone |
