@@ -593,27 +593,45 @@ test("21d. the argument errors: --baseline-shrinks needs --base; --base and --al
 
 // 22 — the unused entries are indexed once (code gate 7, 13) -------------------------------------------------------------------
 
-test("22. matching is linear: 40,000 entries are taken in well under a few seconds", (t) => {
+// Linear, not quadratic: the time for n items against the time for n / 4, the best of three runs each. The machine's
+// load slows both alike, so the RATIO states the guarantee — about 4 when linear, about 16 when every item walks the rest —
+// where a fixed number of milliseconds failed on a busy machine.
+const LINEAR_GROWTH = 8;
+function growth(run, n) {
+  const best = (size) => Math.min(...[0, 1, 2].map(() => {
+    const started = performance.now();
+    run(size);
+    return performance.now() - started;
+  }));
+  const small = best(n / 4);
+  return best(n) / small;
+}
+
+test("22. matching is linear: 40,000 entries take about four times as long as 10,000", (t) => {
   const { repo } = fixture(t);
-  const entries = Array.from({ length: 40000 }, (_, index) => entry(A, `line ${index}`, index + 1));
-  const applier = createApplier({ scopes: [{ root: ROOT, proof: PROOF, guard: "node" }], entries }, repo, FILE, new Set([PROOF]));
-  const started = performance.now();
-  for (let index = 39999; index >= 0; index -= 1) assert.equal(applier.take(A, sha(`line ${index}`)), true);
-  assert.equal(applier.finalFindings().length, 0);
-  assert.ok(performance.now() - started < 3000, "a scan of every entry for every hit would take far longer");
+  const run = (n) => {
+    const entries = Array.from({ length: n }, (_, index) => entry(A, `line ${index}`, index + 1));
+    const applier = createApplier({ scopes: [{ root: ROOT, proof: PROOF, guard: "node" }], entries }, repo, FILE, new Set([PROOF]));
+    for (let index = n - 1; index >= 0; index -= 1) assert.equal(applier.take(A, sha(`line ${index}`)), true);
+    assert.equal(applier.finalFindings().length, 0);
+  };
+  const ratio = growth(run, 40000);
+  assert.ok(ratio < LINEAR_GROWTH, `4x the entries took ${ratio.toFixed(1)}x the time; a scan of every entry for every hit grows about 16x`);
 });
 
 // 22b — many entries under ONE key (code round 2 8, 9, 13) ----------------------------------------------------------------------
 
-test("22b. matching is linear under ONE key too: 150,000 entries of one site are indexed and taken in a couple of seconds", (t) => {
+test("22b. matching is linear under ONE key too: 150,000 entries of one site take about four times as long as 37,500", (t) => {
   const { repo } = fixture(t);
-  const entries = Array.from({ length: 150000 }, (_, index) => entry(A, L3, index + 1));
-  const started = performance.now();
-  const applier = createApplier({ scopes: [{ root: ROOT, proof: PROOF, guard: "node" }], entries }, repo, FILE, new Set([PROOF]));
-  for (let index = 0; index < 150000; index += 1) assert.equal(applier.take(A, sha(L3)), true);
-  assert.equal(applier.take(A, sha(L3)), false, "one more hit than entries is not passed");
-  assert.equal(applier.finalFindings().length, 0);
-  assert.ok(performance.now() - started < 2500, "copying the list of one key for every entry would take many times longer");
+  const run = (n) => {
+    const entries = Array.from({ length: n }, (_, index) => entry(A, L3, index + 1));
+    const applier = createApplier({ scopes: [{ root: ROOT, proof: PROOF, guard: "node" }], entries }, repo, FILE, new Set([PROOF]));
+    for (let index = 0; index < n; index += 1) assert.equal(applier.take(A, sha(L3)), true);
+    assert.equal(applier.take(A, sha(L3)), false, "one more hit than entries is not passed");
+    assert.equal(applier.finalFindings().length, 0);
+  };
+  const ratio = growth(run, 150000);
+  assert.ok(ratio < LINEAR_GROWTH, `4x the entries took ${ratio.toFixed(1)}x the time; copying the list of one key for every entry grows about 16x`);
 });
 
 // 19b — a vanished file is reported, never a crash (code round 2 5) ----------------------------------------------------------------
@@ -922,14 +940,16 @@ test("36. the absence of a file is looked at once per run, however many entries 
 
 // 22c — many scopes (epoch-2 code 6) ---------------------------------------------------------------------------------------------
 
-test("22c. matching stays linear with many scopes: 20,000 scopes and 20,000 entries are attributed in well under a second [epoch-2 code 6]", (t) => {
+test("22c. matching stays linear with many scopes: 20,000 scopes and entries take about four times as long as 5,000 [epoch-2 code 6]", (t) => {
   const { repo } = fixture(t);
-  const scopes = Array.from({ length: 20000 }, (_, index) => ({ root: `r${index}/`, proof: `r${index}/x.test.mjs`, guard: "node" }));
-  const entries = Array.from({ length: 20000 }, (_, index) => entry(`r${index}/x.test.mjs`, L3, 1));
-  const started = performance.now();
-  const findings = createApplier({ scopes, entries }, repo, FILE, new Set()).finalFindings();
-  assert.equal(findings.length, 20000, "every proof is missing (a finding per scope)");
-  assert.ok(performance.now() - started < 1000, "a filter and a sort of every scope for every entry would take many times longer");
+  const run = (n) => {
+    const scopes = Array.from({ length: n }, (_, index) => ({ root: `r${index}/`, proof: `r${index}/x.test.mjs`, guard: "node" }));
+    const entries = Array.from({ length: n }, (_, index) => entry(`r${index}/x.test.mjs`, L3, 1));
+    const findings = createApplier({ scopes, entries }, repo, FILE, new Set()).finalFindings();
+    assert.equal(findings.length, n, "every proof is missing (a finding per scope)");
+  };
+  const ratio = growth(run, 20000);
+  assert.ok(ratio < LINEAR_GROWTH, `4x the scopes took ${ratio.toFixed(1)}x the time; a filter and a sort of every scope for every entry grows about 16x`);
 });
 
 // 38 ---------------------------------------------------------------------------------------------------------------------------
