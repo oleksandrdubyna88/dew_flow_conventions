@@ -143,7 +143,7 @@ test("the lock fixtures run in a required job on release: sha-pinned setup-dotne
   assert.match(dotnet.uses, /^actions\/setup-dotnet@[0-9a-f]{40}$/, "pinned by a 40-hex sha");
   assert.equal(dotnet.with["global-json-file"], "tools/fixtures/locks/nuget-stale/global.json");
   const text = fs.readFileSync(path.join(sourceRoot, ".github/workflows/ci.yml"), "utf8");
-  assert.match(text, /actions\/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68 # v6\.0\.0/);
+  assert.match(text, /actions\/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6\.1\.0/);
   for (const [name, job] of Object.entries(workflow.jobs)) {
     for (const step of job.steps ?? []) if (step.uses) assert.match(step.uses, /@[0-9a-f]{40}$/, `${name}: ${step.uses} is pinned by a 40-hex sha`);
   }
