@@ -64,16 +64,26 @@ export const EMPTY_MEMORY = Object.freeze({ head: null, reran: Object.freeze({})
 const firstLine = (text) => String(text ?? "").trim().split("\n")[0];
 const label = (check) => (check.workflow ? `${check.workflow} / ${check.name}` : check.name);
 
+/** A commit status's state as a check state; any other state is red. */
+const STATUS_STATES = Object.freeze({ SUCCESS: "pass", PENDING: "pending", EXPECTED: "pending" });
+
+/** The state of a finished check run from its conclusion; one the helper does not know is red. */
+function finishedState(conclusion) {
+  if (PASS_CONCLUSIONS.has(conclusion)) return "pass";
+  if (conclusion === "cancelled") return "cancelled";
+  return "red";
+}
+
 /** A rollup entry (a check run or a commit status) as one shape: `state` is pass, pending, cancelled or red. */
 export function normalizeCheck(entry) {
   if (entry?.__typename === "StatusContext" || (entry?.context !== undefined && entry?.name === undefined)) {
     const s = String(entry.state ?? "").toUpperCase();
-    const state = s === "SUCCESS" ? "pass" : s === "PENDING" || s === "EXPECTED" ? "pending" : "red";
+    const state = STATUS_STATES[s] ?? "red";
     return { name: String(entry.context), workflow: "", url: String(entry.targetUrl ?? ""), state, detail: s.toLowerCase() };
   }
   const conclusion = String(entry?.conclusion ?? "").toLowerCase();
   const done = String(entry?.status ?? "").toUpperCase() === "COMPLETED";
-  const state = !done ? "pending" : PASS_CONCLUSIONS.has(conclusion) ? "pass" : conclusion === "cancelled" ? "cancelled" : "red";
+  const state = done ? finishedState(conclusion) : "pending";
   return { name: String(entry?.name), workflow: String(entry?.workflowName ?? ""), url: String(entry?.detailsUrl ?? ""), state, detail: conclusion || "no conclusion" };
 }
 
@@ -308,11 +318,11 @@ export async function main(argv, deps = {}) {
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const stop = new AbortController();
   for (const sig of ["SIGINT", "SIGTERM"]) process.once(sig, () => stop.abort());
-  main(process.argv.slice(2), { signal: stop.signal })
-    .then((code) => { process.exitCode = code; })
-    .catch((error) => {
-      console.error(`pr-gate: failed — ${firstLine(error.message)}`);
-      console.log(JSON.stringify({ verdict: "crashed", exit: EXIT.BAD_READ, head: null, missing: [], pending: [], red: [], reruns: [] }));
-      process.exitCode = EXIT.BAD_READ;
-    });
+  try {
+    process.exitCode = await main(process.argv.slice(2), { signal: stop.signal });
+  } catch (error) {
+    console.error(`pr-gate: failed — ${firstLine(error.message)}`);
+    console.log(JSON.stringify({ verdict: "crashed", exit: EXIT.BAD_READ, head: null, missing: [], pending: [], red: [], notCounted: [], reruns: [] }));
+    process.exitCode = EXIT.BAD_READ;
+  }
 }

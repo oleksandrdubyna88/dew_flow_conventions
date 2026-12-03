@@ -116,7 +116,7 @@ export async function readExpected(call, repo, base, extra) {
   if (!classic.ok) return classic;
   const ruleset = await readRuleset(call, repo, base);
   if (!ruleset.ok) return ruleset;
-  const union = [...new Set([...classic.value, ...ruleset.value, ...extra])].sort();
+  const union = [...new Set([...classic.value, ...ruleset.value, ...extra])].sort((a, b) => a.localeCompare(b));
   if (union.length === 0) return fail(`${repo} branch ${base} has no required checks to read; say what to expect with --expect "<check>,<check>"`);
   return good(union);
 }
