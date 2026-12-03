@@ -17,7 +17,8 @@
  * EXPECTED checks are the union of the base branch's classic protection contexts, its ruleset contexts and
  * `--expect`. Only GitHub's "nothing to read" answers mean "none there": on the classic read a 404 "Branch not
  * protected" or "Required status checks not enabled", and on either read the 403 that carries the plan text. Any
- * other failed read is a refusal (exit 8), so a token that cannot read the protection never hides a required check.
+ * other failed read — or an empty union — is never "none": on the first pass it refuses (exit 8), later it counts as a
+ * failed poll read (three in a row: exit 8), and that pass never judges. The union is read again on every pass.
  *
  * Each pass reads the pull request, the workflow runs of its head (a run that ended `startup_failure` has no
  * job and so no check in the rollup; only the latest run per workflow and event counts) and, for a cancelled

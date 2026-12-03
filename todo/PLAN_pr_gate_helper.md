@@ -1,6 +1,6 @@
 # PLAN — one shared helper waits for a pull request and merges it only when it is safe
 
-> Status: **in progress, 2026-12-03: built on branch `feat/pr-gate-helper`, re-reviewed after changes 1–2.** Scope: `tools/pr-gate.mjs` and its tests, two rule
+> Status: **in progress, 2026-12-03: built on branch `feat/pr-gate-helper`, re-reviewed after changes 1–2 and 3–4.** Scope: `tools/pr-gate.mjs` and its tests, two rule
 > lines in `common/pull-requests.md`, one in `common/git-workflow.md`, `research/module_tools.md`. Proposals P2 (part)
 > and P6 (part) of [the speed-up study](../research/2026-12-03_speed_up_study.md), accepted by the owner 2026-12-03.
 
@@ -31,7 +31,7 @@ way; the rule says to use it; the masked-failure line is in the git rule; verifi
    GitHub's plan text ("Upgrade to GitHub Pro or make this repository public…", on either read) mean "none there"; any other failed read (another 403, a 5xx, a timeout) is a refusal, so a token that cannot read
    the protection never hides a required check. The union is read again on EVERY pass (a check made required during
    the wait counts before the merge); the rulesets are read page by page (at most 10 pages, else a refusal); a failed
-   read on the first pass refuses, a later one counts as a failed poll read. If the union is EMPTY, the helper refuses and names `--expect` (fail
+   read on the first pass refuses, a later one counts as a failed poll read. If the union is EMPTY, the helper refuses (on a later pass: a failed poll read) and names `--expect` (fail
    closed: a repository with no protection must say what it expects). Every `gh` call carries `-R <r>` or the full
    `repos/<r>/…` path, never the current directory's repository.
 2. **One loop, one deadline.** A monotonic deadline (default 45 min, max 360). Each `gh` call goes through
@@ -59,7 +59,7 @@ way; the rule says to use it; the masked-failure line is in the git rule; verifi
    - an expected check absent, or any check pending → keep waiting.
    - all checks present and pass/skipped/neutral, no expected one missing → ready.
    - the head SHA changed since the last pass → forget the re-run memory for the old head and evaluate again.
-4. **wait** prints a first line (mode, PR, deadline) before any read, then one line per change of state and exits 0 when ready. **merge** additionally refuses an unresolved
+4. **wait** and **merge** print a first line (mode, PR, deadline) before any read, then one line per change of state and exits 0 when ready. **merge** additionally refuses an unresolved
    review thread (exit 6) and runs `gh pr merge <n> --<method> --match-head-commit <the head it judged>`; GitHub refusing
    (head moved, rule) → exit 7 with GitHub's text. It never passes `--admin` and never auto-merge.
 5. **Deadline** → exit 4, with the last snapshot (missing and pending checks named).
@@ -132,3 +132,4 @@ owner's go (promotion reddens consumer pins); consumers get the tool with their 
 - re-reviewed 2026-12-03
 - 3 (reviewer, 2026-12-03, Opus judge of the re-review): only a `pull_request_target` startup failure is "not counted"; any other event stays red; with an expected check missing it is red after two quiet passes, not at once; `notCounted` in the final JSON.
 - 4 (reviewer, 2026-12-03, coai code round): the expected set is read on every pass; rulesets paged; job reads deduplicated and bounded; a start line. Second change since the re-review: stop and whole-plan re-review.
+- re-reviewed 2026-12-03
