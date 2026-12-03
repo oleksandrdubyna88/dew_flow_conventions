@@ -24,11 +24,14 @@ where the repository has one.
    agree?). Then fix it on the same branch and say so in the thread, or reply with the reason,
    citing the code or the rule.
 6. Resolve every thread, each with a fix or a reason. Never merge with a red check or an open thread.
+   Wait for and merge a pull request with `node .agents/conventions/tools/pr-gate.mjs` (merge only through it,
+   or check the same things by hand).
 7. The description is the record: what was asked, what shipped, the observed test output, and the
    comments not acted on, with reasons.
 8. At most three open pull requests per repository: land one before you open another. A fourth
    needs the person's agreement, asked in one sentence that names the queue; its description says
-   why. Each merge puts every other open branch behind `main`.
+   why. Dependabot pull requests and conventions pin bumps that pass `autobump / decide` do not count
+   toward the three. Each merge puts every other open branch behind `main`.
 9. Cut release tags on `main` after the merge, never on a branch. Tag pushing:
    [task-lifecycle.md](task-lifecycle.md).
 10. When two of your branches block each other, the one that can pass carries both changes. Say so

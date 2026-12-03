@@ -55,6 +55,8 @@ swept half breaks it), tell the other session what it will see, and speak only a
 - A "green" or "red" claim names the sha and its CI run. `git log` shows that a commit is on `main`,
   not that CI passed on it:
   `gh run list --json headSha,workflowName,conclusion --jq '.[] | select(.headSha|startswith("<sha>"))'`
+- A command that pipes a check into another program and then acts on the result (`check | tail && git push`)
+  starts with `set -o pipefail` in the same shell call.
 - A search that finds nothing proves nothing unless the pattern could match a real instance (a call
   wrapped over two lines hides from `register('x'`). Match the identifier, then run the test that
   asserts the property.
