@@ -2,21 +2,42 @@ name: coderabbit · request review
 
 # CodeRabbit's free plan for public repositories reviews automatically only above ten stars; below
 # that it waits for a click. This asks, once, the moment a pull request opens or is reopened.
+# Pushes to an open PR are reviewed incrementally by CodeRabbit itself after the first review.
+#
+# `pull_request`, not `pull_request_target`: GitHub now refuses `pull_request_target` on public repositories unless an Actions
+# policy allows it (the runs ended in `startup_failure` from 2026-12-02). Under `pull_request` a pull request from a fork or from
+# Dependabot gets a read-only token and cannot comment, so the job skips those instead of failing.
+#
+# `synchronize` too: under `pull_request` a pull request that opens with a merge conflict gets no run at all, so its `opened`
+# is lost. Its first push after the conflict is fixed asks instead. Every run asks only when no request was posted yet, so it
+# does not comment on every push, and runs of one pull request queue behind each other (`concurrency`) so two events at once
+# cannot both find no request and both post one.
 on:
-  pull_request_target:
-    types: [opened, reopened, ready_for_review]
+  pull_request:
+    types: [opened, reopened, ready_for_review, synchronize]
 
 permissions:
   pull-requests: write
+
+concurrency:
+  group: coderabbit-review-${{ github.event.pull_request.number }}
+  cancel-in-progress: false
 
 jobs:
   ask:
     name: ask CodeRabbit
     runs-on: ubuntu-latest
     timeout-minutes: 30
-    if: github.event.pull_request.draft == false
+    if: github.event.pull_request.draft == false && github.event.pull_request.head.repo.full_name == github.repository && github.actor != 'dependabot[bot]'
     steps:
       - name: Comment
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: gh pr comment "${{ github.event.pull_request.number }}" --repo "${{ github.repository }}" --body "@coderabbitai review"
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          asked=$(gh pr view "$PR" --repo "$GITHUB_REPOSITORY" --json comments --jq '[.comments[] | select(.body == "@coderabbitai review")] | length')
+          if [ "$asked" != "0" ]; then
+            echo "A review was already asked for on #$PR; CodeRabbit reviews later pushes by itself."
+            exit 0
+          fi
+          gh pr comment "$PR" --repo "$GITHUB_REPOSITORY" --body "@coderabbitai review"
