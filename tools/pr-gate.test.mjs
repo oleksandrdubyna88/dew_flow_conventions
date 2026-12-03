@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * `pr-gate.mjs`'s own tests — the twelve cases of todo/PLAN_pr_gate_helper.md, numbered as the plan numbers them.
+ * `pr-gate.mjs`'s own tests — the cases of research/PLAN_pr_gate_helper.md, numbered as the plan numbers them.
  *
  * `gh` is a FUNCTION the tests inject (`deps.gh`), so nothing here touches the network or a real repository: each
  * case builds a small "world" that answers the calls the tool makes (pr view, protection, rulesets, runs, jobs,

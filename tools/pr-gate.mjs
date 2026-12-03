@@ -6,7 +6,7 @@
  *        [--deadline-min 45] [--expect "<check>,<check>"] [--method squash|rebase]
  *
  * One helper, so that every repository does the same safe thing about the mistakes that cost hours when each was
- * guarded only by a note (research/2026-12-03_speed_up_study.md § 4; todo/PLAN_pr_gate_helper.md is the spec):
+ * guarded only by a note (research/2026-12-03_speed_up_study.md § 4; research/PLAN_pr_gate_helper.md is the spec):
  *   - a script saw "no checks reported" and merged an untested pull request — here an EXPECTED check that is
  *     absent is a wait, and an expected set that is empty is a refusal that names `--expect`;
  *   - a pull request with a merge conflict gets no `pull_request` run, and a waiter hung all night — here a

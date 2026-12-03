@@ -1,13 +1,13 @@
 # PLAN — one shared helper waits for a pull request and merges it only when it is safe
 
-> Status: **in progress, 2026-12-03: built on branch `feat/pr-gate-helper`, re-reviewed after changes 1–2 and 3–4.** Scope: `tools/pr-gate.mjs` and its tests, two rule
+> Status: **IMPLEMENTED, 2026-12-03.** Merged in #217 (`3845eeb`); changes 1–4 with two whole-plan re-reviews; deviations at the end. Scope: `tools/pr-gate.mjs` and its tests, two rule
 > lines in `common/pull-requests.md`, one in `common/git-workflow.md`, `research/module_tools.md`. Proposals P2 (part)
-> and P6 (part) of [the speed-up study](../research/2026-12-03_speed_up_study.md), accepted by the owner 2026-12-03.
+> and P6 (part) of [the speed-up study](2026-12-03_speed_up_study.md), accepted by the owner 2026-12-03.
 
 ## Goal
 
 Agents lose hours to the same PR mistakes, each prevented today only by a note
-([study § 4](../research/2026-12-03_speed_up_study.md)):
+([study § 4](2026-12-03_speed_up_study.md)):
 
 - **(a) merge with checks absent:** a script saw "no checks reported" and merged an untested PR.
 - **(d) waits with no deadline:** a PR with a merge conflict gets no `pull_request` run, and the waiter hung all night.
@@ -120,10 +120,10 @@ owner's go (promotion reddens consumer pins); consumers get the tool with their 
 
 ## Definition of Done
 
-- [ ] `tools/pr-gate.mjs` with exit codes as above; all the tests above pass; no `--admin` anywhere in it.
-- [ ] The three rule lines; the companion test.
-- [ ] `research/module_tools.md` has the row; this plan promoted to `research/` with its deviations.
-- [ ] Merged by PR with every check green; promotion asked of the owner.
+- [x] `tools/pr-gate.mjs` with exit codes as above; all the tests above pass; no `--admin` anywhere in it.
+- [x] The three rule lines; the companion test.
+- [x] `research/module_tools.md` has the row; this plan promoted to `research/` with its deviations.
+- [x] Merged by PR (#217) with every check green; promotion of `release` asked of the owner 2026-12-03 (open).
 
 ## Changes
 
@@ -133,3 +133,16 @@ owner's go (promotion reddens consumer pins); consumers get the tool with their 
 - 3 (reviewer, 2026-12-03, Opus judge of the re-review): only a `pull_request_target` startup failure is "not counted"; any other event stays red; with an expected check missing it is red after two quiet passes, not at once; `notCounted` in the final JSON.
 - 4 (reviewer, 2026-12-03, coai code round): the expected set is read on every pass; rulesets paged; job reads deduplicated and bounded; a start line. Second change since the re-review: stop and whole-plan re-review.
 - re-reviewed 2026-12-03
+
+## Deviations
+
+- Tests: 39, not twelve — the plan's 1–12 plus 8e–8g, 9b–9e, 13–16 (changes 1, 3, 4). Numbered as above.
+- `startup_failure` (changes 2–3): the plan approved "red at once". A live run on wsl_care #209 showed main's old
+  `pull_request_target` copy failing at startup on the PR that moves it; such a run is now named in `notCounted` while
+  every expected check is present, and red after two quiet passes when one is missing. Any other event stays red.
+- Expected set (change 4): read on every pass, not once; rulesets paged; cancelled-job reads de-duplicated, 4 at a time.
+- SonarCloud on #217 flagged a `.sort()` with no compare function (fixed) and one "await in a loop" in the re-run step,
+  kept on purpose: re-runs go one by one and the first failure stops them.
+- CodeRabbit gave no review on #217 (free review limit reached); merged on the other checks.
+- First use: the helper waited for and merged its own PR #217 (`wait` exit 5 on the Sonar failure, then `merge` exit 0).
+- Not done here: promotion of `release` (waits for the owner); consumers get the tool with that pin bump.
