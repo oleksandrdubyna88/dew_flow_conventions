@@ -15,13 +15,15 @@
  *     re-run once, and a second zero-step cancel of the same job in the same run is red.
  *
  * EXPECTED checks are the union of the base branch's classic protection contexts, its ruleset contexts and
- * `--expect`. Only GitHub's two "nothing to read" answers (404 "Branch not protected", and the 403 that carries
- * the plan text) mean "no classic protection": any other failed read is a refusal (exit 8), so a token that
- * cannot read the protection never hides a required check.
+ * `--expect`. Only GitHub's "nothing to read" answers mean "none there": on the classic read a 404 "Branch not
+ * protected" or "Required status checks not enabled", and on either read the 403 that carries the plan text. Any
+ * other failed read is a refusal (exit 8), so a token that cannot read the protection never hides a required check.
  *
  * Each pass reads the pull request, the workflow runs of its head (a run that ended `startup_failure` has no
  * job and so no check in the rollup; only the latest run per workflow and event counts) and, for a cancelled
- * check, that one job. `decide` — pure, tested without a network — turns the snapshot into a verdict. `merge`
+ * check, that one job. A startup failure on `pull_request_target` (blocked by GitHub in public repositories since
+ * 2026-12-02) is not counted while every expected check is present; with one missing it is red after two passes in
+ * a row with nothing running. A startup failure on any other event is red like a red check. `decide` — pure, tested without a network — turns the snapshot into a verdict. `merge`
  * also reads ALL review threads, refuses an unresolved one (exit 6), and runs `gh pr merge` pinned to the head
  * it judged (`--match-head-commit`), so a push after the judgement is refused by GitHub (exit 7). It never uses
  * the administrator override and never turns on auto-merge.
@@ -32,7 +34,7 @@
  *
  * Exit: 0 ready / merged · 2 not open · 3 conflict · 4 deadline · 5 red · 6 open thread (merge only)
  *       7 merge refused · 8 bad input or a failed read.
- * stdout: one line per change of state, then a final line of JSON {verdict, exit, head, missing, pending, red, reruns}.
+ * stdout: one line per change of state, then a final line of JSON {verdict, exit, head, missing, pending, red, notCounted, reruns}.
  *
  * `gh`, the clock and the output are injected (`main`'s second argument) — that is how pr-gate.test.mjs drives
  * every verdict with no network. Importing this module runs nothing.
@@ -81,8 +83,25 @@ export function earlyVerdict(snapshot) {
   return null;
 }
 
-const startupFailures = (runs) => latestRuns(runs).filter((r) => r.conclusion === "startup_failure")
-  .map((r) => `${r.name}: run ${r.id} ended startup_failure, so it has no check`);
+const startupText = (r) => `${r.name}: run ${r.id} (${r.event}) ended startup_failure, so it has no check`;
+
+/**
+ * The head's startup failures, split. GitHub blocks `pull_request_target` in public repositories (2026-12-02), so a
+ * workflow left on it — or main's old copy on the PR that moves it — fails at startup on every PR: `soft`. A startup
+ * failure on any other event is a broken workflow: `hard`, red like a red check. `running`: a head run not finished.
+ */
+function startupFailures(runs) {
+  const latest = latestRuns(runs);
+  const failed = latest.filter((r) => r.conclusion === "startup_failure");
+  return {
+    hard: failed.filter((r) => r.event !== "pull_request_target").map(startupText),
+    soft: failed.filter((r) => r.event === "pull_request_target").map(startupText),
+    running: latest.some((r) => r.status !== "completed"),
+  };
+}
+
+/** Passes in a row with an expected check missing, a soft startup failure, and nothing left running; 2 → red. */
+const QUIET_PASSES_FOR_RED = 2;
 
 /** One cancelled check: red, wait, or re-run. A cancel is a re-run only if its job ran zero steps on no runner. */
 function judgeCancel(check, snapshot, reran) {
@@ -117,24 +136,28 @@ function judgeCancels(cancelled, snapshot, memory) {
  * red, rerun, memory}`: `exit` is null while the answer is "keep waiting"; `rerun` lists the runs to re-run now.
  */
 export function decide(snapshot, expected, memory) {
-  const carried = memory.head === snapshot.head ? memory : { head: snapshot.head, reran: {} };
+  const carried = memory.head === snapshot.head ? memory : { head: snapshot.head, reran: {}, quiet: 0 };
   const base = { head: snapshot.head, missing: [], pending: [], red: [], rerun: [], notes: [], memory: carried };
   const early = earlyVerdict(snapshot);
   if (early !== null) return { ...base, ...early };
   const checks = snapshot.rollup.map(normalizeCheck);
-  const red = checks.filter((c) => c.state === "red").map((c) => `${label(c)}: ${c.detail}`);
+  const startup = startupFailures(snapshot.runs);
+  const red = [...checks.filter((c) => c.state === "red").map((c) => `${label(c)}: ${c.detail}`), ...startup.hard];
   if (red.length > 0) return { ...base, verdict: "red", exit: EXIT.RED, red };
   const missing = expected.filter((e) => !checks.some((c) => c.name === e || label(c) === e));
-  // A startup_failure run has no check. It is red only while an expected check is missing — then that check will
-  // never come, and waiting to the deadline would hide why. With every expected check present it is only named.
-  const startup = startupFailures(snapshot.runs);
-  if (startup.length > 0 && missing.length > 0) return { ...base, verdict: "red", exit: EXIT.RED, missing, red: startup };
+  const pendingChecks = checks.filter((c) => c.state === "pending").map(label);
+  // A soft startup failure (pull_request_target) with an expected check missing: that check may still be on its way
+  // (a new run queued), or may never come (the blocked copy was its only source). Red only after two passes in a row
+  // with nothing running and nothing pending; until then it waits, inside the deadline.
+  const quietNow = startup.soft.length > 0 && missing.length > 0 && !startup.running && pendingChecks.length === 0;
+  const quiet = quietNow ? (carried.quiet ?? 0) + 1 : 0;
+  if (quiet >= QUIET_PASSES_FOR_RED) return { ...base, verdict: "red", exit: EXIT.RED, missing, red: startup.soft };
   const cancels = judgeCancels(checks.filter((c) => c.state === "cancelled"), snapshot, carried);
   if (cancels.red.length > 0) return { ...base, verdict: "red", exit: EXIT.RED, red: cancels.red };
-  const notes = startup;
-  const pending = [...checks.filter((c) => c.state === "pending").map(label), ...cancels.waiting];
+  const pending = [...pendingChecks, ...cancels.waiting];
   const waiting = missing.length > 0 || pending.length > 0 || cancels.rerun.length > 0;
-  return { ...base, missing, pending, notes, rerun: cancels.rerun, memory: cancels.memory, verdict: waiting ? "waiting" : "ready", exit: waiting ? null : EXIT.READY };
+  return { ...base, missing, pending, notes: startup.soft, rerun: cancels.rerun, memory: { ...cancels.memory, quiet },
+    verdict: waiting ? "waiting" : "ready", exit: waiting ? null : EXIT.READY };
 }
 
 const badInput = (error) => ({ ok: false, error });
@@ -162,7 +185,7 @@ export function parseCli(argv) {
   return { ok: true, value: { mode, repo: values.repo, pr: Number(values.pr), deadlineMin: minutes, expect, method: values.method } };
 }
 
-const record = (st, verdict, exit, d = null) => ({ verdict, exit, head: d?.head ?? st.last?.head ?? null, missing: d?.missing ?? [], pending: d?.pending ?? [], red: d?.red ?? [], reruns: st.reruns });
+const record = (st, verdict, exit, d = null) => ({ verdict, exit, head: d?.head ?? st.last?.head ?? null, missing: d?.missing ?? [], pending: d?.pending ?? [], red: d?.red ?? [], notCounted: d?.notes ?? [], reruns: st.reruns });
 const summary = (d) => `pr-gate: ${d.verdict} head=${d.head.slice(0, 10)} missing=[${d.missing.join(", ")}] pending=[${d.pending.join(", ")}] red=[${d.red.join("; ")}]`
   + (d.notes?.length ? ` not counted=[${d.notes.join("; ")}]` : "");
 const refused = (ctx, st, reason) => { ctx.out(`pr-gate: ${reason}`); return { st, done: record(st, "refused", EXIT.BAD_READ) }; };

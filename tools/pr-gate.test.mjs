@@ -299,7 +299,7 @@ test("8d. A 403 with GitHub's plan text means no classic protection, and --expec
 test("9. An expected check is missing and a head run ended startup_failure: red at once, naming the workflow", async () => {
   const w = world({
     views: [view([check("lint", "SUCCESS")])],
-    runs: [runs(wfRun({ id: 500, workflow_id: 9, name: "pr · title", conclusion: "startup_failure" }))],
+    runs: [runs(wfRun({ id: 500, workflow_id: 9, name: "pr · title", event: "pull_request", conclusion: "startup_failure" }))],
   });
   const r = await drive(w);
   assert.equal(r.exit, EXIT.RED);
@@ -312,13 +312,65 @@ test("9b. Every expected check is present and green: a startup_failure of anothe
   // and a workflow left on pull_request_target fails at startup on every PR while the required checks pass.
   const w = world({
     views: [view([check("test", "SUCCESS")])],
-    runs: [runs(wfRun({ id: 500, workflow_id: 9, name: "coderabbit · request review", conclusion: "startup_failure" }))],
+    runs: [runs(wfRun({ id: 500, workflow_id: 9, name: "coderabbit · request review", event: "pull_request_target", conclusion: "startup_failure" }))],
   });
   const r = await drive(w);
   assert.equal(r.exit, EXIT.READY);
   assert.deepEqual(r.final.red, []);
-  assert.match(r.lines.join("\n"), /coderabbit · request review: run 500 ended startup_failure/);
+  assert.match(r.final.notCounted.join("\n"), /coderabbit · request review: run 500 \(pull_request_target\) ended startup_failure/);
 });
+
+test("8e. A 404 'Required status checks not enabled' means no classic contexts; --expect carries the run", async () => {
+  const w = world({ classic: refuse(404, "Required status checks not enabled"), views: [view([check("test", "SUCCESS")])] });
+  const r = await drive(w, "wait", ["--deadline-min", "5", "--expect", "test"]);
+  assert.equal(r.exit, EXIT.READY);
+});
+
+test("8f. A ruleset read refused with GitHub's plan text means no rulesets; the classic contexts still count", async () => {
+  const w = world({ rules: refuse(403, PLAN_TEXT), views: [view([check("test", "SUCCESS")])] });
+  const r = await drive(w);
+  assert.equal(r.exit, EXIT.READY);
+});
+
+test("8g. A ruleset read refused with a 403 WITHOUT the plan text is a failed read (exit 8), even with --expect", async () => {
+  const w = world({ rules: refuse(403, "Resource not accessible by integration"), views: [view([check("test", "SUCCESS")])] });
+  const r = await drive(w, "wait", ["--deadline-min", "5", "--expect", "test"]);
+  assert.equal(r.exit, EXIT.BAD_READ);
+});
+
+test("9c. A startup_failure on pull_request (a broken workflow) is red even when every expected check is green", async () => {
+  const w = world({
+    views: [view([check("test", "SUCCESS")])],
+    runs: [runs(wfRun({ id: 500, workflow_id: 9, name: "lint", event: "pull_request", conclusion: "startup_failure" }))],
+  });
+  const r = await drive(w);
+  assert.equal(r.exit, EXIT.RED);
+  assert.match(r.final.red.join("\n"), /lint: run 500 \(pull_request\)/);
+});
+
+test("9d. A pull_request_target startup_failure with the expected check missing waits while a head run is in progress", async () => {
+  const blocked = wfRun({ id: 500, workflow_id: 9, name: "pr · title", event: "pull_request_target", conclusion: "startup_failure" });
+  const w = world({
+    views: [view([check("lint", "SUCCESS")]), view([check("lint", "SUCCESS")]), view([check("lint", "SUCCESS"), check("test", "SUCCESS")])],
+    runs: [runs(blocked, wfRun({ id: 600, workflow_id: 2, status: "in_progress", conclusion: "" })), runs(blocked, wfRun({ id: 600, workflow_id: 2, status: "queued", conclusion: "" })), runs(blocked, wfRun({ id: 600, workflow_id: 2 }))],
+  });
+  const r = await drive(w);
+  assert.equal(r.exit, EXIT.READY);
+  assert.ok(w.slept.length >= 2, "it waited for the running workflow");
+  assert.match(r.final.notCounted.join("\n"), /pr · title: run 500 \(pull_request_target\)/);
+});
+
+test("9e. A pull_request_target startup_failure, the expected check missing and nothing running: red on the second quiet pass, not the first", async () => {
+  const w = world({
+    views: [view([check("lint", "SUCCESS")])],
+    runs: [runs(wfRun({ id: 500, workflow_id: 9, name: "pr · title", event: "pull_request_target", conclusion: "startup_failure" }))],
+  });
+  const r = await drive(w);
+  assert.equal(r.exit, EXIT.RED);
+  assert.equal(w.slept.length, 1, "one wait between the two quiet passes");
+  assert.deepEqual(r.final.missing, ["test"]);
+});
+
 
 test("12. A startup_failure run replaced by a later green run of the same workflow on the same head is not red", async () => {
   const w = world({
