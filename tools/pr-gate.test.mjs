@@ -296,15 +296,28 @@ test("8d. A 403 with GitHub's plan text means no classic protection, and --expec
   assert.equal(r.exit, EXIT.READY);
 });
 
-test("9. A head workflow run that ended startup_failure (no check in the rollup) is red at once, naming the workflow", async () => {
+test("9. An expected check is missing and a head run ended startup_failure: red at once, naming the workflow", async () => {
   const w = world({
-    views: [view([check("test", "SUCCESS")])],
-    runs: [runs(wfRun({ id: 500, workflow_id: 9, name: "security", conclusion: "startup_failure" }))],
+    views: [view([check("lint", "SUCCESS")])],
+    runs: [runs(wfRun({ id: 500, workflow_id: 9, name: "pr · title", conclusion: "startup_failure" }))],
   });
   const r = await drive(w);
   assert.equal(r.exit, EXIT.RED);
   assert.equal(w.slept.length, 0, "no waiting until the deadline");
-  assert.match(r.final.red.join("\n"), /security/);
+  assert.match(r.final.red.join("\n"), /pr · title/);
+});
+
+test("9b. Every expected check is present and green: a startup_failure of another workflow is named, never red", async () => {
+  // The 2026-12-03 case: main's old pull_request_target copy still fires on the PR that moves it to pull_request,
+  // and a workflow left on pull_request_target fails at startup on every PR while the required checks pass.
+  const w = world({
+    views: [view([check("test", "SUCCESS")])],
+    runs: [runs(wfRun({ id: 500, workflow_id: 9, name: "coderabbit · request review", conclusion: "startup_failure" }))],
+  });
+  const r = await drive(w);
+  assert.equal(r.exit, EXIT.READY);
+  assert.deepEqual(r.final.red, []);
+  assert.match(r.lines.join("\n"), /coderabbit · request review: run 500 ended startup_failure/);
 });
 
 test("12. A startup_failure run replaced by a later green run of the same workflow on the same head is not red", async () => {

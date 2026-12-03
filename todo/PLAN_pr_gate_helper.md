@@ -27,8 +27,8 @@ way; the rule says to use it; the masked-failure line is in the git rule; verifi
 1. **Expected checks.** The union of: the base branch's classic protection contexts
    (`repos/{r}/branches/{base}/protection/required_status_checks`), its ruleset contexts
    (`repos/{r}/rules/branches/{base}`, type `required_status_checks`), and `--expect`. Only a 404 "Branch not protected"
-   and a 403 whose message is GitHub's plan text ("Upgrade to GitHub Pro or make this repository public…") mean "no
-   classic protection"; any other failed read (another 403, a 5xx, a timeout) is a refusal, so a token that cannot read
+   or "Required status checks not enabled" (a protected branch with no required checks) and a 403 whose message is
+   GitHub's plan text ("Upgrade to GitHub Pro or make this repository public…", on either read) mean "none there"; any other failed read (another 403, a 5xx, a timeout) is a refusal, so a token that cannot read
    the protection never hides a required check. If the union is EMPTY, the helper refuses and names `--expect` (fail
    closed: a repository with no protection must say what it expects). Every `gh` call carries `-R <r>` or the full
    `repos/<r>/…` path, never the current directory's repository.
@@ -42,8 +42,12 @@ way; the rule says to use it; the masked-failure line is in the git rule; verifi
 3. **Decision per pass** (a pure function `decide(snapshot, expected, state)`, unit-tested):
    - PR not OPEN → exit 2 (`closed` / `merged`).
    - `mergeable == CONFLICTING` → exit 3 at once (no CI will come).
-   - a check with conclusion `failure`, `timed_out` or `action_required`, or a workflow run of the head that ended
-     `startup_failure` → exit 5, names it.
+   - a check with conclusion `failure`, `timed_out`, `action_required` or one the helper does not know → exit 5, names
+     it.
+   - a workflow run of the head that ended `startup_failure` (it has no check) → exit 5 at once while an expected check
+     is missing (that check will never come); with every expected check present it is only named ("not counted"),
+     because a workflow left on `pull_request_target`, or main's old copy on the PR that moves it, fails at startup on
+     every PR while the required checks pass.
    - a check `cancelled`: its `detailsUrl` names `/actions/runs/<run>/job/<job>`; the helper reads that one job
      (`repos/{r}/actions/jobs/<job>`). Zero steps and no `runner_name` → re-run that run's failed jobs once
      (`gh run rerun <run> --failed -R <r>`); the same job name cancelled again in that run → exit 5. A cancel WITH steps,
@@ -85,8 +89,9 @@ input or failed read.
    without the plan text → exit 8, never "unprotected".
 11. Every recorded `gh` argument list carries the `--repo` value (run from a directory of another repository).
 12. A `startup_failure` run followed by a later green run of the same workflow on the same head → not red.
-9. A head workflow run that ended `startup_failure` (no check in the rollup) → exit 5 naming the workflow (the
-   2026-12-02 case), not a wait until the deadline.
+9. An expected check missing and a head run that ended `startup_failure` → exit 5 at once naming the workflow (the
+   2026-12-02 case), not a wait until the deadline. 9b: every expected check green and another workflow's
+   `startup_failure` → ready, the failure named as not counted.
 10. Companion: the rule line in `pull-requests.md` names the tool path that exists (a scan test that matches nothing
     passes forever).
 
@@ -104,9 +109,12 @@ owner's go (promotion reddens consumer pins); consumers get the tool with their 
 
 ## Definition of Done
 
-- [ ] `tools/pr-gate.mjs` with exit codes as above; all twelve tests pass; no `--admin` anywhere in it.
+- [ ] `tools/pr-gate.mjs` with exit codes as above; all the tests above pass; no `--admin` anywhere in it.
 - [ ] The three rule lines; the companion test.
 - [ ] `research/module_tools.md` has the row; this plan promoted to `research/` with its deviations.
 - [ ] Merged by PR with every check green; promotion asked of the owner.
 
 ## Changes
+
+- 1 (agent, 2026-12-03): the 404 "Required status checks not enabled" and the plan-text 403 on the rulesets read also mean "none there".
+- 2 (agent, 2026-12-03): a head `startup_failure` is red only while an expected check is missing; otherwise named as not counted (found by the live run on wsl_care #209). Second change: stop and whole-plan re-review.

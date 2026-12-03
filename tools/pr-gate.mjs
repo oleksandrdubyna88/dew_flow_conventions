@@ -118,18 +118,23 @@ function judgeCancels(cancelled, snapshot, memory) {
  */
 export function decide(snapshot, expected, memory) {
   const carried = memory.head === snapshot.head ? memory : { head: snapshot.head, reran: {} };
-  const base = { head: snapshot.head, missing: [], pending: [], red: [], rerun: [], memory: carried };
+  const base = { head: snapshot.head, missing: [], pending: [], red: [], rerun: [], notes: [], memory: carried };
   const early = earlyVerdict(snapshot);
   if (early !== null) return { ...base, ...early };
   const checks = snapshot.rollup.map(normalizeCheck);
-  const red = [...checks.filter((c) => c.state === "red").map((c) => `${label(c)}: ${c.detail}`), ...startupFailures(snapshot.runs)];
+  const red = checks.filter((c) => c.state === "red").map((c) => `${label(c)}: ${c.detail}`);
   if (red.length > 0) return { ...base, verdict: "red", exit: EXIT.RED, red };
+  const missing = expected.filter((e) => !checks.some((c) => c.name === e || label(c) === e));
+  // A startup_failure run has no check. It is red only while an expected check is missing — then that check will
+  // never come, and waiting to the deadline would hide why. With every expected check present it is only named.
+  const startup = startupFailures(snapshot.runs);
+  if (startup.length > 0 && missing.length > 0) return { ...base, verdict: "red", exit: EXIT.RED, missing, red: startup };
   const cancels = judgeCancels(checks.filter((c) => c.state === "cancelled"), snapshot, carried);
   if (cancels.red.length > 0) return { ...base, verdict: "red", exit: EXIT.RED, red: cancels.red };
-  const missing = expected.filter((e) => !checks.some((c) => c.name === e || label(c) === e));
+  const notes = startup;
   const pending = [...checks.filter((c) => c.state === "pending").map(label), ...cancels.waiting];
   const waiting = missing.length > 0 || pending.length > 0 || cancels.rerun.length > 0;
-  return { ...base, missing, pending, rerun: cancels.rerun, memory: cancels.memory, verdict: waiting ? "waiting" : "ready", exit: waiting ? null : EXIT.READY };
+  return { ...base, missing, pending, notes, rerun: cancels.rerun, memory: cancels.memory, verdict: waiting ? "waiting" : "ready", exit: waiting ? null : EXIT.READY };
 }
 
 const badInput = (error) => ({ ok: false, error });
@@ -158,7 +163,8 @@ export function parseCli(argv) {
 }
 
 const record = (st, verdict, exit, d = null) => ({ verdict, exit, head: d?.head ?? st.last?.head ?? null, missing: d?.missing ?? [], pending: d?.pending ?? [], red: d?.red ?? [], reruns: st.reruns });
-const summary = (d) => `pr-gate: ${d.verdict} head=${d.head.slice(0, 10)} missing=[${d.missing.join(", ")}] pending=[${d.pending.join(", ")}] red=[${d.red.join("; ")}]`;
+const summary = (d) => `pr-gate: ${d.verdict} head=${d.head.slice(0, 10)} missing=[${d.missing.join(", ")}] pending=[${d.pending.join(", ")}] red=[${d.red.join("; ")}]`
+  + (d.notes?.length ? ` not counted=[${d.notes.join("; ")}]` : "");
 const refused = (ctx, st, reason) => { ctx.out(`pr-gate: ${reason}`); return { st, done: record(st, "refused", EXIT.BAD_READ) }; };
 
 function readFailed(ctx, st, reason) {
