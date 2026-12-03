@@ -26,21 +26,28 @@ way; the rule says to use it; the masked-failure line is in the git rule; verifi
 
 1. **Expected checks.** The union of: the base branch's classic protection contexts
    (`repos/{r}/branches/{base}/protection/required_status_checks`), its ruleset contexts
-   (`repos/{r}/rules/branches/{base}`, type `required_status_checks`), and `--expect`. A read that fails for a reason
-   other than "not protected" (404) or "plan does not support it" (403) is a refusal. If the union is EMPTY, the helper
-   refuses and names `--expect` (fail closed: a repository with no protection must say what it expects).
+   (`repos/{r}/rules/branches/{base}`, type `required_status_checks`), and `--expect`. Only a 404 "Branch not protected"
+   and a 403 whose message is GitHub's plan text ("Upgrade to GitHub Pro or make this repository public…") mean "no
+   classic protection"; any other failed read (another 403, a 5xx, a timeout) is a refusal, so a token that cannot read
+   the protection never hides a required check. If the union is EMPTY, the helper refuses and names `--expect` (fail
+   closed: a repository with no protection must say what it expects). Every `gh` call carries `-R <r>` or the full
+   `repos/<r>/…` path, never the current directory's repository.
 2. **One loop, one deadline.** A monotonic deadline (default 45 min, max 360). Each `gh` call goes through
    `tools/lib/proc.mjs` `run()` with a 60 s ceiling (and never longer than the time left); the sleep (20 s) is cut to the
    time left. Each pass reads `gh pr view --json state,mergeable,headRefOid,statusCheckRollup`, the workflow runs of the
    head (`repos/{r}/actions/runs?head_sha=<full sha>`: a run that ended `startup_failure` has zero jobs and so no check in
-   the rollup) and the review threads (GraphQL `reviewThreads`, first 100).
+   the rollup; only the LATEST run per `workflow_id` and event counts, by `run_number` and then `run_attempt`, so a
+   failure that a later run of the same workflow replaced does not block) and ALL review threads (GraphQL
+   `reviewThreads`, 100 per page, every page).
 3. **Decision per pass** (a pure function `decide(snapshot, expected, state)`, unit-tested):
    - PR not OPEN → exit 2 (`closed` / `merged`).
    - `mergeable == CONFLICTING` → exit 3 at once (no CI will come).
    - a check with conclusion `failure`, `timed_out` or `action_required`, or a workflow run of the head that ended
      `startup_failure` → exit 5, names it.
-   - a check `cancelled` whose job has zero steps and no runner (read with `gh run view <id> --json jobs`) → re-run that
-     run once (`gh run rerun <id> --failed`); the same run cancelled again → exit 5. A cancel WITH steps is a failure.
+   - a check `cancelled`: its `detailsUrl` names `/actions/runs/<run>/job/<job>`; the helper reads that one job
+     (`repos/{r}/actions/jobs/<job>`). Zero steps and no `runner_name` → re-run that run's failed jobs once
+     (`gh run rerun <run> --failed -R <r>`); the same job name cancelled again in that run → exit 5. A cancel WITH steps,
+     a URL that does not name a run and a job, or a job that cannot be read → exit 5 (never a silent re-run).
    - an expected check absent, or any check pending → keep waiting.
    - all checks present and pass/skipped/neutral, no expected one missing → ready.
    - the head SHA changed since the last pass → forget the re-run memory for the old head and evaluate again.
@@ -70,10 +77,14 @@ input or failed read.
 2. `CONFLICTING` → exit 3 on the first pass, no wait.
 3. Permanently empty rollup with expected checks → exit 4, never 0.
 4. A `gh` call that hangs → killed at its ceiling, counted as a failed read; the deadline still holds.
-5. Zero-step cancel → one re-run, then green → 0; zero-step cancel twice on the same run → 5; cancel with steps → 5.
+5. Zero-step cancel → one re-run, then green → 0; zero-step cancel twice on the same run → 5; cancel with steps → 5;
+   a run with three jobs where only one is a zero-step cancel → only that run is re-run; an unparsable `detailsUrl` → 5.
 6. Head changes between passes → evaluates the new head; merge uses the new SHA in `--match-head-commit`.
-7. Open thread → merge exit 6; wait still 0.
-8. No protection, no ruleset, no `--expect` → exit 8 naming `--expect`; ruleset-only repository → contexts read.
+7. Open thread → merge exit 6; wait still 0; an unresolved thread on the second page of threads → merge exit 6.
+8. No protection, no ruleset, no `--expect` → exit 8 naming `--expect`; ruleset-only repository → contexts read; a 403
+   without the plan text → exit 8, never "unprotected".
+11. Every recorded `gh` argument list carries the `--repo` value (run from a directory of another repository).
+12. A `startup_failure` run followed by a later green run of the same workflow on the same head → not red.
 9. A head workflow run that ended `startup_failure` (no check in the rollup) → exit 5 naming the workflow (the
    2026-12-02 case), not a wait until the deadline.
 10. Companion: the rule line in `pull-requests.md` names the tool path that exists (a scan test that matches nothing
@@ -93,7 +104,7 @@ owner's go (promotion reddens consumer pins); consumers get the tool with their 
 
 ## Definition of Done
 
-- [ ] `tools/pr-gate.mjs` with exit codes as above; all ten tests pass; no `--admin` anywhere in it.
+- [ ] `tools/pr-gate.mjs` with exit codes as above; all twelve tests pass; no `--admin` anywhere in it.
 - [ ] The three rule lines; the companion test.
 - [ ] `research/module_tools.md` has the row; this plan promoted to `research/` with its deviations.
 - [ ] Merged by PR with every check green; promotion asked of the owner.
