@@ -66,8 +66,8 @@ function world(spec = {}) {
     if (a === "pr" && b === "view") return pick("view", w.views.map((v) => ok(v)));
     if (a === "pr" && b === "merge") return w.merge;
     if (a === "run" && b === "rerun") return w.rerun;
-    if (path_.includes("/protection/required_status_checks")) return w.classic;
-    if (path_.includes("/rules/branches/")) return w.rules;
+    if (path_.includes("/protection/required_status_checks")) return Array.isArray(w.classic) ? pick("classic", w.classic) : w.classic;
+    if (path_.includes("/rules/branches/")) return Array.isArray(w.rules) ? pick("rules", w.rules) : w.rules;
     if (path_.includes("/actions/runs?")) return pick("runs", w.runs);
     if (path_.includes("/actions/jobs/")) return w.jobs[path_.split("/").pop()] ?? refuse(404, "Not Found");
     if (path_ === "graphql") return pick("threads", w.threads);
@@ -379,6 +379,60 @@ test("12. A startup_failure run replaced by a later green run of the same workfl
   });
   const r = await drive(w);
   assert.equal(r.exit, EXIT.READY);
+});
+
+test("13. A required check added while waiting is read on the next pass: the old set green is not ready", async () => {
+  const w = world({
+    classic: [ok({ contexts: ["test"], checks: [] }), ok({ contexts: ["test", "lint"], checks: [] })],
+    views: [view([check("test", "PENDING", { status: "IN_PROGRESS" })]), view([check("test", "SUCCESS")])],
+  });
+  const r = await drive(w, "merge");
+  assert.equal(r.exit, EXIT.DEADLINE);
+  assert.deepEqual(r.final.missing, ["lint"]);
+  assert.equal(merged(r.argv).length, 0);
+});
+
+test("13b. A protection read that fails once after the first pass is counted, not a refusal", async () => {
+  const w = world({
+    classic: [ok({ contexts: ["test"], checks: [] }), refuse(502, "Bad Gateway"), ok({ contexts: ["test"], checks: [] })],
+    views: [view([check("test", "PENDING", { status: "IN_PROGRESS" })]), view([check("test", "PENDING", { status: "IN_PROGRESS" })]), view([check("test", "SUCCESS")])],
+  });
+  const r = await drive(w);
+  assert.equal(r.exit, EXIT.READY);
+  assert.match(r.lines.join("\n"), /read failed \(1 of 3\)/);
+});
+
+test("14. Ruleset contexts on a second page of rules are read; a full last page beyond the page cap refuses", async () => {
+  const filler = Array.from({ length: 100 }, (_, i) => ({ type: "deletion", ruleset_id: i }));
+  const w = world({
+    classic: refuse(404, "Branch not protected"),
+    rules: [ok(filler), ok([{ type: "required_status_checks", parameters: { required_status_checks: [{ context: "test" }] } }])],
+    views: [view([check("other", "SUCCESS")])],
+  });
+  const r = await drive(w);
+  assert.equal(r.exit, EXIT.DEADLINE);
+  assert.deepEqual(r.final.missing, ["test"]);
+  const w2 = world({ classic: refuse(404, "Branch not protected"), rules: [ok(filler)], views: [view([check("test", "SUCCESS")])] });
+  const r2 = await drive(w2, "wait", ["--deadline-min", "5", "--expect", "test"]);
+  assert.equal(r2.exit, EXIT.BAD_READ);
+});
+
+test("15. Many cancelled checks of one job are read once, and job reads run at most a few at a time", async () => {
+  let live = 0, peak = 0;
+  const slowJob = () => async () => { live += 1; peak = Math.max(peak, live); await Promise.resolve(); live -= 1; return ok({ steps: [{ name: "x" }], runner_name: "r" }); };
+  const rollup = Array.from({ length: 12 }, (_, i) => check(`m${i}`, "CANCELLED", { job: 300 + i }));
+  const jobs = Object.fromEntries(rollup.map((_, i) => [String(300 + i), slowJob()]));
+  const w = world({ views: [view([...rollup, check("dup", "CANCELLED", { job: 300 })])], jobs });
+  const r = await drive(w);
+  assert.equal(r.exit, EXIT.RED);
+  assert.ok(peak <= 4, `at most 4 job reads at once (saw ${peak})`);
+  assert.equal(r.argv.filter((a) => String(a[1] ?? "").includes("/actions/jobs/300")).length, 1);
+});
+
+test("16. The first line names the pull request and the deadline before any read", async () => {
+  const w = world({ views: [view([check("test", "SUCCESS")])] });
+  const r = await drive(w);
+  assert.match(r.lines[0], /^pr-gate: wait .+#7, deadline 5 min/);
 });
 
 test("11. Every gh argument list carries the --repo value, run from a directory of another repository", async (t) => {

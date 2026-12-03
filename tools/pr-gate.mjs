@@ -198,10 +198,19 @@ function readFailed(ctx, st, reason) {
   return { st: next, done: st.last === null ? record(next, "unread", EXIT.BAD_READ) : record(next, "read_failed", EXIT.BAD_READ, st.last) };
 }
 
-/** Read the one job of each cancelled check whose link names a job; a job that cannot be read is `{error}`. */
+/** Job reads in flight at once: a matrix of cancelled jobs must not start one gh per job together. */
+const JOB_READS_AT_ONCE = 4;
+
+/** Read the one job of each cancelled check whose link names a job, each job once, a few at a time; a job that
+ * cannot be read is `{error}`. */
 async function readJobs(ctx, rollup) {
-  const refs = rollup.map(normalizeCheck).filter((c) => c.state === "cancelled").map((c) => parseJobRef(c.url)).filter((r) => r !== null);
-  const reads = await Promise.all(refs.map(async (r) => [r.job, await readJob(ctx.call, ctx.opts.repo, r.job)]));
+  const ids = [...new Set(rollup.map(normalizeCheck).filter((c) => c.state === "cancelled")
+    .map((c) => parseJobRef(c.url)).filter((r) => r !== null).map((r) => r.job))];
+  const reads = [];
+  for (let i = 0; i < ids.length; i += JOB_READS_AT_ONCE) {
+    const batch = ids.slice(i, i + JOB_READS_AT_ONCE);
+    reads.push(...await Promise.all(batch.map(async (job) => [job, await readJob(ctx.call, ctx.opts.repo, job)])));
+  }
   return Object.fromEntries(reads.map(([job, r]) => [job, r.ok ? r.value : { error: r.reason }]));
 }
 
@@ -241,14 +250,16 @@ async function pass(ctx, st) {
   if (!v.ok) return readFailed(ctx, st, v.reason);
   const early = earlyVerdict(v.value);
   if (early !== null) return { st, done: record(st, early.verdict, early.exit, { head: v.value.head }) };
-  const exp = v.value.base === st.expectedBase ? { ok: true, value: st.expected } : await readExpected(ctx.call, repo, v.value.base, expect);
-  if (!exp.ok) return refused(ctx, st, exp.reason);
+  // Read on every pass, never cached: a required check added during the wait counts before the merge.
+  const exp = await readExpected(ctx.call, repo, v.value.base, expect);
+  // The first read refuses at once; later, one failed read (a 5xx in a 45-minute wait) counts like any poll read.
+  if (!exp.ok) return st.last === null ? refused(ctx, st, exp.reason) : readFailed(ctx, st, exp.reason);
   const rn = await readRuns(ctx.call, repo, v.value.head);
   if (!rn.ok) return readFailed(ctx, st, rn.reason);
   const d = decide({ ...v.value, runs: rn.value, jobs: await readJobs(ctx, v.value.rollup) }, exp.value, st.memory);
   const line = summary(d);
   if (line !== st.line) ctx.out(line);
-  const seen = { ...st, expected: exp.value, expectedBase: v.value.base, memory: d.memory, last: d, failures: 0, line };
+  const seen = { ...st, memory: d.memory, last: d, failures: 0, line };
   const acted = await rerunAll(ctx, seen, d.rerun);
   if (acted.failure !== null) return refused(ctx, acted.st, acted.failure);
   if (d.exit === null) return { st: acted.st, done: null };
@@ -264,7 +275,8 @@ const deadlineRecord = (st) => (st.last === null ? record(st, "unread", EXIT.BAD
 export async function runGate(opts, deps) {
   const deadlineAt = deps.now() + opts.deadlineMin * MS_PER_MIN;
   const ctx = { ...deps, opts, deadlineAt, call: makeCaller(deps.gh, deps.now, deadlineAt, deps.signal) };
-  let st = { memory: EMPTY_MEMORY, expected: [], expectedBase: null, reruns: [], last: null, failures: 0, line: "" };
+  let st = { memory: EMPTY_MEMORY, reruns: [], last: null, failures: 0, line: "" };
+  ctx.out(`pr-gate: ${opts.mode} ${opts.repo}#${opts.pr}, deadline ${opts.deadlineMin} min; reading the pull request, the protection and the runs`);
   for (;;) {
     if (deps.signal?.aborted) return finish(ctx, record(st, "cancelled", EXIT.BAD_READ));
     const step = await pass(ctx, st);

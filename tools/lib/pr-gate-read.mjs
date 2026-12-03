@@ -25,6 +25,7 @@ const NO_CLASSIC = /branch not protected|required status checks not enabled/i;
 const FULL_SHA = /^[0-9a-f]{40}$/i;
 const JOB_LINK = /\/actions\/runs\/(\d+)\/job\/(\d+)(?:[/?#]|$)/;
 const RUN_PAGES = 10;
+const RULE_PAGES = 10;
 const THREAD_PAGES = 50;
 const PER_PAGE = 100;
 
@@ -91,17 +92,22 @@ async function readClassic(call, repo, base) {
   return fail(r.reason);
 }
 
-/** Ruleset contexts that apply to the base branch (`type: required_status_checks`). */
+/** Ruleset contexts that apply to the base branch (`type: required_status_checks`), every page of rules. */
 async function readRuleset(call, repo, base) {
   const what = "the branch rulesets";
-  const r = await getJson(call, ["api", `repos/${repo}/rules/branches/${branchPath(base)}?per_page=${PER_PAGE}`], what);
-  if (r.ok) {
+  const contexts = [];
+  for (let page = 1; page <= RULE_PAGES; page += 1) {
+    const r = await getJson(call, ["api", `repos/${repo}/rules/branches/${branchPath(base)}?per_page=${PER_PAGE}&page=${page}`], what);
+    if (!r.ok) {
+      const e = r.result ? apiError(r.result) : { status: 0, message: "" };
+      return page === 1 && e.status === 403 && PLAN_TEXT.test(e.message) ? good([]) : fail(r.reason);
+    }
     if (!Array.isArray(r.value)) return fail(`${what}: the answer is not a list`);
-    return good(r.value.filter((rule) => rule?.type === "required_status_checks")
+    contexts.push(...r.value.filter((rule) => rule?.type === "required_status_checks")
       .flatMap((rule) => contextList((rule.parameters?.required_status_checks ?? []).map((c) => c?.context))));
+    if (r.value.length < PER_PAGE) return good(contexts);
   }
-  const e = r.result ? apiError(r.result) : { status: 0, message: "" };
-  return e.status === 403 && PLAN_TEXT.test(e.message) ? good([]) : fail(r.reason);
+  return fail(`${what}: more than ${RULE_PAGES * PER_PAGE} rules apply to one branch`);
 }
 
 /** The union of classic contexts, ruleset contexts and `--expect`. An EMPTY union is a refusal that names `--expect`. */
