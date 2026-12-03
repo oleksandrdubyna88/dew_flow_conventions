@@ -1,0 +1,101 @@
+# PLAN — one shared helper waits for a pull request and merges it only when it is safe
+
+> Status: **plan only, nothing implemented yet, 2026-12-03.** Scope: `tools/pr-gate.mjs` and its tests, two rule
+> lines in `common/pull-requests.md`, one in `common/git-workflow.md`, `research/module_tools.md`. Proposals P2 (part)
+> and P6 (part) of [the speed-up study](../research/2026-12-03_speed_up_study.md), accepted by the owner 2026-12-03.
+
+## Goal
+
+Agents lose hours to the same PR mistakes, each prevented today only by a note
+([study § 4](../research/2026-12-03_speed_up_study.md)):
+
+- **(a) merge with checks absent:** a script saw "no checks reported" and merged an untested PR.
+- **(d) waits with no deadline:** a PR with a merge conflict gets no `pull_request` run, and the waiter hung all night.
+- **zero-step cancels:** a job that never got a runner is cancelled with zero steps and needs one manual re-run.
+- **(b) masked failure:** `check | tail && git push` pushed after a failed check (no `pipefail`).
+- **owner waits:** the 3-open-PR cap (`common/pull-requests.md:29`) needed about 80 one-off exceptions in 5 weeks, many
+  for bot PRs.
+
+Done means: one helper that every repository runs from its mount does (a), (d) and the zero-step re-run the same safe
+way; the rule says to use it; the masked-failure line is in the git rule; verified bot PRs do not count toward the cap.
+
+## Design
+
+`node .agents/conventions/tools/pr-gate.mjs <wait|merge> --repo <owner/name> --pr <n> [--deadline-min 45]
+[--expect "<check>,<check>"] [--method squash|rebase]`
+
+1. **Expected checks.** The union of: the base branch's classic protection contexts
+   (`repos/{r}/branches/{base}/protection/required_status_checks`), its ruleset contexts
+   (`repos/{r}/rules/branches/{base}`, type `required_status_checks`), and `--expect`. A read that fails for a reason
+   other than "not protected" (404) or "plan does not support it" (403) is a refusal. If the union is EMPTY, the helper
+   refuses and names `--expect` (fail closed: a repository with no protection must say what it expects).
+2. **One loop, one deadline.** A monotonic deadline (default 45 min, max 360). Each `gh` call goes through
+   `tools/lib/proc.mjs` `run()` with a 60 s ceiling (and never longer than the time left); the sleep (20 s) is cut to the
+   time left. Each pass reads `gh pr view --json state,mergeable,headRefOid,statusCheckRollup`, the workflow runs of the
+   head (`repos/{r}/actions/runs?head_sha=<full sha>`: a run that ended `startup_failure` has zero jobs and so no check in
+   the rollup) and the review threads (GraphQL `reviewThreads`, first 100).
+3. **Decision per pass** (a pure function `decide(snapshot, expected, state)`, unit-tested):
+   - PR not OPEN → exit 2 (`closed` / `merged`).
+   - `mergeable == CONFLICTING` → exit 3 at once (no CI will come).
+   - a check with conclusion `failure`, `timed_out` or `action_required`, or a workflow run of the head that ended
+     `startup_failure` → exit 5, names it.
+   - a check `cancelled` whose job has zero steps and no runner (read with `gh run view <id> --json jobs`) → re-run that
+     run once (`gh run rerun <id> --failed`); the same run cancelled again → exit 5. A cancel WITH steps is a failure.
+   - an expected check absent, or any check pending → keep waiting.
+   - all checks present and pass/skipped/neutral, no expected one missing → ready.
+   - the head SHA changed since the last pass → forget the re-run memory for the old head and evaluate again.
+4. **wait** prints one line per change of state and exits 0 when ready. **merge** additionally refuses an unresolved
+   review thread (exit 6) and runs `gh pr merge <n> --<method> --match-head-commit <the head it judged>`; GitHub refusing
+   (head moved, rule) → exit 7 with GitHub's text. It never passes `--admin` and never auto-merge.
+5. **Deadline** → exit 4, with the last snapshot (missing and pending checks named).
+6. Final line on stdout is JSON: `{verdict, exit, head, missing, pending, red, reruns}`.
+
+Exit codes 0 ready/merged · 2 not open · 3 conflict · 4 deadline · 5 red · 6 open thread · 7 merge refused · 8 bad
+input or failed read.
+
+## Rule lines
+
+- `common/pull-requests.md` item 6: add "Wait for and merge a pull request with
+  `node .agents/conventions/tools/pr-gate.mjs` (merge only through it, or check the same things by hand)".
+- `common/pull-requests.md:29` item 8: "Dependabot pull requests and conventions pin bumps that pass `autobump / decide`
+  do not count toward the three."
+- `common/git-workflow.md` § Claims about state: "A command that pipes a check into another program and then acts on
+  the result (`check | tail && git push`) starts with `set -o pipefail` in the same shell call."
+
+## Test plan
+
+`tools/pr-gate.test.mjs`, the `gh` runner injected (no network), real `decide`:
+
+1. One unrelated green check, the expected CI absent → waits, deadline → exit 4 naming the missing check (the cons case).
+2. `CONFLICTING` → exit 3 on the first pass, no wait.
+3. Permanently empty rollup with expected checks → exit 4, never 0.
+4. A `gh` call that hangs → killed at its ceiling, counted as a failed read; the deadline still holds.
+5. Zero-step cancel → one re-run, then green → 0; zero-step cancel twice on the same run → 5; cancel with steps → 5.
+6. Head changes between passes → evaluates the new head; merge uses the new SHA in `--match-head-commit`.
+7. Open thread → merge exit 6; wait still 0.
+8. No protection, no ruleset, no `--expect` → exit 8 naming `--expect`; ruleset-only repository → contexts read.
+9. A head workflow run that ended `startup_failure` (no check in the rollup) → exit 5 naming the workflow (the
+   2026-12-02 case), not a wait until the deadline.
+10. Companion: the rule line in `pull-requests.md` names the tool path that exists (a scan test that matches nothing
+    passes forever).
+
+`npm test` all green; `node tools/plan-lifecycle.mjs` clean; `npm run check` resolved.
+
+## Growth budget
+
+Nothing grows: no file, cache or process outlives one call; each child is killed at its ceiling.
+
+## Build order
+
+1. `decide()` and its unit tests (RED first). 2. The loop, the readers and the merge. 3. Rule lines and the companion
+test. 4. `research/module_tools.md` row. 5. coai code round, PR, merge. 6. Promotion of `release` waits for the
+owner's go (promotion reddens consumer pins); consumers get the tool with their next pin bump.
+
+## Definition of Done
+
+- [ ] `tools/pr-gate.mjs` with exit codes as above; all ten tests pass; no `--admin` anywhere in it.
+- [ ] The three rule lines; the companion test.
+- [ ] `research/module_tools.md` has the row; this plan promoted to `research/` with its deviations.
+- [ ] Merged by PR with every check green; promotion asked of the owner.
+
+## Changes
