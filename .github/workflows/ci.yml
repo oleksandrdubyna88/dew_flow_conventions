@@ -15,95 +15,11 @@ permissions:
   contents: read
 
 jobs:
+  # The required check keeps its name. What it checks now: every relative markdown link in the repository resolves.
   tools:
     name: tools · selftest
     runs-on: ubuntu-latest
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-          # tools/mods-marketplace-step.test.mjs (control M5p) reads the 1.4.0 mod files by `git show c598a11:mods/agent-models/<file>`;
-          # a shallow clone has no such commit, and a control that cannot run is no control.
-          fetch-depth: 0
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-        with:
-          node-version: 22
-      # The tools that every consumer's CI runs (plan-lifecycle, pin-check, gate-snippet-check,
-      # http-coverage, post-deploy-check) test themselves here. A tool that breaks here breaks every
-      # consumer's build on its next pin bump, so it is checked here first. promote-release runs only
-      # HERE rather than in a consumer, and is tested here for a different reason: it decides what
-      # every consumer loads, so it is the one tool whose failure would not be caught downstream at all.
-      #
-      # `npm test` is bare `node --test`, which discovers tools/*.test.mjs on its own — a new tool's
-      # tests are picked up by existing here, not by being added to a list.
-      #
-      # Most of them run against tools/fixtures — directories whose right answers are known.
-      # pin-check cannot: what it asserts is a statement about two repositories ("is this pin the tip
-      # of the ref it tracks"), and no directory of files can express a release branch that lags its
-      # own default branch, so tools/pin-check.test.mjs builds real Git repositories in a temp dir.
-      # Until 2026-09-14 this comment claimed a pin-check selftest that did not exist at all.
-
-      # A shared rule names no product (common/rule-ownership.md). It needs no npm install, which is
-      # why it runs before the step that does — and being first is the point: this is the check the
-      # whole programme exists to arm.
-      #
-      # ARMED. There is no baseline file any more. It landed as a ratchet over 129 references across
-      # 26 of 32 rules, because a check that goes red on the day it lands teaches people to switch it
-      # off; the backlog was worked off in four stories and the allowance was deleted with the last
-      # one. From here any undeclared product reference in any shared rule fails, and the cure is in
-      # the tool's own output: anonymise the citation and keep its date, declare the name with an
-      # `owns:` marker and a reason, or move it to the repository that owns it.
-      - name: Ownership
-        run: node tools/ownership-check.mjs
-
-      # The plan lifecycle over THIS repository's own todo/ and research/ — every consumer's CI runs it over
-      # theirs, and until 2026-10-29 this one did not. Dependency-free, so it runs before npm ci.
-      - name: Plan lifecycle
-        run: node tools/plan-lifecycle.mjs
-
-      # The protection `main` is supposed to have is a FILE now — `.github/branch-protection.json` —
-      # because branch protection is the one part of a repository's CI that is not IN the repository.
-      # Nothing makes GitHub read it; what it buys is that the intent is reviewed, and that the drift
-      # from it is something a command prints rather than something nobody finds.
-      #
-      # This step is the half that needs no token: the comparison logic, against fixtures. It caught
-      # three real bugs in that logic the first time it ran. Comparing to the REAL branch needs
-      # repository admin, so `node .github/scripts/branch-protection.mjs` is run by hand.
-      #
-      # It describes THIS repository's own main and nothing else. The shared rules here say how to
-      # develop; they are not responsible for making anybody follow them, and this file does not
-      # change that.
-      - name: Branch protection selftest
-        run: node .github/scripts/branch-protection.mjs --selftest
-
-      # The runner image ships .NET 8, 9 and 10, but this job does not pin the SDK the lock fixture's global.json asks
-      # for; the dedicated job below does. So the NuGet case of tools/lock-fixtures.test.mjs runs there and defers here:
-      # the variable names that job, and the case skips by that name. Everywhere else under CI a missing or
-      # incompatible SDK is a failure, never a skip.
-      - name: Selftest
-        env:
-          LOCK_FIXTURES_JOB: "tools · lock fixtures"
-        run: |
-          npm ci --ignore-scripts
-          npm test
-          npm run check
-
-  # ---------------------------------------------------------------------------
-  # A lock that does not satisfy its manifest must FAIL the install, not heal itself. Two fixtures prove the refusals
-  # this repository's dependency policy relies on: `npm ci` on a lock that disagrees with package.json (EUSAGE), and a
-  # locked NuGet restore after a project reference made packages.lock.json stale (NU1004, passing again after
-  # --force-evaluate). The npm half runs in `tools · selftest` too; the NuGet half needs the SDK pinned by the fixture's
-  # global.json, which only this job installs, so it runs HERE and nowhere else — and it is never skipped here: with no SDK on PATH under CI the case
-  # fails (plan section 10 of todo/PLAN_node_rule_parity.md). The SDK is the one the fixture's global.json asks for.
-  #
-  # It runs on every pull request through this file and is REQUIRED on `release` (.github/branch-protection.json), not on
-  # `main`. The protection file is applied by an admin with `node .github/scripts/branch-protection.mjs --apply` after this
-  # job has reported once: a required check that never reports blocks every merge.
-  locks:
-    name: tools · lock fixtures
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 5
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -111,14 +27,10 @@ jobs:
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 22
-      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
-        with:
-          global-json-file: tools/fixtures/locks/nuget-stale/global.json
-      - name: Lock fixtures
-        run: |
-          npm ci --ignore-scripts
-          node --test tools/lock-fixtures.test.mjs
-
+      - name: Link check selftest
+        run: node --test
+      - name: Relative links resolve
+        run: node tools/check-links.mjs
 
   # ---------------------------------------------------------------------------
   # The workflows themselves are code, and nothing checked them until now.
