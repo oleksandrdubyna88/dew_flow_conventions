@@ -19,7 +19,7 @@ function repository(t, files) {
   return root;
 }
 
-const run = (root) => spawnSync(process.execPath, [script, root], { encoding: 'utf8', timeout: 30_000 });
+const run = (root) => spawnSync(process.execPath, [script], { cwd: root, encoding: 'utf8', timeout: 30_000 });
 
 test('a broken relative link fails the run and is named', (t) => {
   const root = repository(t, {

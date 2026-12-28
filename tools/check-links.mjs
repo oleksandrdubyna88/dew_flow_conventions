@@ -1,11 +1,11 @@
 // Every relative markdown link in the repository must resolve to a file or folder inside it.
-// Usage: node tools/check-links.mjs [root]   (exit 1 names each broken link)
+// Usage, from the repository root: node tools/check-links.mjs   (exit 1 names each broken link)
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { pathToFileURL } from 'node:url';
 
 const SKIPPED = new Set(['.git', 'node_modules', 'coverage']);
-const INLINE = /\]\(\s*(<[^>]*>|[^)\s]+)[^)]*\)/g;
+const INLINE = /\]\(\s*(<[^>]*>|[^)\s]+)(?=[\s)])/g;
 const DEFINITION = /^ {0,3}\[(?!\^)[^\]]+\]:\s*(<[^>]*>|\S+)/g;
 const EXTERNAL = /^(?:[a-z][a-z0-9+.-]*:|\/\/|#)/i;
 
@@ -23,7 +23,8 @@ function links(text) {
   let fence = '';
   return text.split(/\r?\n/).flatMap((line, index) => {
     const mark = /^\s*(```|~~~)/.exec(line)?.[1];
-    if (mark) fence = fence === '' ? mark : fence === mark ? '' : fence;
+    if (mark && fence === '') fence = mark;
+    else if (mark === fence) fence = '';
     if (mark || fence) return [];
     const prose = line.replace(/`[^`]*`/g, '');
     return [...prose.matchAll(INLINE), ...prose.matchAll(DEFINITION)].map((match) => ({
@@ -50,8 +51,7 @@ export function checkLinks(root) {
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const root = path.resolve(process.argv[2] ?? path.join(path.dirname(fileURLToPath(import.meta.url)), '..'));
-  const { files, broken } = checkLinks(root);
+  const { files, broken } = checkLinks(process.cwd());
   // No markdown at all means the check looked in the wrong place, which must not pass.
   if (files === 0 || broken.length > 0) {
     console.error(`check-links: ${broken.length} broken link(s) in ${files} markdown file(s)\n${broken.join('\n')}`);
