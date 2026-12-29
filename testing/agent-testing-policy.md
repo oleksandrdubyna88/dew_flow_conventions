@@ -30,7 +30,7 @@ Use Critical when a realistic failure could cause serious harm, or when a recurr
 - **High likelihood.** Past regressions, frequent changes, retries or concurrent updates create a specific way the behavior could break again.
 - **Complex decisions.** Branches interact, rule order matters or rounding changes the result. Name the combination that can go wrong and its consequences. Branch count alone proves little.
 
-**Example.** A change to a report’s date filter could drop the last day’s records when the range ends at midnight in another time zone. A unit test checks the agreed boundary and the row count. It belongs in CI.
+**Example.** A change to a report’s date filter could drop the last day’s records when the range ends at midnight in another time zone. A unit test puts records on both sides of the agreed boundary and checks which ones are returned. It belongs in CI.
 
 ### Additional — useful for a specific future change
 
@@ -68,12 +68,12 @@ Apply these rules to both Critical and Additional tests. Session tests remain un
 
 A design improvement is valid when production callers use it too. For example, extracting a shared date-range rule into one function can simplify every real export. Explain the design reason separately from the test.
 
-- **Verify observable behavior.** A denied request should return the expected status. Reading an annotation or searching a template for a string cannot establish that access was denied. Assertions should survive a refactor that preserves the contract.
+- **Verify observable behavior.** A denied request should return the expected status and leave the protected state unchanged. Reading an annotation or searching a template for a string cannot establish that access was denied. Assertions should survive a refactor that preserves the contract.
 - **Prove regression tests work.** A bug-fix test must fail for the original reason without the fix and pass with it.
-- **Assert precise results.** Check the expected amount, state change or side effect. A nonempty response alone cannot establish that an export holds the right rows.
+- **Assert precise results.** Check the expected amount, state change or side effect. A nonempty response alone cannot establish that an export holds the right rows. Choose fixtures and assertions that tell the expected result apart from the wrong result your sentence names; a count can stay right while the wrong rows come back.
 - **Keep equivalent cases compact.** Use one representative input per failure mechanism. Preserve meaningful boundaries. When the steps are identical, use one parameterized test with a named case for each distinct input and expected result.
 - **Never mock the object under test.** Prefer real domain objects. Mock external dependencies only when their behavior is outside the risk being checked. Assert a call count only when the call itself matters, such as sending exactly one notification.
-- **Keep tests independent.** Control time and randomness, isolate fixtures and restore shared state. Avoid sleeps and live network calls in unit tests. Tests must work alone, in any order and in parallel.
+- **Keep tests independent.** Control time and randomness, isolate fixtures and restore shared state. Avoid sleeps and live network calls in unit tests. Wait for an observable completion signal with a bounded timeout, not a fixed delay. A race test must force the overlap it claims to test. Tests must work alone, in any order and in parallel.
 - **Use the lightest environment that proves the behavior.** Start the full application only when the test needs it. Check execution time and memory use before retaining a test.
 
 ## Reassess existing tests when logic changes

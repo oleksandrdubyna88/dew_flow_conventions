@@ -34,6 +34,7 @@ Measure the suite and the time to green before and after. Fewer tests do not mak
 
 - A removal "redundant with X" must end at a test that **stays**. Follow the chains: A says B, B says C, and C is removed too. Then nothing is left.
   A program finds these chains; a judge decides each flagged case.
+- The test that stays must reach the same failure and fail on the same wrong outcome. If it lacks a deciding fixture or assertion, move that into it before the duplicate goes.
 - Look for the same check in two batches, because a scout sees only its own batch.
 
 ### 5. Dead code needs two reviewers
@@ -62,6 +63,7 @@ Measure the suite and the time to green before and after. Fewer tests do not mak
 - CI must not even **load** a file without a Critical test. Loading costs time and can fail on its own.
   If the runner filters by mark only after it loads every file, filter the file list first.
 - Every Additional test needs a documented command that runs it, including one per special configuration.
+- After any change to discovery, marks or shards, compare the Critical tests in the inventory with the tests CI reports as run, across all jobs. A green run can hide a dropped file.
 
 ### 9. Source-text scans: lint or test
 
