@@ -55,12 +55,12 @@ Measure the suite and the time to green before and after. Fewer tests do not mak
 - A mark may sit on a whole file or on each test, never both on one test. In a file that keeps getting new tests, mark each test:
   a file mark silently classifies every test added later.
 
-### 8. Make CI select only Critical
+### 8. Make the Critical job select only Critical
 
-- CI must select the tests marked `critical`. "Run everything that is not Additional" is the wrong rule:
-  a new test with no mark would run in CI without a decision.
-- A test with no mark runs nowhere until it is triaged. Check for unmarked tests on every pull request, or at a fixed interval, and triage them.
-- CI must not even **load** a file without a Critical test. Loading costs time and can fail on its own.
+- The Critical job must select the tests marked `critical`. "Run everything that is not Additional" is the wrong rule:
+  a new test with no mark would run in it without a decision. Additional tests run in their own job before a release.
+- A test with no mark runs nowhere until it is triaged. Check for unmarked tests before each release, or at a fixed interval, and triage them.
+- The Critical job must not even **load** a file without a Critical test. Loading costs time and can fail on its own.
   If the runner filters by mark only after it loads every file, filter the file list first.
 - Every Additional test needs a documented command that runs it, including one per special configuration.
 - After any change to discovery, marks or shards, compare the Critical tests in the inventory with the tests CI reports as run, across all jobs. A green run can hide a dropped file.
@@ -90,5 +90,5 @@ Measure the suite and the time to green before and after. Fewer tests do not mak
 - **A new order shows hidden bugs.** Fewer shards change the test order and expose tests that depend on order or on a generated ID.
 - **"No database" is not "no environment".** A test that loads the app config needs its secrets too.
 - **Tests of the CI shape.** Tests that pin workflow job names or steps catch no behaviour and slow every CI change. Remove them.
-- **Docs-only pull requests.** Skipping the suite on a docs-only change saves time but goes against "CI runs the Critical suite on every PR". Decide it on purpose.
+- **Where the suite runs.** The Critical suite runs before each release, not on every pull request (see [RULES.md](../RULES.md)). Make sure a release cannot ship without it.
 - **A last independent review.** After the CI change, have a model that did not do the work review how CI now selects, loads and runs tests. Do this before you call the work done.
