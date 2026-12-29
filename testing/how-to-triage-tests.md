@@ -1,7 +1,7 @@
 # How to triage tests
 
 How we put every test of one repository into the two suites of the test policy ([testing/agent-testing-policy.md](./agent-testing-policy.md)),
-and what we learned. Done on a large TypeScript repository in December 2026. Use it as a recipe for another repository.
+and what we learned. Use it as a recipe for another repository.
 
 **The policy is the only judge.** No other document, habit or old test comment decides where a test goes.
 
@@ -9,9 +9,9 @@ and what we learned. Done on a large TypeScript repository in December 2026. Use
 
 | | Before | After |
 |---|---|---|
-| Tests (test definitions, not `it.each` rows) | 43,364 in 3,307 files | 2,573 Critical, 14,794 Additional, 26,917 removed (740 files deleted) |
-| Source-text scans | 712 tests | 150 local ESLint rules (390 scans), 87 Critical and 64 Additional tests, the rest removed |
-| Checks on one pull request | 37 | 8 |
+| Tests (test definitions, not `it.each` rows) | all | about 6% Critical, 34% Additional, 60% removed (about a fifth of the files deleted) |
+| Source-text scans | all | more than half became local ESLint rules; about a fifth stayed as tests; the rest removed |
+| Checks on one pull request | many | about a fifth as many |
 | Time to green | about 11 minutes | about 11 minutes, with less runner time |
 
 ## The steps
@@ -46,10 +46,10 @@ and what we learned. Done on a large TypeScript repository in December 2026. Use
 - Delete it only when **two independent Opus reviewers** agree that it is really dead. Watch for users that a search does not find:
   a route or page file, a dynamic `import()`, a script that loads a file by path, a workflow step, a name built from a string.
 
-### 6. Triage what master added meanwhile
+### 6. Triage what the main branch added meanwhile
 
-- Master does not wait. After the main run we moved the branch to the new master (288 commits later) and triaged the 1,506 new tests the same way.
-- Tests that were renamed or deleted on master are dropped from the record.
+- The main branch does not wait. After the main run we moved the branch to the new main and triaged the new tests the same way.
+- Tests that were renamed or deleted on the main branch are dropped from the record.
 
 ### 7. Apply the verdicts
 
@@ -87,7 +87,7 @@ and what we learned. Done on a large TypeScript repository in December 2026. Use
 - **Usage limits stop long runs.** A weekly limit stopped the run after 56 of 68 batches. A workflow that caches each finished agent could resume without doing the work twice.
 - **Kept tests used state from removed tests.** 7 kept tests needed rows that a removed test in the same file made first. Each kept test must make its own state.
 - **New order shows hidden bugs.** Fewer shards changed the test order. One test checked that an output did not contain the number of a database id, and failed when the id was 20.
-- **A file mark plus a new test.** Master added tests to files that had one file-level mark. Change such files to marks per test, so the new tests stay unmarked and wait for triage.
+- **A file mark plus a new test.** The main branch added tests to files that had one file-level mark. Change such files to marks per test, so the new tests stay unmarked and wait for triage.
 - **Lint must not need a database.** Some scans loaded modules that open a database or read secrets. They are not lint; they are tests.
 - **"No database" is not the same as "no environment".** A scan that loads the app config needs the secrets, so it cannot run in the pure list.
 - **Whole-tree scans are slow.** In CI, scans that read the whole source tree took most of the pure list time (loading 115 s, testing 66 s).

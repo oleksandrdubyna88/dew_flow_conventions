@@ -44,7 +44,7 @@ Both suites require reliable, repeatable tests. Fix unstable checks. If a seriou
 - A test that compares a migration's private copy of a rule, a constant or a list with the live code. A migration is a snapshot of the day it was written, and the live code may change after it. Do not write such a test, and do not report its absence as a gap.
 - Tests of other tests, assertions that only repeat a mock’s configured answer, or expected values computed by the same code under test.
 - File length, formatting, naming and other rules a linter or static analyzer can enforce.
-- Checks that PHP can add numbers or that a third-party library follows its own documentation. Test our rounding policy, configuration or integration where it can fail.
+- Checks that the language can add numbers or that a third-party library follows its own documentation. Test our rounding policy, configuration or integration where it can fail.
 - Private calls, trivial getters, CSS class names and similar details with no independent contract. A user being unable to reach Submit is a valid risk. A renamed CSS class alone is not.
 - Tests added only to raise coverage or mutation scores. A surviving mutation is a reason to investigate.
 
