@@ -91,5 +91,4 @@ Measure the suite and the time to green before and after. Fewer tests do not mak
 - **"No database" is not "no environment".** A test that loads the app config needs its secrets too.
 - **Tests of the CI shape.** Tests that pin workflow job names or steps catch no behaviour and slow every CI change. Remove them.
 - **Docs-only pull requests.** Skipping the suite on a docs-only change saves time but goes against "CI runs the Critical suite on every PR". Decide it on purpose.
-- **Models.** A cheaper model is enough for scouts and workers. Use a stronger one for judges, cross-batch decisions and dead-code reviewers.
 - **A last independent review.** After the CI change, have a model that did not do the work review how CI now selects, loads and runs tests. Do this before you call the work done.
