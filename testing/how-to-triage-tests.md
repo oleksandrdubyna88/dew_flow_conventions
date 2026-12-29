@@ -81,12 +81,12 @@ Measure the suite and the time to green before and after. Fewer tests do not mak
   so two short jobs merged into one finish sooner than the two run one after another.
 - Merge jobs whose setup costs about as much as their tests. Cut shards to fit the smaller suite.
 - Before you rename or merge a job or change a shard count, search the whole repository and its settings for every reader:
-  required checks, deploy gates, scripts and profiles that expect a number of shards, timing tools, docs. A missed reader can break without a sign.
+  required checks, deploy gates, scripts or configs that expect a number of shards, docs. A missed reader can break without a sign.
 
 ## Lessons
 
 - **Long runs stop.** Usage limits and restarts stop a run partway. Save each finished batch, so the run resumes without doing the work twice.
-- **Kept tests used state from removed tests.** Each kept test must create its own fixtures.
+- **Each kept test creates its own fixtures.** A removed test may have set up state that a kept test relied on.
 - **A new order shows hidden bugs.** Fewer shards change the test order and expose tests that depend on order or on a generated ID.
 - **"No database" is not "no environment".** A test that loads the app config needs its secrets too.
 - **Tests of the CI shape.** Tests that pin workflow job names or steps catch no behaviour and slow every CI change. Remove them.
