@@ -9,8 +9,8 @@
 ## Three kinds of tests, two permanent suites
 
 - **Session · Temporary.** Any number, any technique, any level. The permanent test rules apply only if you decide to keep a test.
-- **Critical · CI.** Put these tests in the dedicated Critical suite. CI runs this suite automatically on every PR.
-- **Additional · On demand.** Keep these in the repository outside CI. Agents decide when to run them based on the change they are making.
+- **Critical · Before a release.** Put these tests in the dedicated Critical suite. CI runs this suite automatically when a release is prepared (see [RULES.md](../RULES.md)); pull requests run no test suites.
+- **Additional · On demand and before a release.** Keep these in the repository outside the Critical suite. Agents decide when to run them based on the change they are making; every release runs them too.
 
 Review every test you want to keep, including modified tests. Move qualifying cases into exactly one permanent suite. Delete the remaining session tests, temporary fixtures and debugging scripts. **A PR may add zero tests.**
 
@@ -22,7 +22,7 @@ For each candidate, complete this sentence in plain English.
 
 Use a real requirement, a known incident or a plausible change. Check the expected result against an independent source such as an approved example or API contract. Copying the implementation’s output can preserve its bugs.
 
-### Critical — a failure should block the PR
+### Critical — a failure should block the release
 
 Use Critical when a realistic failure could cause serious harm, or when a recurring or likely mistake would materially disrupt normal use. Look for these signals.
 
@@ -80,7 +80,7 @@ A design improvement is valid when production callers use it too. For example, e
 
 Before the PR or final commit, if a change removes or simplifies logic, review every affected test in both suites, including tests that still pass. **Would this test be added to the same suite today?** A previous Critical label is no reason to keep a stripped-down test in CI.
 
-- **Keep in Critical** if the remaining behavior still carries a risk that should block a PR. Simpler code can still export the wrong rows.
+- **Keep in Critical** if the remaining behavior still carries a risk that should block a release. Simpler code can still export the wrong rows.
 - **Move to Additional** if a distinct, lower-risk check remains useful. Identify when an agent should rerun it.
 - **Delete** cases for retired requirements, trivial assertions and checks fully covered elsewhere. If nothing useful remains, remove the entire test.
 
@@ -108,7 +108,7 @@ Confirm that the requirement actually changed. If a refactor accidentally droppe
 - [ ] I checked the production diff for test-only changes and removed any I found.
 - [ ] Retained tests verify precise outcomes. Each new bug-fix test fails for the original reason without the fix and passes with it.
 - [ ] I checked equivalent cases, mock boundaries, isolation, parallel execution and resource use for the tests I ran.
-- [ ] I verified CI selects the dedicated Critical suite and excludes Additional tests, including during automatic test discovery.
+- [ ] I verified that preparing a release runs both suites and that no test is left out by automatic test discovery.
 - [ ] I removed session tests and temporary artifacts, then checked the final diff and untracked files.
 - [ ] I reviewed the affected Critical results and reported any failed, skipped or unverified checks. I chose which Additional tests to run for this change.
 
