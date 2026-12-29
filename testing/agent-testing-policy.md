@@ -26,11 +26,11 @@ Use a real requirement, a known incident or a plausible change. Check the expect
 
 Use Critical when a realistic failure could cause serious harm, or when a recurring or likely mistake would materially disrupt normal use. Look for these signals.
 
-- **High impact.** Money moves twice, a tenant sees another company’s records, data is lost or a core workflow stops. A rare but credible failure can qualify.
+- **High impact.** An action runs twice, a user sees another user’s private data, data is lost or a core workflow stops. A rare but credible failure can qualify.
 - **High likelihood.** Past regressions, frequent changes, retries or concurrent updates create a specific way the behavior could break again.
 - **Complex decisions.** Branches interact, rule order matters or rounding changes the result. Name the combination that can go wrong and its consequences. Branch count alone proves little.
 
-**Example.** A change to payment allocation could drop the last cent when three installments share $10. A unit test checks the agreed split and the total. It belongs in CI.
+**Example.** A change to a report’s date filter could drop the last day’s records when the range ends at midnight in another time zone. A unit test checks the agreed boundary and the row count. It belongs in CI.
 
 ### Additional — useful for a specific future change
 
@@ -44,7 +44,7 @@ Both suites require reliable, repeatable tests. Fix unstable checks. If a seriou
 - A test that compares a migration's private copy of a rule, a constant or a list with the live code. A migration is a snapshot of the day it was written, and the live code may change after it. Do not write such a test, and do not report its absence as a gap.
 - Tests of other tests, assertions that only repeat a mock’s configured answer, or expected values computed by the same code under test.
 - File length, formatting, naming and other rules a linter or static analyzer can enforce.
-- Checks that the language can add numbers or that a third-party library follows its own documentation. Test our rounding policy, configuration or integration where it can fail.
+- Checks that the language can add numbers or that a third-party library follows its own documentation. Test the project’s own rules, configuration or integration where it can fail.
 - Private calls, trivial getters, CSS class names and similar details with no independent contract. A user being unable to reach Submit is a valid risk. A renamed CSS class alone is not.
 - Tests added only to raise coverage or mutation scores. A surviving mutation is a reason to investigate.
 
@@ -52,13 +52,13 @@ Both suites require reliable, repeatable tests. Fix unstable checks. If a seriou
 
 Start with a unit test. Move to integration only if the risk depends on real components working together. Use E2E only for the part that requires the full user journey. Apply this rule to every test you leave in the PR.
 
-| Level | What to verify in a payment flow | Example decision |
+| Level | What to verify in a report export | Example decision |
 | --- | --- | --- |
-| Unit | Cover allocation rules, priorities, rounding and remainder cases directly in the calculation. | **Critical**. A wrong split changes balances. |
-| Integration | Deliver the same allocation message twice through the worker and database. Verify one posting and the correct final balance. | **Critical**. Retries can double-post a payment. |
-| E2E | After a rejected payment redirects the browser, verify the user sees the detailed error message in the payment history. | **Additional**. The main screen already reports failure and offers a retry. Only the extra detail in history is at risk. |
+| Unit | Cover filters, sort order, time-zone boundaries and totals directly in the code that builds the rows. | **Critical**. A wrong filter silently drops or adds rows. |
+| Integration | Deliver the same export job twice through the worker and storage. Verify one stored file and one notification. | **Critical**. Retries can send the same report twice. |
+| E2E | After a failed export redirects the browser, verify the user sees the detailed error message in the export history. | **Additional**. The main screen already reports failure and offers a retry. Only the extra detail in history is at risk. |
 
-**Level and priority are separate decisions.** If a failed payment could look successful, that user-facing check is Critical. Never replay every allocation case in the browser.
+**Level and priority are separate decisions.** If a failed export could look successful, that user-facing check is Critical. Never replay every filter case in the browser.
 
 ## Design rules for permanent tests
 
@@ -66,25 +66,25 @@ Apply these rules to both Critical and Additional tests. Session tests remain un
 
 **Do not change production code solely to make a test possible.** Never expose private methods or constants, add test-only setters or parameters, or introduce special execution paths for tests. If a unit test requires a hook, use the lowest level that can exercise the real public behavior.
 
-A design improvement is valid when production callers use it too. For example, extracting a shared allocation rule into a service can simplify real payment flows. Explain the design reason separately from the test.
+A design improvement is valid when production callers use it too. For example, extracting a shared date-range rule into one function can simplify every real export. Explain the design reason separately from the test.
 
 - **Verify observable behavior.** A denied request should return the expected status. Reading an annotation or searching a template for a string cannot establish that access was denied. Assertions should survive a refactor that preserves the contract.
 - **Prove regression tests work.** A bug-fix test must fail for the original reason without the fix and pass with it.
-- **Assert precise results.** Check the expected amount, state change or side effect. A nonempty response alone cannot establish that a payment was posted correctly.
-- **Keep equivalent cases compact.** Use one representative input per failure mechanism. Preserve meaningful boundaries. When the steps are identical, use named data-provider rows for distinct inputs and expected results.
+- **Assert precise results.** Check the expected amount, state change or side effect. A nonempty response alone cannot establish that an export holds the right rows.
+- **Keep equivalent cases compact.** Use one representative input per failure mechanism. Preserve meaningful boundaries. When the steps are identical, use one parameterized test with a named case for each distinct input and expected result.
 - **Never mock the object under test.** Prefer real domain objects. Mock external dependencies only when their behavior is outside the risk being checked. Assert a call count only when the call itself matters, such as sending exactly one notification.
 - **Keep tests independent.** Control time and randomness, isolate fixtures and restore shared state. Avoid sleeps and live network calls in unit tests. Tests must work alone, in any order and in parallel.
-- **Use the lightest environment that proves the behavior.** Boot the application kernel only when the test needs it. Check execution time and memory use before retaining a test.
+- **Use the lightest environment that proves the behavior.** Start the full application only when the test needs it. Check execution time and memory use before retaining a test.
 
 ## Reassess existing tests when logic changes
 
-Before the PR or final commit, if a change removes or simplifies logic, review every affected test in both suites, including tests that still pass. **Would we add this test to the same suite today?** A previous Critical label is no reason to keep a stripped-down test in CI.
+Before the PR or final commit, if a change removes or simplifies logic, review every affected test in both suites, including tests that still pass. **Would this test be added to the same suite today?** A previous Critical label is no reason to keep a stripped-down test in CI.
 
-- **Keep in Critical** if the remaining behavior still carries a risk that should block a PR. Simpler code can still move money incorrectly.
+- **Keep in Critical** if the remaining behavior still carries a risk that should block a PR. Simpler code can still export the wrong rows.
 - **Move to Additional** if a distinct, lower-risk check remains useful. Identify when an agent should rerun it.
 - **Delete** cases for retired requirements, trivial assertions and checks fully covered elsewhere. If nothing useful remains, remove the entire test.
 
-**Example.** We retire a legacy fee schedule. Delete the cases for its old rates. If the simplified test now checks only the standard rate and another test already covers it, delete it too. Keep the check that protects the amount charged.
+**Example.** A legacy export format is retired. Delete the cases for its old columns. If the simplified test now checks only the standard format and another test already covers it, delete it too. Keep the check that protects which rows are exported.
 
 Confirm that the requirement actually changed. If a refactor accidentally dropped required behavior, fix the implementation and keep the regression check.
 
@@ -97,7 +97,7 @@ Confirm that the requirement actually changed. If a refactor accidentally droppe
 3. **Keep the lowest effective check.** Merge unique cases into it. If an on-demand test already covers a Critical risk, move that check to CI. Do not keep a second copy.
 4. **Recheck after each removal.** Two duplicates can each appear dispensable while both exist. Keep one working check and rerun the affected tests.
 
-**Example.** Unit tests already cover six rounding cases. Replace six browser journeys with one if the only extra check is whether the error appears after a redirect. Exercising the calculation along the way is fine.
+**Example.** Unit tests already cover each date-range boundary. Replace a browser journey per boundary with one if the only extra check is whether the error appears after a redirect. Exercising the filter along the way is fine.
 
 ## Before the PR or final commit
 
