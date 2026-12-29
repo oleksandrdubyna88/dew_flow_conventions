@@ -114,7 +114,7 @@ Confirm that the requirement actually changed. If a refactor accidentally droppe
 
 ## Sources, for policy review purposes
 
-These sources informed our approach. The two permanent suites and the review rules above are our team’s decisions.
+These sources informed this approach. The two permanent suites and the review rules above are the decisions of these rules.
 
 - [Meta · Just-in-Time Catching Test Generation](https://arxiv.org/abs/2601.22832) — finding defects during a change.
 - [Ham Vocke · The Practical Test Pyramid](https://martinfowler.com/articles/practical-test-pyramid.html) — choosing levels and avoiding duplicate coverage.
