@@ -1,6 +1,6 @@
 # Conventions
 
-- [RULES.md](RULES.md): the one rule.
+- [RULES.md](RULES.md): the rules: tasks are GitHub issues, and a second change to an approved plan stops the work.
 - [testing/](testing/README.md): the test rules, namely the [test policy](testing/agent-testing-policy.md) and
   [how to triage existing tests](testing/how-to-triage-tests.md).
 
